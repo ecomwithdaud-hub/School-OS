@@ -1,0 +1,39 @@
+{
+  "common": {
+    "appName": "School OS",
+    "campusBoys": "Boys Campus",
+    "campusGirls": "Girls Campus",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "error": "An unexpected error occurred"
+  },
+  "auth": {
+    "login": "Sign In",
+    "phone": "Mobile Number",
+    "password": "Password",
+    "enterOtp": "Enter 6-digit OTP",
+    "logout": "Sign Out"
+  },
+  "attendance": {
+    "markAttendance": "Mark Attendance",
+    "present": "Present",
+    "absent": "Absent",
+    "late": "Late",
+    "leave": "On Leave",
+    "syncing": "Syncing offline records...",
+    "syncedSuccess": "Attendance submitted successfully",
+    "lockedNotice": "Attendance for this date is locked."
+  },
+  "finance": {
+    "feeChallan": "Fee Challan",
+    "challanNo": "Challan #",
+    "dueDate": "Due Date",
+    "amountDue": "Amount Due",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "partial": "Partial",
+    "uploadReceipt": "Upload Payment Receipt"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "common": {
+    "appName": "اسکول او ایس",
+    "campusBoys": "بوائز کیمپس",
+    "campusGirls": "گرلز کیمپس",
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ کریں",
+    "submit": "جمع کروائیں",
+    "loading": "لوڈ ہو رہا ہے...",
+    "error": "کوئی غیر متوقع خرابی پیش آگئی ہے"
+  },
+  "auth": {
+    "login": "لاگ ان کریں",
+    "phone": "موبائل نمبر",
+    "password": "پاس ورڈ",
+    "enterOtp": "6 ہندسوں کا OTP درج کریں",
+    "logout": "لاگ آؤٹ"
+  },
+  "attendance": {
+    "markAttendance": "حاضری لگائیں",
+    "present": "حاضر",
+    "absent": "غیر حاضر",
+    "late": "دیر سے آمد",
+    "leave": "رخصت",
+    "syncing": "آف لائن ریکارڈ مطابقت پذیر ہو رہا ہے...",
+    "syncedSuccess": "حاضری کامیابی سے جمع ہوگئی",
+    "lockedNotice": "اس تاریخ کی حاضری لاک ہوچکی ہے۔"
+  },
+  "finance": {
+    "feeChallan": "فیس چالان",
+    "challanNo": "چالان نمبر",
+    "dueDate": "آخری تاریخ",
+    "amountDue": "واجب الادا رقم",
+    "paid": "ادا شدہ",
+    "unpaid": "غیر ادا شدہ",
+    "partial": "جزوی ادائیگی",
+    "uploadReceipt": "رسید اپ لوڈ کریں"
+  }
+}
