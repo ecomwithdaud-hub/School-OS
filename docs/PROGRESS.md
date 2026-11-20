@@ -7,6 +7,15 @@
 
 ## Status Summary
 
+# School OS — Engineering Progress & Context
+
+## Active Phase
+**PHASE 0: Discovery & Foundation — COMPLETE (Ready for Sprint 1: Identity & Authentication)**
+
+---
+
+## Status Summary
+
 ### Done
 - Cloned empty repository and validated branch configuration (`main`).
 - Verified local runtime environments: Node.js (v24.21.0), pnpm (12.21.0), Git (2.55.0).
@@ -26,22 +35,29 @@
   - PostgreSQL Row-Level Security (RLS) policies file (`prisma/rls.sql`).
   - LCPHS comprehensive seed script (`prisma/seed.ts`) covering Boys Campus, Girls Campus, 13 grade levels, fee heads, chart of accounts, and core role users.
   - Generated Prisma Client v6.19.3.
-- All 11 unit tests passed across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation`.
+- Initialized `@school-os/web`:
+  - Next.js 14+ App Router administrative portal.
+  - Dual-campus overview dashboard with Tailwind CSS.
+  - Bilingual login screen supporting instant English and Urdu (RTL) localization toggle.
+  - Production build compiled and verified with zero errors.
+- Initialized `@school-os/mobile`:
+  - Expo React Native mobile application scaffold.
+  - Workspace role switcher for Parent, Teacher, Campus Admin, and Gate Guard.
+- Monorepo compilation verified via Turborepo (`pnpm run build`: 7/7 successful).
+- All 11 automated unit tests passed across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8 successful).
 
 ### In Progress
-- Initializing frontend portal stubs:
-  - `apps/web` (Next.js 14+ App Router portal scaffold with Tailwind and English/Urdu RTL layout).
-  - `apps/mobile` (Expo React Native scaffold with role switcher).
+- Phase 0 Exit Review and handover to Sprint 1 (Core Identity, Authentication, and Session Management).
 
 ### Blocked
 - None.
 
 ---
 
-## Next 3 Tasks
-1. Scaffold `apps/web` (Next.js App Router administrative portal) and `apps/mobile` (Expo React Native application).
-2. Wire up Next.js authentication page & layout with `@school-os/ui-tokens` and `@school-os/i18n`.
-3. Complete Phase 0 exit gate checklist and transition to Sprint 1 (Core Identity & Authentication).
+## Next 3 Tasks (Sprint 1 Roadmap)
+1. Implement NestJS Authentication Module (`apps/api/src/modules/auth`) with Argon2id password hashing, rotating JWT refresh tokens, and OTP generation.
+2. Build NestJS RBAC and Tenancy Interceptors/Guards to automatically inject PostgreSQL RLS session variables on all requests.
+3. Connect Next.js login page to API `/api/v1/auth/login` and verify session token persistence.
 
 ---
 

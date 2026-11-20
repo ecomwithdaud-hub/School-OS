@@ -1,0 +1,26 @@
+{
+  "name": "@school-os/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "App.tsx",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios"
+  },
+  "dependencies": {
+    "@school-os/i18n": "workspace:*",
+    "@school-os/rbac": "workspace:*",
+    "@school-os/shared-types": "workspace:*",
+    "@school-os/ui-tokens": "workspace:*",
+    "@school-os/validation": "workspace:*",
+    "expo": "~52.0.37",
+    "react": "18.3.1",
+    "react-native": "0.76.7",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.12",
+    "typescript": "^5.7.3"
+  }
+}
