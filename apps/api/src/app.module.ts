@@ -4,6 +4,8 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { PrismaService } from './common/prisma.service';
 import { HealthModule } from './modules/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { StudentsModule } from './modules/students/students.module';
+import { FamiliesModule } from './modules/families/families.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -15,6 +17,8 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     }),
     HealthModule,
     AuthModule,
+    StudentsModule,
+    FamiliesModule,
   ],
   providers: [
     PrismaService,

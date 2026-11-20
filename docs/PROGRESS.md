@@ -10,7 +10,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 1 (MVP: Run the School Day) — SPRINT 1 COMPLETE (Ready for Sprint 2: People, Students & Families)**
+**PHASE 1 (MVP: Run the School Day) — SPRINT 2 COMPLETE (Ready for Sprint 3: 30-Second Mobile Attendance & Notifications)**
 
 ---
 
@@ -25,7 +25,7 @@
 - **Shared Workspace Packages:**
   - `@school-os/shared-types`: Tenancy, RBAC roles, Family/Guardian model, Attendance, and Double-entry Ledger structures.
   - `@school-os/rbac`: Role-to-permission matrix and campus-boundary isolation guards.
-  - `@school-os/validation`: Zod schemas for Pakistani mobile phones, idempotent attendance submissions, and balanced double-entry journals.
+  - `@school-os/validation`: Zod schemas for Pakistani mobile phones, bulk CSV import validation, idempotent attendance submissions, and balanced double-entry journals.
   - `@school-os/i18n`: Bilingual English/Urdu translations and RTL direction helpers.
   - `@school-os/ui-tokens`: Role badges, status indicators, and campus theme palettes.
 - **Backend API & Tenancy Engine (`@school-os/api`):**
@@ -33,32 +33,32 @@
   - Comprehensive `schema.prisma` covering dual-campus tenancy, decoupled families, attendance, transactional outbox, and integer paisa double-entry finance.
   - PostgreSQL Row-Level Security (RLS) policies file (`prisma/rls.sql`).
   - LCPHS comprehensive seed script (`prisma/seed.ts`) covering Boys Campus, Girls Campus, 13 grade levels, fee heads, chart of accounts, and core role users.
-  - Generated Prisma Client v6.19.3.
 - **Sprint 1: Core Identity, Authentication & Tenancy Enforcement:**
   - Implemented `AuthService` with Argon2id password verification, Pakistani phone normalization, and OTP login support.
   - Enforced rotating JWT refresh tokens with SHA-256 cryptographic hashing and automatic session revocation upon token reuse detection.
   - Built `JwtAuthGuard` and `RbacGuard` for deny-by-default route authorization.
   - Implemented `AuditInterceptor` recording mutating operations into `audit_logs`.
-  - Auth endpoints deployed: `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
-- **Frontend Applications:**
-  - `@school-os/web`: Next.js 14+ App Router portal with dual-campus dashboard, bilingual English/Urdu RTL login page, and session token persistence.
-  - `@school-os/mobile`: Expo React Native cross-platform application with dynamic role switcher.
+- **Sprint 2: People, Students & Decoupled Family Registry (SIS):**
+  - Implemented `StudentsModule` with campus-scoped student listing, student detail view, and single-student enrollment.
+  - Implemented `FamiliesModule` demonstrating decoupled family linkages across Boys and Girls campuses without relying on `father_cnic`.
+  - Built bulk CSV import engine with **Dry-Run Validation mode**: parses rows, performs row-level Zod checks, detects in-file duplicates, and produces structured error reports without touching the database.
+  - Built web administrative directory (`apps/web/src/app/students/page.tsx`) with campus filter switcher (Boys/Girls/All), live search, and dry-run CSV import modal.
 - **Quality Gates:**
   - Turborepo production build clean across all workspace projects (`pnpm run build`: 7/7).
-  - 14 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8).
+  - 17 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8).
 
 ### In Progress
-- Sprint 2 Planning: People, Students & Decoupled Family Registry (SIS).
+- Sprint 3 Planning: 30-Second Mobile Attendance, Transactional Outbox, BullMQ worker, and absence push notifications.
 
 ### Blocked
 - None.
 
 ---
 
-## Next 3 Tasks (Sprint 2 Roadmap)
-1. Build `StudentsModule` and `FamiliesModule` in `@school-os/api` with decoupled sibling links across Boys and Girls campuses.
-2. Implement bulk student/family CSV import parser with row-level validation, dry-run simulation mode, and detailed error reports.
-3. Build the Web Admin Students & Families management table with search, campus filters, and multi-guardian permission badges.
+## Next 3 Tasks (Sprint 3 Roadmap)
+1. Build `AttendanceModule` in `@school-os/api` with explicit row creation, roster snapshot versioning, and client event ID (`client_event_id`) deduplication.
+2. Implement transactional outbox pattern committing attendance marks and `OutboxEvent` in the same database transaction.
+3. Configure BullMQ worker queue processing outbox events and dispatching Expo absence push notifications.
 
 ---
 
