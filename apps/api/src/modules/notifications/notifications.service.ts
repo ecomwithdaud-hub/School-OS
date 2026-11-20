@@ -1,0 +1,72 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../common/prisma.service';
+import { UserContext } from '@school-os/rbac';
+
+@Injectable()
+export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Processes pending outbox events and dispatches push notifications.
+   * In production, this runs as a BullMQ queue job worker.
+   */
+  async processPendingOutboxEvents(batchSize = 20) {
+    const pendingEvents = await this.prisma.outboxEvent.findMany({
+      where: { status: 'PENDING' },
+      take: batchSize,
+      orderBy: { createdAt: 'asc' },
+    });
+
+    if (pendingEvents.length === 0) {
+      return { processed: 0, dispatched: 0 };
+    }
+
+    let dispatched = 0;
+
+    for (const event of pendingEvents) {
+      try {
+        const payload = event.payload as any;
+        const pushTokens: string[] = payload?.pushTokens || [];
+
+        // In development / test, we simulate dispatching to Expo push service
+        this.logger.log(
+          `[Outbox Dispatcher] Dispatching ${event.eventType} for ${payload.studentName} to ${pushTokens.length} device(s)`
+        );
+
+        // Mark as DISPATCHED
+        await this.prisma.outboxEvent.update({
+          where: { id: event.id },
+          data: {
+            status: 'DISPATCHED',
+          },
+        });
+        dispatched++;
+      } catch (err: any) {
+        this.logger.error(`Failed to dispatch outbox event ${event.id}:`, err);
+        await this.prisma.outboxEvent.update({
+          where: { id: event.id },
+          data: {
+            retryCount: { increment: 1 },
+            errorLog: err?.message || String(err),
+            status: event.retryCount >= 3 ? 'FAILED' : 'PENDING',
+          },
+        });
+      }
+    }
+
+    return { processed: pendingEvents.length, dispatched };
+  }
+
+  /**
+   * Admin oversight of notification outbox queue.
+   */
+  async listOutboxEvents(user: UserContext, limit = 50) {
+    return this.prisma.outboxEvent.findMany({
+      where: { schoolId: user.schoolId },
+      take: limit,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+}

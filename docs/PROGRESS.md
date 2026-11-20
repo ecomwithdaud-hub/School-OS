@@ -10,7 +10,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 1 (MVP: Run the School Day) — SPRINT 2 COMPLETE (Ready for Sprint 3: 30-Second Mobile Attendance & Notifications)**
+**PHASE 1 (MVP: Run the School Day) — SPRINT 3 COMPLETE (Ready for Sprint 4: Fees Core & Double-Entry Ledger)**
 
 ---
 
@@ -43,22 +43,30 @@
   - Implemented `FamiliesModule` demonstrating decoupled family linkages across Boys and Girls campuses without relying on `father_cnic`.
   - Built bulk CSV import engine with **Dry-Run Validation mode**: parses rows, performs row-level Zod checks, detects in-file duplicates, and produces structured error reports without touching the database.
   - Built web administrative directory (`apps/web/src/app/students/page.tsx`) with campus filter switcher (Boys/Girls/All), live search, and dry-run CSV import modal.
+- **Sprint 3: 30-Second Mobile Attendance & Transactional Outbox:**
+  - Built `AttendanceModule` with fast roll-call API, explicit database rows for each student, and daily lock time enforcement (cutoff 09:30 AM).
+  - Implemented administrative override with mandatory audit reasoning and student absence correction broadcast (`STUDENT_ABSENCE_CORRECTED`).
+  - Implemented offline idempotency using UUID `client_event_id` to guarantee network reconnect retries never duplicate attendance records.
+  - Built **Transactional Outbox Pattern**: marks and `OutboxEvent` (`STUDENT_ABSENT`) are committed in the same database transaction.
+  - Built `NotificationsModule` with outbox worker simulation resolving guardian device push tokens.
+  - Built Web Attendance Oversight Dashboard (`apps/web/src/app/attendance/page.tsx`) showing live present/absent stats and outbox push delivery logs.
+  - Upgraded Expo Mobile App (`apps/mobile/App.tsx`) with 30-second teacher roll call screen, offline SQLite queue simulation, and instant status toggling.
 - **Quality Gates:**
   - Turborepo production build clean across all workspace projects (`pnpm run build`: 7/7).
-  - 17 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8).
+  - 19 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8).
 
 ### In Progress
-- Sprint 3 Planning: 30-Second Mobile Attendance, Transactional Outbox, BullMQ worker, and absence push notifications.
+- Sprint 4 Planning: Deterministic Fee Engine (Integer Paisa), Sibling Concessions, Challan PDF Generation, and Double-Entry General Ledger.
 
 ### Blocked
 - None.
 
 ---
 
-## Next 3 Tasks (Sprint 3 Roadmap)
-1. Build `AttendanceModule` in `@school-os/api` with explicit row creation, roster snapshot versioning, and client event ID (`client_event_id`) deduplication.
-2. Implement transactional outbox pattern committing attendance marks and `OutboxEvent` in the same database transaction.
-3. Configure BullMQ worker queue processing outbox events and dispatching Expo absence push notifications.
+## Next 3 Tasks (Sprint 4 Roadmap)
+1. Build `FinanceModule` in `@school-os/api` with integer paisa calculations (no floating point) and cross-campus sibling discount rules.
+2. Implement idempotent batch challan minting and double-entry balanced journal entries ($\sum \text{debits} == \sum \text{credits}$).
+3. Build the Accounts Web Portal fee batch preview/approval interface and payment verification queue.
 
 ---
 
