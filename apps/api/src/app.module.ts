@@ -8,6 +8,7 @@ import { StudentsModule } from './modules/students/students.module';
 import { FamiliesModule } from './modules/families/families.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { FinanceModule } from './modules/finance/finance.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -23,6 +24,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     FamiliesModule,
     AttendanceModule,
     NotificationsModule,
+    FinanceModule,
   ],
   providers: [
     PrismaService,
