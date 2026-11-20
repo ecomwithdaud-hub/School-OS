@@ -1,0 +1,88 @@
+-- ====================================================================
+-- PostgreSQL Row-Level Security (RLS) Policies for School OS
+-- Guarantees cross-tenant & cross-campus data isolation at the DB layer
+-- ====================================================================
+
+-- 1. Enable RLS on Tenant-Scoped Tables
+ALTER TABLE IF EXISTS "schools" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "campuses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "academic_sessions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "users" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "families" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "students" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "sections" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "enrollments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "student_attendance" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "challans" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "fee_heads" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "chart_of_accounts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "journal_entries" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "audit_logs" ENABLE ROW LEVEL SECURITY;
+
+-- 2. Tenant Isolation Policies (school_id match)
+-- If app.school_id is not set, queries fail-closed (return zero rows)
+DROP POLICY IF EXISTS tenant_isolation_schools ON "schools";
+CREATE POLICY tenant_isolation_schools ON "schools"
+  AS RESTRICTIVE
+  USING (id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_users ON "users";
+CREATE POLICY tenant_isolation_users ON "users"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_families ON "families";
+CREATE POLICY tenant_isolation_families ON "families"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_students ON "students";
+CREATE POLICY tenant_isolation_students ON "students"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_fee_heads ON "fee_heads";
+CREATE POLICY tenant_isolation_fee_heads ON "fee_heads"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_chart_of_accounts ON "chart_of_accounts";
+CREATE POLICY tenant_isolation_chart_of_accounts ON "chart_of_accounts"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_journal_entries ON "journal_entries";
+CREATE POLICY tenant_isolation_journal_entries ON "journal_entries"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_isolation_audit_logs ON "audit_logs";
+CREATE POLICY tenant_isolation_audit_logs ON "audit_logs"
+  AS RESTRICTIVE
+  USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
+
+-- 3. Campus Isolation Policies (campus_id & campus_scope match)
+-- Ensures Boys Campus staff cannot access Girls Campus rows and vice versa
+DROP POLICY IF EXISTS campus_isolation_campuses ON "campuses";
+CREATE POLICY campus_isolation_campuses ON "campuses"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR code::text = current_setting('app.campus_scope', true)
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_challans ON "challans";
+CREATE POLICY campus_isolation_challans ON "challans"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
