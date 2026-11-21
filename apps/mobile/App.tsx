@@ -29,10 +29,13 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
+  const [mobileFeePaid, setMobileFeePaid] = useState(false);
+  const [mobileFeeRef, setMobileFeeRef] = useState('MBL-9928172648');
+  const [proofAttached, setProofAttached] = useState(true);
 
   // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
@@ -316,6 +319,20 @@ export default function App() {
             📚 Academics
           </Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('FEES')}
+          style={[styles.workspaceTab, activeTab === 'FEES' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'FEES' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            💳 Fees & Challans
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {activeTab === 'ATTENDANCE' ? (
@@ -467,7 +484,7 @@ export default function App() {
             )}
           </View>
         </View>
-      ) : (
+      ) : activeTab === 'GATE' ? (
         /* Gate Security Screen */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.sectionCard}>
@@ -547,7 +564,7 @@ export default function App() {
             </View>
           )}
         </ScrollView>
-      ) : (
+      ) : activeTab === 'HR' ? (
         /* Staff HR & Peshgi Screen */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.sectionCard}>
@@ -592,7 +609,7 @@ export default function App() {
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>+ Request Salary Advance (Peshgi)</Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'RULES' ? (
         /* AI Fee Exception Rules & Status Screen */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.sectionCard}>
@@ -661,7 +678,7 @@ export default function App() {
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>Verify SHA-256 Ledger Seal</Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'ACADEMICS' ? (
         /* Academics & BISE Exam Engine Screen */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.sectionCard}>
@@ -708,6 +725,90 @@ export default function App() {
             style={{ backgroundColor: '#059669', padding: 14, borderRadius: 10, alignItems: 'center' }}
           >
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>📄 View Official Report Card</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Fee Challans, 3-Part Form & Screenshot Proof Upload Screen */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={styles.sectionTitle}>Fee Challan & Proof Upload</Text>
+                <Text style={styles.sectionSubtitle}>LCPHS Accounts • Meezan Bank Collection</Text>
+              </View>
+              <View style={[styles.draftBadge, { backgroundColor: mobileFeePaid ? '#dcfce7' : '#fef3c7' }]}>
+                <Text style={[styles.draftText, { color: mobileFeePaid ? '#166534' : '#b45309' }]}>
+                  {mobileFeePaid ? '✓ PAID & VERIFIED' : '● UNPAID (DUE 10-NOV)'}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.helpText}>
+              Pay via Meezan Bank app, ATM, or campus cash counter and attach proof screenshot below.
+            </Text>
+          </View>
+
+          {/* Student Challan Card */}
+          <View style={{ backgroundColor: '#ffffff', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#64748b' }}>CHALLAN # CH-2026-11-B-101</Text>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4f46e5' }}>November 2026</Text>
+            </View>
+
+            <View style={{ marginTop: 10, gap: 4 }}>
+              <Text style={{ fontSize: 16, fontWeight: '900', color: '#0f172a' }}>Hamza Tariq (Grade 9-A)</Text>
+              <Text style={{ fontSize: 12, color: '#64748b' }}>Father: Tariq Mehmood • Family: FAM-001</Text>
+              <Text style={{ fontSize: 11, color: '#059669', marginTop: 4 }}>
+                Designated: Meezan Bank Ltd • Cantt Branch (A/C: 0101-0103948291)
+              </Text>
+            </View>
+
+            <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#f1f5f9', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>Payable Amount</Text>
+                <Text style={{ fontSize: 20, fontWeight: '900', color: '#0f172a' }}>Rs. 6,500</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => Alert.alert('3-Part Printable Challan Form', 'Auto-generated standard 3-part bank challan:\n\n1. Bank Copy (بینک کاپی)\n2. School Accounts Copy (اسکول کاپی)\n3. Parent Copy (والدین کاپی)\n\nPayable at all Meezan Bank branches or via 1Link banking apps with integer paisa precision.')}
+                style={{ backgroundColor: '#eef2ff', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#c7d2fe' }}
+              >
+                <Text style={{ color: '#4338ca', fontWeight: 'bold', fontSize: 12 }}>🖨️ View 3-Part Form</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Screenshot Proof Attachment Box */}
+          <View style={{ backgroundColor: '#f8fafc', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#cbd5e1', marginBottom: 16 }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>Attach Paid Challan Screenshot Proof</Text>
+            <Text style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+              Upload your banking app transaction screenshot or stamped teller copy photo.
+            </Text>
+
+            <View style={{ marginTop: 12, backgroundColor: '#ffffff', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#e2e8f0', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 16 }}>📎</Text>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#334155' }}>meezan_app_transfer_nov.png</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Ref: {mobileFeeRef} • 1.4 MB</Text>
+                </View>
+              </View>
+              <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#166534' }}>Attached</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Submit Proof Button */}
+          <TouchableOpacity
+            onPress={() => {
+              setMobileFeePaid(true);
+              Alert.alert('Payment Proof Submitted!', 'Screenshot and transaction reference (MBL-9928172648) sent to the Accounts Office. An Accounts Officer will verify and stamp your digital receipt.');
+            }}
+            disabled={mobileFeePaid}
+            style={{ backgroundColor: mobileFeePaid ? '#059669' : '#4f46e5', padding: 14, borderRadius: 10, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>
+              {mobileFeePaid ? '✓ Paid Receipt Verified & Stamped' : '📤 Submit Paid Screenshot to Accounts'}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       )}

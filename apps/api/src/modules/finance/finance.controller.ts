@@ -12,11 +12,12 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { FinanceService } from './finance.service';
 import { PreviewFeeBatchDto, MintFeeBatchDto } from './dto/fee-batch.dto';
-import { SubmitPaymentReceiptDto, VerifyPaymentDto } from './dto/payment.dto';
+import { SubmitPaymentReceiptDto, VerifyPaymentDto, CashDeskPaymentDto } from './dto/payment.dto';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Permission } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
+import { ChallanState, VerificationStatus } from '@prisma/client';
 
 @ApiTags('Finance, Challans & Double-Entry Ledger')
 @ApiBearerAuth()
@@ -48,10 +49,47 @@ export class FinanceController {
     return this.financeService.mintFeeBatch(user, dto);
   }
 
+  @Get('challans')
+  @RequirePermission(Permission.FEE_STRUCTURE_VIEW)
+  @ApiOperation({ summary: 'List student fee challans with payment status and campus filters' })
+  @ApiQuery({ name: 'billingMonth', required: false, type: String })
+  @ApiQuery({ name: 'studentId', required: false, type: String })
+  @ApiQuery({ name: 'familyId', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, enum: ChallanState })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  async listChallans(
+    @CurrentUser() user: UserContext,
+    @Query('billingMonth') billingMonth?: string,
+    @Query('studentId') studentId?: string,
+    @Query('familyId') familyId?: string,
+    @Query('status') status?: ChallanState,
+    @Query('limit') limit?: string
+  ) {
+    return this.financeService.listChallans(user, {
+      billingMonth,
+      studentId,
+      familyId,
+      status,
+      limit: limit ? parseInt(limit, 10) : 50,
+    });
+  }
+
+  @Get('challans/:challanId/document')
+  @RequirePermission(Permission.FAMILY_VIEW)
+  @ApiOperation({
+    summary: 'Get authentic 3-part bank fee challan document (Bank, School, Parent copies)',
+  })
+  async getChallanDocument(
+    @CurrentUser() user: UserContext,
+    @Param('challanId') challanId: string
+  ) {
+    return this.financeService.getChallanDocument(user, challanId);
+  }
+
   @Post('challans/:challanId/payments')
   @RequirePermission(Permission.FAMILY_VIEW)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Submit payment proof for verification' })
+  @ApiOperation({ summary: 'Submit payment proof (screenshot/bank ref) for verification' })
   async submitPayment(
     @CurrentUser() user: UserContext,
     @Param('challanId') challanId: string,
@@ -60,10 +98,34 @@ export class FinanceController {
     return this.financeService.submitPaymentReceipt(user, challanId, dto);
   }
 
+  @Get('payments/queue')
+  @RequirePermission(Permission.PAYMENT_VERIFY)
+  @ApiOperation({ summary: 'Accounts officer payment verification queue with attached screenshot proofs' })
+  @ApiQuery({ name: 'status', required: false, enum: ['PENDING_VERIFY', 'VERIFIED', 'REJECTED'] })
+  async getVerificationQueue(
+    @CurrentUser() user: UserContext,
+    @Query('status') status?: VerificationStatus
+  ) {
+    return this.financeService.getVerificationQueue(user, status);
+  }
+
+  @Post('payments/cash-desk')
+  @RequirePermission(Permission.PAYMENT_VERIFY)
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Process Over-The-Counter (OTC) cash collection, issue receipt voucher, and post cash ledger entry',
+  })
+  async processCashDeskPayment(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CashDeskPaymentDto
+  ) {
+    return this.financeService.processCashDeskPayment(user, dto);
+  }
+
   @Patch('payments/:paymentId/verify')
   @RequirePermission(Permission.PAYMENT_VERIFY)
   @ApiOperation({
-    summary: 'Accounts officer verify payment receipt and post balanced cash journal',
+    summary: 'Accounts officer verify payment receipt and post balanced cash/bank journal',
   })
   async verifyPayment(
     @CurrentUser() user: UserContext,

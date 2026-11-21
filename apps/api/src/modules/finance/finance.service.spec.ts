@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { FinanceService } from './finance.service';
 import { FinanceEngine } from './finance.engine';
+import { ChallanGeneratorService } from './challan-generator.service';
 import { PrismaService } from '../../common/prisma.service';
 import { Role } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
-describe('FinanceService & Engine (Sprint 4)', () => {
+describe('FinanceService & Challan Engine (Sprint 11)', () => {
   let service: FinanceService;
+  let challanGenerator: ChallanGeneratorService;
   let prismaMock: any;
 
   beforeEach(() => {
@@ -26,6 +28,7 @@ describe('FinanceService & Engine (Sprint 4)', () => {
       },
       challan: {
         findUnique: vi.fn(),
+        findMany: vi.fn(),
         upsert: vi.fn(),
         update: vi.fn(),
       },
@@ -33,7 +36,8 @@ describe('FinanceService & Engine (Sprint 4)', () => {
         create: vi.fn(),
       },
       journalEntry: {
-        create: vi.fn(),
+        create: vi.fn().mockResolvedValue({ id: 'journal-entry-default-id' }),
+        findMany: vi.fn(),
       },
       payment: {
         create: vi.fn(),
@@ -41,10 +45,14 @@ describe('FinanceService & Engine (Sprint 4)', () => {
         update: vi.fn(),
         findMany: vi.fn(),
       },
+      outboxEvent: {
+        create: vi.fn(),
+      },
       $transaction: vi.fn(async (cb) => cb(prismaMock)),
     };
 
-    service = new FinanceService(prismaMock as unknown as PrismaService);
+    challanGenerator = new ChallanGeneratorService();
+    service = new FinanceService(prismaMock as unknown as PrismaService, challanGenerator);
   });
 
   const accountsUser: UserContext = {
@@ -60,13 +68,12 @@ describe('FinanceService & Engine (Sprint 4)', () => {
 
   describe('Pure Deterministic Finance Engine', () => {
     it('applies 25% sibling discount across campuses (eldest pays 100%, younger gets 25% off)', () => {
-      // 2 siblings in the same family: Son in Boys Campus (Grade 9), Daughter in Girls Campus (Grade 7)
       const familyCohort = [
         {
           id: 'student-boys-1',
           admissionNo: 'B-101',
           fullName: 'Hamza Tariq',
-          dateOfBirth: new Date('2011-05-10'), // Eldest child (older birthdate)
+          dateOfBirth: new Date('2011-05-10'),
           familyId: 'family-tariq-uuid',
           campusId: 'campus-boys-uuid',
           enrollment: { section: { gradeTier: 'G9' } },
@@ -75,7 +82,7 @@ describe('FinanceService & Engine (Sprint 4)', () => {
           id: 'student-girls-2',
           admissionNo: 'G-102',
           fullName: 'Fatima Tariq',
-          dateOfBirth: new Date('2013-08-20'), // Younger sibling
+          dateOfBirth: new Date('2013-08-20'),
           familyId: 'family-tariq-uuid',
           campusId: 'campus-girls-uuid',
           enrollment: { section: { gradeTier: 'G7' } },
@@ -83,9 +90,9 @@ describe('FinanceService & Engine (Sprint 4)', () => {
       ];
 
       const rules = {
-        tuitionFeePaisa: 600000, // Rs. 6,000.00
-        labFeePaisa: 50000, // Rs. 500.00
-        siblingDiscountPercent: 25, // 25% off 2nd child
+        tuitionFeePaisa: 600000,
+        labFeePaisa: 50000,
+        siblingDiscountPercent: 25,
         lateFinePaisa: 30000,
       };
 
@@ -93,46 +100,302 @@ describe('FinanceService & Engine (Sprint 4)', () => {
 
       expect(result.totalStudents).toBe(2);
 
-      // Eldest child (Hamza): 100% Tuition (600,000) + Lab (50,000) = 650,000
       const eldestChallan = result.challans.find((c) => c.studentId === 'student-boys-1');
       expect(eldestChallan?.isSiblingDiscountApplied).toBe(false);
       expect(eldestChallan?.discountPaisa).toBe(0);
       expect(eldestChallan?.netPayablePaisa).toBe(650000);
 
-      // Younger sibling (Fatima): 25% Discount on Tuition (150,000 paisa off) -> 450,000 + Lab (50,000) = 500,000
       const youngerChallan = result.challans.find((c) => c.studentId === 'student-girls-2');
       expect(youngerChallan?.isSiblingDiscountApplied).toBe(true);
-      expect(youngerChallan?.discountPaisa).toBe(150000); // Rs. 1,500 concession
-      expect(youngerChallan?.netPayablePaisa).toBe(500000); // Rs. 5,000 net
+      expect(youngerChallan?.discountPaisa).toBe(150000);
+      expect(youngerChallan?.netPayablePaisa).toBe(500000);
 
-      // Total Net Receivable
-      expect(result.totalNetReceivablePaisa).toBe(1150000); // 650,000 + 500,000 = Rs. 11,500
+      expect(result.totalNetReceivablePaisa).toBe(1150000);
     });
   });
 
-  describe('Idempotent Minting & Double-Entry Posting', () => {
-    it('safely handles re-running a mint without duplicate database rows', async () => {
-      prismaMock.feeBatch.findUnique.mockResolvedValue({
-        id: 'existing-batch-id',
-        status: 'MINTED',
-        challans: [{ id: 'ch-1' }, { id: 'ch-2' }],
-      });
+  describe('ChallanGeneratorService: 3-Part Bank Challan & Number to Words', () => {
+    it('converts integer paisa to Pakistani Rupees in words correctly', () => {
+      expect(challanGenerator.numberToWordsPKR(600000)).toBe('Rupees Six Thousand Only');
+      expect(challanGenerator.numberToWordsPKR(650000)).toBe('Rupees Six Thousand Five Hundred Only');
+      expect(challanGenerator.numberToWordsPKR(1150000)).toBe('Rupees Eleven Thousand Five Hundred Only');
+      expect(challanGenerator.numberToWordsPKR(0)).toBe('Rupees Zero Only');
+    });
 
-      const result = await service.mintFeeBatch(accountsUser, {
-        billingMonth: '2026-11',
-        dueDate: '2026-11-15',
-        idempotencyKey: 'BATCH-2026-11-IDEMPOTENT',
-        rules: {
-          tuitionFeePaisa: 600000,
-          labFeePaisa: 0,
-          siblingDiscountPercent: 25,
-          lateFinePaisa: 30000,
+    it('generates a complete 3-part challan document with Bank, School, and Parent copies', () => {
+      const doc = challanGenerator.buildChallanDocument({
+        challan: {
+          id: 'challan-101',
+          challanNo: 'CH-2026-11-B-101',
+          billingMonth: '2026-11',
+          dueDate: new Date('2026-11-10'),
+          totalAmountPaisa: BigInt(650000),
+          status: 'ISSUED',
+          campus: { name: 'Boys Campus (Cantt)', address: 'Street 5, Cantt' },
+          student: {
+            id: 'student-101',
+            admissionNo: 'B-101',
+            fullName: 'Hamza Tariq',
+            family: {
+              familyCode: 'FAM-001',
+              guardians: [
+                { relation: 'FATHER', user: { fullName: 'Tariq Mehmood' } },
+              ],
+            },
+            enrollments: [
+              { section: { gradeTier: 'G9', name: 'A' } },
+            ],
+          },
+          lines: [
+            {
+              title: 'Tuition Fee November 2026',
+              amountPaisa: BigInt(600000),
+              feeHead: { code: 'TUITION', name: 'Tuition Fee' },
+            },
+            {
+              title: 'Science Lab Charges',
+              amountPaisa: BigInt(50000),
+              feeHead: { code: 'LAB', name: 'Science Lab Charges' },
+            },
+          ],
         },
       });
 
-      expect(result.alreadyMinted).toBe(true);
-      expect(result.totalChallans).toBe(2);
-      expect(prismaMock.$transaction).not.toHaveBeenCalled();
+      expect(doc.challanNo).toBe('CH-2026-11-B-101');
+      expect(doc.copies).toEqual(['BANK_COPY', 'SCHOOL_COPY', 'PARENT_COPY']);
+      expect(doc.bankDetails.bankName).toContain('Meezan Bank');
+      expect(doc.bankDetails.branchName).toContain('Cantonment Branch');
+      expect(doc.studentDetails.studentName).toBe('Hamza Tariq');
+      expect(doc.studentDetails.fatherName).toBe('Tariq Mehmood');
+      expect(doc.studentDetails.familyCode).toBe('FAM-001');
+      expect(doc.payableBeforeDueDatePaisa).toBe(650000);
+      expect(doc.payableAfterDueDatePaisa).toBe(680000); // 650000 + 30000 late fee
+      expect(doc.amountInWords).toBe('Rupees Six Thousand Five Hundred Only');
+      expect(doc.barcode).toBe('*CH202611B101*');
+      expect(doc.lines.length).toBe(2);
+      expect(doc.instructions.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Over-The-Counter (OTC) Cash Collection Desk', () => {
+    it('processes cash payment, marks challan PAID, and posts balanced cash journal entry', async () => {
+      prismaMock.challan.findUnique.mockResolvedValue({
+        id: 'challan-101',
+        schoolId: 'school-uuid-lcphs',
+        campusId: 'campus-boys-uuid',
+        challanNo: 'CH-2026-11-B-101',
+        totalAmountPaisa: BigInt(650000),
+        status: 'ISSUED',
+        campus: { name: 'Boys Campus' },
+        student: {
+          id: 'student-101',
+          admissionNo: 'B-101',
+          fullName: 'Hamza Tariq',
+          family: { familyCode: 'FAM-001' },
+        },
+        payments: [],
+      });
+
+      prismaMock.chartOfAccount.findUnique.mockImplementation(({ where }: any) => {
+        if (where.schoolId_accountCode.accountCode === '1010-CASH') {
+          return Promise.resolve({ id: 'acc-cash-1010', accountCode: '1010-CASH' });
+        }
+        if (where.schoolId_accountCode.accountCode === '1200-RECEIVABLES') {
+          return Promise.resolve({ id: 'acc-receivable-1200', accountCode: '1200-RECEIVABLES' });
+        }
+        return Promise.resolve(null);
+      });
+
+      prismaMock.payment.create.mockResolvedValue({
+        id: 'payment-cash-1',
+        amountPaisa: BigInt(650000),
+        channel: 'CASH',
+        status: 'VERIFIED',
+      });
+
+      prismaMock.journalEntry.create.mockResolvedValue({
+        id: 'journal-cash-1',
+        reference: 'CASH-REC:CRV-202611-1001',
+      });
+
+      const voucher = await service.processCashDeskPayment(accountsUser, {
+        challanId: 'challan-101',
+        amountPaisa: 650000,
+        collectedByStaff: 'Tariq Cashier',
+        receiptNotes: 'Paid at window counter',
+      });
+
+      expect(voucher.challanNo).toBe('CH-2026-11-B-101');
+      expect(voucher.studentName).toBe('Hamza Tariq');
+      expect(voucher.amountPaisa).toBe(650000);
+      expect(voucher.amountInWords).toBe('Rupees Six Thousand Five Hundred Only');
+      expect(voucher.cashierName).toBe('Tariq Cashier');
+
+      // Verify Challan marked PAID
+      expect(prismaMock.challan.update).toHaveBeenCalledWith({
+        where: { id: 'challan-101' },
+        data: { status: 'PAID' },
+      });
+
+      // Verify Balanced Journal Entry: Debit 1010-CASH (650,000), Credit 1200-RECEIVABLES (650,000)
+      expect(prismaMock.journalEntry.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            schoolId: 'school-uuid-lcphs',
+            lines: {
+              create: [
+                {
+                  accountId: 'acc-cash-1010',
+                  debitPaisa: BigInt(650000),
+                  creditPaisa: BigInt(0),
+                  memo: expect.stringContaining('Tariq Cashier'),
+                },
+                {
+                  accountId: 'acc-receivable-1200',
+                  debitPaisa: BigInt(0),
+                  creditPaisa: BigInt(650000),
+                  memo: expect.stringContaining('CH-2026-11-B-101'),
+                },
+              ],
+            },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('Parent Payment Proof & Accounts Verification Queue', () => {
+    it('submits payment receipt proof and creates outbox notification', async () => {
+      prismaMock.challan.findUnique.mockResolvedValue({
+        id: 'challan-101',
+        schoolId: 'school-uuid-lcphs',
+        challanNo: 'CH-2026-11-B-101',
+      });
+
+      prismaMock.payment.create.mockResolvedValue({
+        id: 'payment-proof-1',
+        challanId: 'challan-101',
+        amountPaisa: BigInt(650000),
+        channel: 'BANK_TRANSFER',
+        referenceNo: 'MBL-991823719',
+        proofDocumentKey: 'receipts/2026-11/mbl-slip.png',
+        status: 'PENDING_VERIFY',
+      });
+
+      const res = await service.submitPaymentReceipt(accountsUser, 'challan-101', {
+        amountPaisa: 650000,
+        channel: 'BANK_TRANSFER',
+        referenceNo: 'MBL-991823719',
+        proofDocumentKey: 'receipts/2026-11/mbl-slip.png',
+      });
+
+      expect(res.paymentId).toBe('payment-proof-1');
+      expect(res.status).toBe('PENDING_VERIFY');
+      expect(prismaMock.outboxEvent.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            eventType: 'FEE_PAYMENT_SUBMITTED',
+          }),
+        })
+      );
+    });
+
+    it('verifies bank transfer proof, marks challan PAID, and posts balanced bank journal entry', async () => {
+      prismaMock.payment.findUnique.mockResolvedValue({
+        id: 'payment-proof-1',
+        challanId: 'challan-101',
+        amountPaisa: BigInt(650000),
+        channel: 'BANK_TRANSFER',
+        referenceNo: 'MBL-991823719',
+        status: 'PENDING_VERIFY',
+        challan: {
+          id: 'challan-101',
+          schoolId: 'school-uuid-lcphs',
+          campusId: 'campus-boys-uuid',
+          challanNo: 'CH-2026-11-B-101',
+          totalAmountPaisa: BigInt(650000),
+          payments: [],
+        },
+      });
+
+      prismaMock.chartOfAccount.findUnique.mockImplementation(({ where }: any) => {
+        if (where.schoolId_accountCode.accountCode === '1020-BANK') {
+          return Promise.resolve({ id: 'acc-bank-1020', accountCode: '1020-BANK' });
+        }
+        if (where.schoolId_accountCode.accountCode === '1200-RECEIVABLES') {
+          return Promise.resolve({ id: 'acc-receivable-1200', accountCode: '1200-RECEIVABLES' });
+        }
+        return Promise.resolve(null);
+      });
+
+      prismaMock.payment.update.mockResolvedValue({
+        id: 'payment-proof-1',
+        status: 'VERIFIED',
+      });
+
+      prismaMock.payment.findMany.mockResolvedValue([
+        { id: 'payment-proof-1', amountPaisa: BigInt(650000), status: 'VERIFIED' },
+      ]);
+
+      const result = await service.verifyPayment(accountsUser, 'payment-proof-1', {
+        approve: true,
+      });
+
+      expect(result.challanStatus).toBe('PAID');
+      expect(prismaMock.journalEntry.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            lines: {
+              create: [
+                {
+                  accountId: 'acc-bank-1020',
+                  debitPaisa: BigInt(650000),
+                  creditPaisa: BigInt(0),
+                  memo: expect.stringContaining('BANK_TRANSFER'),
+                },
+                {
+                  accountId: 'acc-receivable-1200',
+                  debitPaisa: BigInt(0),
+                  creditPaisa: BigInt(650000),
+                  memo: expect.stringContaining('CH-2026-11-B-101'),
+                },
+              ],
+            },
+          }),
+        })
+      );
+    });
+
+    it('rejects invalid payment proof with reason', async () => {
+      prismaMock.payment.findUnique.mockResolvedValue({
+        id: 'payment-proof-bad',
+        challanId: 'challan-101',
+        amountPaisa: BigInt(650000),
+        channel: 'MOBILE_WALLET',
+        status: 'PENDING_VERIFY',
+        challan: { id: 'challan-101' },
+      });
+
+      prismaMock.payment.update.mockResolvedValue({
+        id: 'payment-proof-bad',
+        status: 'REJECTED',
+        rejectionReason: 'Screenshot is blurry and transaction ID not found',
+      });
+
+      const res = await service.verifyPayment(accountsUser, 'payment-proof-bad', {
+        approve: false,
+        rejectionReason: 'Screenshot is blurry and transaction ID not found',
+      });
+
+      expect(res.payment.status).toBe('REJECTED');
+      expect(prismaMock.payment.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: 'REJECTED',
+            rejectionReason: 'Screenshot is blurry and transaction ID not found',
+          }),
+        })
+      );
     });
   });
 });

@@ -5,14 +5,24 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
 import { PreviewFeeBatchDto, MintFeeBatchDto } from './dto/fee-batch.dto';
-import { SubmitPaymentReceiptDto, VerifyPaymentDto } from './dto/payment.dto';
+import { SubmitPaymentReceiptDto, VerifyPaymentDto, CashDeskPaymentDto } from './dto/payment.dto';
 import { FinanceEngine } from './finance.engine';
+import { ChallanGeneratorService } from './challan-generator.service';
 import { UserContext } from '@school-os/rbac';
+import {
+  ChallanDocumentDto,
+  CashReceiptVoucherDto,
+  PaymentVerificationQueueItem,
+  PaymentMethod,
+} from '@school-os/shared-types';
 import { ChallanState, VerificationStatus, PaymentChannel } from '@prisma/client';
 
 @Injectable()
 export class FinanceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly challanGenerator: ChallanGeneratorService,
+  ) {}
 
   /**
    * Generates a preview of fee challans and totals before minting.
@@ -103,7 +113,6 @@ export class FinanceService {
     }
 
     // 3. Compute deterministic batch lines
-    const preview = await this.previewFeeBatch(user, dto);
     const feeHeadTuition = await this.prisma.feeHead.findUnique({
       where: { schoolId_code: { schoolId: user.schoolId, code: 'TUITION' } },
     });
@@ -136,7 +145,6 @@ export class FinanceService {
       });
 
       // Calculate full cohort
-      const calculation = await this.previewFeeBatch(user, dto);
       const eligibleCalculation = FinanceEngine.calculateBatch(
         (await this.prisma.student.findMany({
           where: { schoolId: user.schoolId, status: 'ACTIVE' },
@@ -266,6 +274,108 @@ export class FinanceService {
   }
 
   /**
+   * Retrieves full 3-part bank challan document model for printing or digital presentation.
+   */
+  async getChallanDocument(user: UserContext, challanId: string): Promise<ChallanDocumentDto> {
+    const challan = await this.prisma.challan.findUnique({
+      where: { id: challanId },
+      include: {
+        campus: true,
+        student: {
+          include: {
+            family: {
+              include: {
+                guardians: {
+                  include: { user: true },
+                },
+              },
+            },
+            enrollments: {
+              where: { status: 'ACTIVE' },
+              include: { section: true },
+            },
+          },
+        },
+        lines: {
+          include: { feeHead: true },
+        },
+      },
+    });
+
+    if (!challan) {
+      throw new NotFoundException(`Challan with ID ${challanId} not found`);
+    }
+
+    if (challan.schoolId !== user.schoolId) {
+      throw new BadRequestException('Cross-tenant challan access prohibited');
+    }
+
+    return this.challanGenerator.buildChallanDocument({ challan });
+  }
+
+  /**
+   * Lists fee challans with student and family metadata.
+   */
+  async listChallans(
+    user: UserContext,
+    filters?: {
+      billingMonth?: string;
+      studentId?: string;
+      familyId?: string;
+      status?: ChallanState;
+      limit?: number;
+    }
+  ) {
+    const where: any = { schoolId: user.schoolId };
+    if (filters?.billingMonth) where.billingMonth = filters.billingMonth;
+    if (filters?.studentId) where.studentId = filters.studentId;
+    if (filters?.familyId) where.familyId = filters.familyId;
+    if (filters?.status) where.status = filters.status;
+
+    const challans = await this.prisma.challan.findMany({
+      where,
+      take: filters?.limit || 50,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        campus: { select: { id: true, name: true } },
+        student: {
+          select: {
+            id: true,
+            admissionNo: true,
+            fullName: true,
+            family: { select: { familyCode: true } },
+            enrollments: {
+              where: { status: 'ACTIVE' },
+              select: { section: { select: { gradeTier: true, name: true } } },
+            },
+          },
+        },
+        lines: { select: { id: true, title: true, amountPaisa: true } },
+        payments: { select: { id: true, amountPaisa: true, status: true, channel: true } },
+      },
+    });
+
+    return challans.map((c) => ({
+      id: c.id,
+      challanNo: c.challanNo,
+      billingMonth: c.billingMonth,
+      dueDate: c.dueDate.toISOString().split('T')[0],
+      totalAmountPaisa: Number(c.totalAmountPaisa),
+      status: c.status,
+      campusName: c.campus.name,
+      studentName: c.student.fullName,
+      admissionNo: c.student.admissionNo,
+      familyCode: c.student.family.familyCode,
+      classGrade: c.student.enrollments[0]
+        ? `Grade ${c.student.enrollments[0].section.gradeTier}-${c.student.enrollments[0].section.name}`
+        : 'Active',
+      paidAmountPaisa: c.payments
+        .filter((p) => p.status === 'VERIFIED')
+        .reduce((sum, p) => sum + Number(p.amountPaisa), 0),
+    }));
+  }
+
+  /**
    * Parent uploads bank transfer receipt or mobile wallet proof.
    */
   async submitPaymentReceipt(user: UserContext, challanId: string, dto: SubmitPaymentReceiptDto) {
@@ -275,6 +385,10 @@ export class FinanceService {
 
     if (!challan) {
       throw new NotFoundException('Challan not found');
+    }
+
+    if (challan.schoolId !== user.schoolId) {
+      throw new BadRequestException('Cross-tenant challan payment prohibited');
     }
 
     const payment = await this.prisma.payment.create({
@@ -288,7 +402,227 @@ export class FinanceService {
       },
     });
 
-    return payment;
+    // Create Outbox notification event
+    await this.prisma.outboxEvent.create({
+      data: {
+        schoolId: user.schoolId,
+        eventType: 'FEE_PAYMENT_SUBMITTED',
+        payload: {
+          paymentId: payment.id,
+          challanId: challan.id,
+          challanNo: challan.challanNo,
+          amountPaisa: dto.amountPaisa,
+          channel: dto.channel,
+          referenceNo: dto.referenceNo,
+        },
+        status: 'PENDING',
+      },
+    });
+
+    return {
+      paymentId: payment.id,
+      challanNo: challan.challanNo,
+      amountPaisa: Number(payment.amountPaisa),
+      channel: payment.channel,
+      status: payment.status,
+      message: 'Payment proof submitted successfully. Accounts officer will verify shortly.',
+    };
+  }
+
+  /**
+   * Accounts officer gets queue of pending payment verification requests with screenshot proof.
+   */
+  async getVerificationQueue(
+    user: UserContext,
+    status: VerificationStatus = 'PENDING_VERIFY'
+  ): Promise<PaymentVerificationQueueItem[]> {
+    const payments = await this.prisma.payment.findMany({
+      where: {
+        status,
+        challan: { schoolId: user.schoolId },
+      },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        challan: {
+          include: {
+            campus: true,
+            student: {
+              include: {
+                enrollments: {
+                  where: { status: 'ACTIVE' },
+                  include: { section: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return payments.map((p) => {
+      const activeEnrollment = p.challan.student.enrollments?.[0];
+      return {
+        id: p.id,
+        challanId: p.challan.id,
+        challanNo: p.challan.challanNo,
+        studentName: p.challan.student.fullName,
+        admissionNo: p.challan.student.admissionNo,
+        gradeTier: activeEnrollment ? String(activeEnrollment.section.gradeTier) : 'Primary',
+        campusName: p.challan.campus.name,
+        amountPaisa: Number(p.amountPaisa),
+        channel: p.channel as PaymentMethod,
+        referenceNo: p.referenceNo || undefined,
+        proofDocumentKey: p.proofDocumentKey || undefined,
+        submittedAt: p.createdAt.toISOString(),
+        status: p.status as any,
+        rejectionReason: p.rejectionReason || undefined,
+      };
+    });
+  }
+
+  /**
+   * Accounts officer processes Over-The-Counter (OTC) cash fee payment at campus window.
+   * Generates stamped digital receipt voucher and immediately posts balanced cash journal entry.
+   */
+  async processCashDeskPayment(
+    user: UserContext,
+    dto: CashDeskPaymentDto
+  ): Promise<CashReceiptVoucherDto> {
+    const challan = await this.prisma.challan.findUnique({
+      where: { id: dto.challanId },
+      include: {
+        campus: true,
+        student: {
+          include: {
+            family: true,
+          },
+        },
+        payments: {
+          where: { status: 'VERIFIED' },
+        },
+      },
+    });
+
+    if (!challan) {
+      throw new NotFoundException(`Challan ${dto.challanId} not found`);
+    }
+
+    if (challan.schoolId !== user.schoolId) {
+      throw new BadRequestException('Cross-tenant challan access prohibited');
+    }
+
+    if (challan.status === 'PAID') {
+      throw new BadRequestException(`Challan ${challan.challanNo} is already fully paid.`);
+    }
+
+    // Resolve Chart of Accounts: 1010-CASH and 1200-RECEIVABLES
+    const [cashAcc, receivablesAcc] = await Promise.all([
+      this.prisma.chartOfAccount.findUnique({
+        where: { schoolId_accountCode: { schoolId: user.schoolId, accountCode: '1010-CASH' } },
+      }),
+      this.prisma.chartOfAccount.findUnique({
+        where: { schoolId_accountCode: { schoolId: user.schoolId, accountCode: '1200-RECEIVABLES' } },
+      }),
+    ]);
+
+    if (!cashAcc || !receivablesAcc) {
+      throw new BadRequestException('Standard Cash (1010) or Receivable (1200) accounts not configured');
+    }
+
+    const voucherNo = `CRV-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(
+      1000 + Math.random() * 9000
+    )}`;
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      // 1. Create verified Cash Payment
+      const payment = await tx.payment.create({
+        data: {
+          challanId: challan.id,
+          amountPaisa: BigInt(dto.amountPaisa),
+          channel: 'CASH',
+          referenceNo: voucherNo,
+          proofDocumentKey: 'OTC_CASH_RECEIPT',
+          status: 'VERIFIED',
+          verifiedByUserId: user.userId,
+        },
+      });
+
+      // 2. Check total verified paid amount
+      const previouslyPaid = challan.payments.reduce((s, p) => s + p.amountPaisa, BigInt(0));
+      const totalPaid = previouslyPaid + BigInt(dto.amountPaisa);
+
+      const nextStatus: ChallanState =
+        totalPaid >= challan.totalAmountPaisa ? 'PAID' : 'PARTIAL';
+
+      await tx.challan.update({
+        where: { id: challan.id },
+        data: { status: nextStatus },
+      });
+
+      // 3. Post Balanced Double-Entry Cash Journal Entry:
+      // Debit: 1010-CASH
+      // Credit: 1200-RECEIVABLES
+      // Invariant: sum(Debit) === sum(Credit)
+      const journal = await tx.journalEntry.create({
+        data: {
+          schoolId: user.schoolId,
+          campusId: challan.campusId,
+          entryDate: new Date(),
+          reference: `CASH-REC:${voucherNo}`,
+          description: `OTC Cash Collection for Challan ${challan.challanNo} (${challan.student.fullName})`,
+          isPosted: true,
+          postedAt: new Date(),
+          lines: {
+            create: [
+              {
+                accountId: cashAcc.id,
+                debitPaisa: BigInt(dto.amountPaisa),
+                creditPaisa: BigInt(0),
+                memo: `Cash collected at campus desk by ${dto.collectedByStaff}`,
+              },
+              {
+                accountId: receivablesAcc.id,
+                debitPaisa: BigInt(0),
+                creditPaisa: BigInt(dto.amountPaisa),
+                memo: `Settlement of fee receivable for ${challan.challanNo}`,
+              },
+            ],
+          },
+        },
+      });
+
+      // 4. Outbox notification
+      await tx.outboxEvent.create({
+        data: {
+          schoolId: user.schoolId,
+          eventType: 'FEE_PAYMENT_COLLECTED',
+          payload: {
+            voucherNo,
+            challanNo: challan.challanNo,
+            studentName: challan.student.fullName,
+            amountPaisa: dto.amountPaisa,
+            cashierName: dto.collectedByStaff,
+          },
+          status: 'PENDING',
+        },
+      });
+
+      return {
+        voucherNo,
+        challanNo: challan.challanNo,
+        studentAdmissionNo: challan.student.admissionNo,
+        studentName: challan.student.fullName,
+        familyCode: challan.student.family.familyCode,
+        amountPaisa: dto.amountPaisa,
+        amountInWords: this.challanGenerator.numberToWordsPKR(dto.amountPaisa),
+        collectedAt: new Date().toISOString(),
+        cashierName: dto.collectedByStaff,
+        journalEntryId: journal.id,
+        notes: dto.receiptNotes || 'Paid in physical cash at campus accounts desk',
+      };
+    });
+
+    return result;
   }
 
   /**
@@ -299,7 +633,7 @@ export class FinanceService {
       where: { id: paymentId },
       include: {
         challan: {
-          include: { payments: true },
+          include: { payments: true, campus: true },
         },
       },
     });
@@ -309,7 +643,7 @@ export class FinanceService {
     }
 
     if (!dto.approve) {
-      return this.prisma.payment.update({
+      const rejected = await this.prisma.payment.update({
         where: { id: paymentId },
         data: {
           status: 'REJECTED',
@@ -317,20 +651,28 @@ export class FinanceService {
           rejectionReason: dto.rejectionReason || 'Verification rejected by Accounts office',
         },
       });
+      return {
+        payment: rejected,
+        challanStatus: payment.challan.status,
+        totalPaidPaisa: '0',
+        journalEntryId: undefined,
+      };
     }
 
-    // Resolve Chart of Accounts
-    const [bankAcc, receivablesAcc] = await Promise.all([
+    // Resolve Chart of Accounts: if channel is CASH, use 1010-CASH; otherwise use 1020-BANK
+    const accountCode = payment.channel === 'CASH' ? '1010-CASH' : '1020-BANK';
+
+    const [depositAcc, receivablesAcc] = await Promise.all([
       this.prisma.chartOfAccount.findUnique({
-        where: { schoolId_accountCode: { schoolId: user.schoolId, accountCode: '1020-BANK' } },
+        where: { schoolId_accountCode: { schoolId: user.schoolId, accountCode } },
       }),
       this.prisma.chartOfAccount.findUnique({
         where: { schoolId_accountCode: { schoolId: user.schoolId, accountCode: '1200-RECEIVABLES' } },
       }),
     ]);
 
-    if (!bankAcc || !receivablesAcc) {
-      throw new BadRequestException('Standard Bank/Receivable accounts not configured');
+    if (!depositAcc || !receivablesAcc) {
+      throw new BadRequestException(`Standard accounts (${accountCode}, 1200) not configured`);
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -359,13 +701,14 @@ export class FinanceService {
         data: { status: nextState },
       });
 
-      // 3. Post Balanced Double-Entry Cash Receipt Journal Entry:
-      // Debit: Bank Account (1020)
+      // 3. Post Balanced Double-Entry Cash/Bank Receipt Journal Entry:
+      // Debit: Bank Account (1020) or Cash (1010)
       // Credit: Accounts Receivable (1200)
-      // Debit == Credit Invariant!
-      await tx.journalEntry.create({
+      // Invariant: Debit == Credit!
+      const journal = await tx.journalEntry.create({
         data: {
           schoolId: user.schoolId,
+          campusId: payment.challan.campusId,
           entryDate: new Date(),
           reference: `PAYMENT:${payment.id.slice(0, 8)}`,
           description: `Fee Receipt Payment for Challan ${payment.challan.challanNo}`,
@@ -374,10 +717,10 @@ export class FinanceService {
           lines: {
             create: [
               {
-                accountId: bankAcc.id,
+                accountId: depositAcc.id,
                 debitPaisa: payment.amountPaisa,
                 creditPaisa: BigInt(0),
-                memo: `Bank deposit receipt ${payment.referenceNo || ''}`,
+                memo: `${payment.channel} deposit receipt ${payment.referenceNo || ''}`,
               },
               {
                 accountId: receivablesAcc.id,
@@ -394,6 +737,7 @@ export class FinanceService {
         payment: verifiedPayment,
         challanStatus: nextState,
         totalPaidPaisa: totalPaid.toString(),
+        journalEntryId: journal.id,
       };
     });
   }

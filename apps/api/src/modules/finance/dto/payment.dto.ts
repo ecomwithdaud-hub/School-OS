@@ -21,3 +21,18 @@ export class VerifyPaymentDto {
   @ApiProperty({ example: 'Screenshot is illegible or bank ref not found in statement', required: false })
   rejectionReason?: string;
 }
+
+export class CashDeskPaymentDto {
+  @ApiProperty({ example: 'challan-uuid-1234', description: 'Challan ID being paid' })
+  challanId!: string;
+
+  @ApiProperty({ example: 600000, description: 'Collected cash in integer Paisa (e.g. Rs. 6,000 = 600000)' })
+  amountPaisa!: number;
+
+  @ApiProperty({ example: 'Tariq Mehmood (Accounts Cashier)', description: 'Name of cashier collecting physical cash' })
+  collectedByStaff!: string;
+
+  @ApiProperty({ example: 'Cash received over counter at Boys Campus accounts window', required: false })
+  receiptNotes?: string;
+}
+
