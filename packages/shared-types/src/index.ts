@@ -7,3 +7,4 @@ export * from './chat';
 export * from './gate';
 export * from './hr';
 export * from './rules';
+export * from './academics';

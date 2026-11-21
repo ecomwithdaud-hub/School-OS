@@ -183,6 +183,32 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Phase 3 Academics & Examination Scale */}
+        <div className="mt-8 pt-6 border-t border-slate-100">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Phase 3: Academics & Examination Engine (Active)
+            </h3>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Sprint 10 Active
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/academics"
+              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
+                Sprint 10
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Academics & Matric BISE</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Playgroup to G10 auto-grading, BISE Lahore roll slips, gazette parser & report cards.
+              </p>
+            </Link>
+          </div>
+        </div>
+
         {/* Footer info */}
         <div className="mt-8 rounded-xl bg-slate-100/80 p-5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>

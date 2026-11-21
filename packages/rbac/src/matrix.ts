@@ -49,6 +49,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.FEE_RULE_COMPILE,
     Permission.FEE_RULE_SIMULATE,
     Permission.FEE_RULE_APPROVE,
+    Permission.CURRICULUM_MANAGE,
+    Permission.EXAM_TERM_MANAGE,
+    Permission.MARKS_ENTRY,
+    Permission.REPORT_CARD_VIEW,
+    Permission.REPORT_CARD_GENERATE,
+    Permission.BISE_MATRIC_MANAGE,
+    Permission.BISE_GAZETTE_INGEST,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -100,6 +107,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.FEE_RULE_COMPILE,
     Permission.FEE_RULE_SIMULATE,
     Permission.FEE_RULE_APPROVE,
+    Permission.CURRICULUM_MANAGE,
+    Permission.EXAM_TERM_MANAGE,
+    Permission.MARKS_ENTRY,
+    Permission.REPORT_CARD_VIEW,
+    Permission.REPORT_CARD_GENERATE,
+    Permission.BISE_MATRIC_MANAGE,
+    Permission.BISE_GAZETTE_INGEST,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -122,6 +136,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.FEE_RULE_COMPILE,
     Permission.FEE_RULE_SIMULATE,
     Permission.FEE_RULE_APPROVE,
+    Permission.CURRICULUM_MANAGE,
+    Permission.EXAM_TERM_MANAGE,
+    Permission.MARKS_ENTRY,
+    Permission.REPORT_CARD_VIEW,
+    Permission.REPORT_CARD_GENERATE,
+    Permission.BISE_MATRIC_MANAGE,
+    Permission.BISE_GAZETTE_INGEST,
   ],
 
   [Role.TEACHER]: [
@@ -138,6 +159,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,
+    Permission.MARKS_ENTRY,
+    Permission.REPORT_CARD_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -149,6 +172,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_MESSAGE_SEND,
     Permission.GATE_PASS_CREATE,
     Permission.GATE_LOG_VIEW,
+    Permission.REPORT_CARD_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -156,6 +180,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ANNOUNCEMENT_VIEW,
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
+    Permission.REPORT_CARD_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [

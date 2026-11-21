@@ -179,3 +179,60 @@ CREATE POLICY tenant_isolation_salary_advances ON "salary_advances"
   USING (
     school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
   );
+
+-- ==========================================
+-- SPRINT 10: ACADEMICS, GRADING & MATRIC BISE RLS
+-- ==========================================
+
+DROP POLICY IF EXISTS tenant_isolation_subjects ON "subjects";
+CREATE POLICY tenant_isolation_subjects ON "subjects"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+  );
+
+DROP POLICY IF EXISTS campus_isolation_exam_terms ON "exam_terms";
+CREATE POLICY campus_isolation_exam_terms ON "exam_terms"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_exam_marks ON "exam_marks";
+CREATE POLICY campus_isolation_exam_marks ON "exam_marks"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_bise_registrations ON "bise_registrations";
+CREATE POLICY campus_isolation_bise_registrations ON "bise_registrations"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS tenant_isolation_bise_gazette_entries ON "bise_gazette_entries";
+CREATE POLICY tenant_isolation_bise_gazette_entries ON "bise_gazette_entries"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+  );

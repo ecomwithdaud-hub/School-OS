@@ -74,6 +74,15 @@ export enum Permission {
   FEE_RULE_SIMULATE = 'fee_rule:simulate',
   FEE_RULE_APPROVE = 'fee_rule:approve',
 
+  // Academics, Grading & Matric BISE Engine
+  CURRICULUM_MANAGE = 'curriculum:manage',
+  EXAM_TERM_MANAGE = 'exam_term:manage',
+  MARKS_ENTRY = 'marks:entry',
+  REPORT_CARD_VIEW = 'report_card:view',
+  REPORT_CARD_GENERATE = 'report_card:generate',
+  BISE_MATRIC_MANAGE = 'bise_matric:manage',
+  BISE_GAZETTE_INGEST = 'bise_gazette:ingest',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

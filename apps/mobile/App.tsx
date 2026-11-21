@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -300,6 +300,20 @@ export default function App() {
             ]}
           >
             🧠 Fee Rules
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('ACADEMICS')}
+          style={[styles.workspaceTab, activeTab === 'ACADEMICS' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'ACADEMICS' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            📚 Academics
           </Text>
         </TouchableOpacity>
       </View>
@@ -645,6 +659,55 @@ export default function App() {
             style={{ backgroundColor: '#0f172a', padding: 14, borderRadius: 10, alignItems: 'center' }}
           >
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>Verify SHA-256 Ledger Seal</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Academics & BISE Exam Engine Screen */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={styles.sectionTitle}>Academics & Matric BISE</Text>
+                <Text style={styles.sectionSubtitle}>Student Academic Performance Portal</Text>
+              </View>
+              <View style={[styles.draftBadge, { backgroundColor: '#dcfce7' }]}>
+                <Text style={[styles.draftText, { color: '#166534' }]}>● Grade 9-A Science</Text>
+              </View>
+            </View>
+            <Text style={styles.helpText}>
+              Terminal assessments and BISE Lahore Matriculation Board candidate tracking.
+            </Text>
+          </View>
+
+          {/* Report Card Highlight Card */}
+          <View style={{ backgroundColor: '#ffffff', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 }}>
+            <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#64748b' }}>FIRST TERM RESULT 2026</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+              <View>
+                <Text style={{ fontSize: 18, fontWeight: '900', color: '#0f172a' }}>Muhammad Ahmad</Text>
+                <Text style={{ fontSize: 12, color: '#64748b' }}>Roll No: LCPHS-0042 • Section Rank: 1st</Text>
+              </View>
+              <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: '900', color: '#166534' }}>A+ (88%)</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* BISE Lahore Board Candidate Roll Number Slip Card */}
+          <View style={{ backgroundColor: '#eef2ff', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#c7d2fe', marginBottom: 16 }}>
+            <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4338ca' }}>BISE LAHORE BOARD ROLL SLIP</Text>
+            <View style={{ marginTop: 8, gap: 4 }}>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e1b4b' }}>Roll No: 582910 • Reg: 26-B-104928</Text>
+              <Text style={{ fontSize: 11, color: '#4f46e5' }}>Center: LHR-842 (Govt College of Science, Wahdat Rd)</Text>
+              <Text style={{ fontSize: 11, color: '#64748b' }}>Matric Annual Examination starts 02-March-2026</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => Alert.alert('Report Card Issued', 'Official terminal progress report card digitally signed by the Principal.')}
+            style={{ backgroundColor: '#059669', padding: 14, borderRadius: 10, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>📄 View Official Report Card</Text>
           </TouchableOpacity>
         </ScrollView>
       )}

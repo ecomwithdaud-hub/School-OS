@@ -32,6 +32,11 @@ model School {
   biometricDevices BiometricDevice[]
   salaryAdvances   SalaryAdvance[]
   payrollRuns      PayrollRun[]
+  subjects         Subject[]
+  examTerms        ExamTerm[]
+  examMarks        ExamMark[]
+  biseRegistrations BiseRegistration[]
+  biseGazetteEntries BiseGazetteEntry[]
 
   @@map("schools")
 }
@@ -61,6 +66,9 @@ model Campus {
   payrollRuns      PayrollRun[]
   gateLogs         GateLog[]
   securityAlerts   SecurityAlert[]
+  examTerms        ExamTerm[]
+  examMarks        ExamMark[]
+  biseRegistrations BiseRegistration[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -288,6 +296,9 @@ model Student {
   challans         Challan[]
   gatePasses       GatePass[]
   gateLogs         GateLog[]
+  examMarks        ExamMark[]
+  biseRegistrations BiseRegistration[]
+  biseGazetteEntries BiseGazetteEntry[]
 
   @@unique([schoolId, admissionNo])
   @@index([familyId])
@@ -1131,4 +1142,149 @@ model SecurityAlert {
 
   @@index([campusId, status, createdAt])
   @@map("security_alerts")
+}
+
+// ==========================================
+// 12. ACADEMICS, GRADING & MATRIC BISE
+// ==========================================
+
+enum SubjectCategoryType {
+  COMPULSORY
+  ELECTIVE
+  PRACTICAL
+}
+
+enum ExamTermTypeEnum {
+  FIRST_TERM
+  MID_TERM
+  FINAL_TERM
+  PRE_BOARD_MOCK
+  BISE_MATRIC_ANNUAL
+}
+
+enum StudentExamStatusEnum {
+  PASS
+  FAIL
+  ABSENT
+  COMPARTMENT
+}
+
+model Subject {
+  id                String              @id @default(uuid()) @db.Uuid
+  schoolId          String              @map("school_id") @db.Uuid
+  code              String              @map("code") @db.VarChar(30)
+  name              String              @map("name") @db.VarChar(100)
+  urduName          String              @map("urdu_name") @db.VarChar(100)
+  category          SubjectCategoryType @default(COMPULSORY)
+  gradeTier         GradeTier           @map("grade_tier")
+  defaultMaxMarks   Int                 @default(100) @map("default_max_marks")
+  passMarks         Int                 @default(33) @map("pass_marks")
+  hasPractical      Boolean             @default(false) @map("has_practical")
+  practicalMaxMarks Int?                @map("practical_max_marks")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  school    School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  examMarks ExamMark[]
+
+  @@unique([schoolId, code])
+  @@map("subjects")
+}
+
+model ExamTerm {
+  id          String           @id @default(uuid()) @db.Uuid
+  schoolId    String           @map("school_id") @db.Uuid
+  campusId    String           @map("campus_id") @db.Uuid
+  name        String           @map("name") @db.VarChar(100)
+  termType    ExamTermTypeEnum @default(FIRST_TERM) @map("term_type")
+  sessionYear String           @map("session_year") @db.VarChar(20)
+  startDate   DateTime         @map("start_date") @db.Date
+  endDate     DateTime         @map("end_date") @db.Date
+  isLocked    Boolean          @default(false) @map("is_locked")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  school    School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus    Campus     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  examMarks ExamMark[]
+
+  @@unique([campusId, sessionYear, termType])
+  @@map("exam_terms")
+}
+
+model ExamMark {
+  id                 String                @id @default(uuid()) @db.Uuid
+  schoolId           String                @map("school_id") @db.Uuid
+  campusId           String                @map("campus_id") @db.Uuid
+  examTermId         String                @map("exam_term_id") @db.Uuid
+  studentId          String                @map("student_id") @db.Uuid
+  subjectId          String                @map("subject_id") @db.Uuid
+  theoryMarks        Float                 @default(0) @map("theory_marks")
+  practicalMarks     Float                 @default(0) @map("practical_marks")
+  totalMarksObtained Float                 @default(0) @map("total_marks_obtained")
+  maxMarks           Float                 @default(100) @map("max_marks")
+  percentage         Float                 @default(0) @map("percentage")
+  grade              String                @map("grade") @db.VarChar(10)
+  status             StudentExamStatusEnum @default(PASS)
+  teacherRemarks     String?               @map("teacher_remarks") @db.Text
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+
+  school   School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus   Campus   @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  examTerm ExamTerm @relation(fields: [examTermId], references: [id], onDelete: Cascade)
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject  Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([examTermId, studentId, subjectId])
+  @@index([campusId, examTermId])
+  @@map("exam_marks")
+}
+
+model BiseRegistration {
+  id                    String   @id @default(uuid()) @db.Uuid
+  schoolId              String   @map("school_id") @db.Uuid
+  campusId              String   @map("campus_id") @db.Uuid
+  studentId             String   @map("student_id") @db.Uuid
+  biseBoard             String   @default("BISE_LAHORE") @map("bise_board") @db.VarChar(50)
+  registrationNo        String   @map("registration_no") @db.VarChar(50)
+  rollNumber            String   @map("roll_number") @db.VarChar(30)
+  examYear              String   @map("exam_year") @db.VarChar(20)
+  stream                String   @default("SCIENCE_BIO") @map("stream") @db.VarChar(30)
+  examCenterName        String   @map("exam_center_name") @db.VarChar(255)
+  examCenterCode        String   @map("exam_center_code") @db.VarChar(50)
+  theoryScheduleJson    Json?    @map("theory_schedule_json")
+  practicalScheduleJson Json?    @map("practical_schedule_json")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus  Campus  @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, rollNumber, examYear])
+  @@index([campusId, examYear])
+  @@map("bise_registrations")
+}
+
+model BiseGazetteEntry {
+  id                 String                @id @default(uuid()) @db.Uuid
+  schoolId           String                @map("school_id") @db.Uuid
+  campusId           String?               @map("campus_id") @db.Uuid
+  studentId          String?               @map("student_id") @db.Uuid
+  examYear           String                @map("exam_year") @db.VarChar(20)
+  rollNumber         String                @map("roll_number") @db.VarChar(30)
+  candidateName      String                @map("candidate_name") @db.VarChar(150)
+  totalMarksObtained Float                 @map("total_marks_obtained")
+  maxMarks           Float                 @default(1100) @map("max_marks")
+  grade              String                @map("grade") @db.VarChar(10)
+  resultStatus       StudentExamStatusEnum @default(PASS) @map("result_status")
+  failedSubjects     String[]              @map("failed_subjects")
+  createdAt          DateTime              @default(now()) @map("created_at")
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, examYear, rollNumber])
+  @@map("bise_gazette_entries")
 }

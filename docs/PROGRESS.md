@@ -1,8 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 2 COMPLETE: Operations & Engagement (Sprints 6, 7, 8 & 9 100% Complete & Verified)**
-*Ready for Phase 3: Academics, BISE Matric Examination Engine, External Payment Gateways & Enterprise SaaS Multi-Tenancy.*
+**PHASE 3: Academics & Enterprise Scale — SPRINT 10 COMPLETE (Ready for Sprint 11: Multi-Channel Fee Payments & Digital Gateways)**
 
 ---
 
@@ -22,38 +21,41 @@
   - Deterministic monthly payroll run: Gross $-$ Absent Deductions $-$ Late Penalties $-$ Peshgi Installments $=$ Net Salary in integer Paisa.
   - Atomic Journal Entry on payroll approval: Debits `5010-SALARIES-EXP` == Credits (`2020-SALARIES-PAYABLE` + `1300-STAFF-ADVANCES`).
 - **Sprint 9: Natural Language Rule Builder & AI Fee Exceptions (Prompt-to-Rules):**
+  - Rule Parser & AST Compiler (`RulesParserService`), Dry-Run Simulation Engine (`RulesSimulationService`), and SHA-256 cryptographic batch locking (`RulesService`).
+  - Interactive Web Rule Builder UI (`apps/web/src/app/rules/page.tsx`) and mobile verification tab.
+- **Sprint 10: Academic Curriculum, Grading Schemes & Matric BISE Exam Engine:**
   - **Shared Types & RBAC:**
-    - Defined `FeeRuleActionType`, `RulePredicateField`, `RulePredicateOperator`, `RuleCondition`, `FeeRuleAction`, `FeeRuleItem`, `CompiledRuleSet`, `RuleImpactBreakdown`, `SampleStudentImpact`, and `RuleSimulationResult` in `@school-os/shared-types`.
-    - Added permissions `FEE_RULE_COMPILE`, `FEE_RULE_SIMULATE`, `FEE_RULE_APPROVE` in `@school-os/shared-types/roles.ts` and assigned to `PRINCIPAL`, `CAMPUS_ADMIN`, and `ACCOUNTS_OFFICER` in `@school-os/rbac`.
-  - **Prisma Schema Update:**
-    - Added `rulesHash String? @map("rules_hash") @db.VarChar(64)` to `FeeBatch` model for cryptographic tamper-proofing.
-  - **Rule Engine & AST Backend (`@school-os/api`):**
-    - `RulesParserService`: Compiles natural language prompts (staff children concessions, multi-tier sibling discounts, early childhood lab waivers, matric science scholarships, campus concessions) into validated, prioritized AST rule sets with plain-text explanation.
-    - `RulesSimulationService`: Pure dry-run cohort simulation evaluating active students with chronological sibling ranks (`dateOfBirth` sorting), staff parentage detection, and grade tiers, projecting gross revenue, concessions, and net realization without minting challans.
-    - `RulesService`: Deterministic SHA-256 hash generation (`computeRulesHash`), tamper-proof batch locking on approval, and immutable state enforcement.
-    - `RulesController`: Guarded REST endpoints (`/rules/compile`, `/rules/simulate`, `/rules/batch/:id/approve`, `/rules/batch/:id`).
-    - 10 automated test suites in `rules.service.spec.ts`.
-  - **Web Portal Rule Builder Dashboard (`apps/web/src/app/rules/page.tsx`):**
-    - Responsive bilingual (English/Urdu) rule composer with institutional quick-load templates.
-    - Interactive AST rule tree inspector with priority badges and condition chips.
-    - Cohort simulation dashboard featuring revenue KPIs, rule-by-rule breakdown, and sample student impact table in integer Paisa (`Rs.`).
-    - Cryptographic approval seal panel with SHA-256 hash display.
+    - Modeled `SubjectCategory`, `ExamTermType`, `MatricBoard`, `StudentExamStatus`, `SubjectDto`, `ExamTermDto`, `BulkEnterMarksDto`, `ExamMarkRecord`, `StudentReportCardDto`, `BiseRollNumberSlipDto`, `GazetteEntryDto`, and `GazetteParseResultDto` in `@school-os/shared-types`.
+    - Added permissions `CURRICULUM_MANAGE`, `EXAM_TERM_MANAGE`, `MARKS_ENTRY`, `REPORT_CARD_VIEW`, `REPORT_CARD_GENERATE`, `BISE_MATRIC_MANAGE`, `BISE_GAZETTE_INGEST` to `@school-os/shared-types/roles.ts` and configured granular role matrices in `@school-os/rbac`.
+  - **Prisma Schema & PostgreSQL RLS:**
+    - Added `Subject`, `ExamTerm`, `ExamMark`, `BiseRegistration`, and `BiseGazetteEntry` models to `schema.prisma`.
+    - Added strict PostgreSQL RLS policies in `apps/api/prisma/rls.sql` guaranteeing tenant and campus isolation for all examination and academic records.
+  - **Academics Backend Engine (`@school-os/api`):**
+    - `CurriculumService`: Implemented standard PCTB/Punjab 7-Tier grading scale (A+, A, B, C, D, E, F) with bilingual remarks, GPA conversions, and default LCPHS subject seeding.
+    - `BiseGazetteParserService`: Tokenized and regular-expression based parser for raw BISE Lahore Board gazette result strings (extracting roll numbers, candidate names, marks, grades, and compartment/supply subjects).
+    - `AcademicsService`: Section bulk marks entry with validation, student terminal progress report card generator with section class ranking and attendance percentages, and official BISE candidate Roll Number Slip generator with theory/practical timetables.
+    - `AcademicsController`: REST endpoints with RBAC guards.
+    - 11 unit tests in `academics.service.spec.ts`.
+  - **Web Portal Academics & BISE Dashboard (`apps/web/src/app/academics/page.tsx`):**
+    - 4-tab operational interface: Subject Catalog, Section Marks Assessment Sheet with live auto-grading, BISE Lahore Board Candidate Rolls with modal Roll Number Slip preview and raw Gazette string parser, and printable Terminal Progress Report Card with bilingual header and Principal seal.
     - Navigation link added to homepage grid (`/`).
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
-    - Added 5th workspace tab: `🧠 Fee Rules` displaying active policy rules, dry-run realization summaries, and SHA-256 ledger seal verification for school administrators.
+    - Added 6th workspace tab: `📚 Academics` featuring terminal report card highlights, section rank, and BISE candidate roll slip verification.
 - **Quality Gates:**
-  - Turborepo production build clean across all 8 workspace projects (`pnpm run build`: 8/8 successful).
-  - 62 automated unit tests passing across `@school-os/api` (52 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - All workspace projects build cleanly (`pnpm run build`: 8/8 packages clean).
+  - 73 automated unit tests passing across `@school-os/api` (63 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Phase 3 Roadmap: Academics, Matric BISE & SaaS Expansion)
-1. **Sprint 10: Academic Curriculum, Grading Schemes & Matric BISE Exam Engine:**
-   - Playgroup to Grade 8 continuous assessment, Grade 9-10 BISE Lahore Matric board exam tracking, marks entry, gazette parsing, roll number slip generator, and report card print engine.
-2. **Sprint 11: Multi-Channel Fee Payments & Digital Gateways:**
-   - 1Link 1Bill invoice slip generation, Kuickpay, Easypaisa, JazzCash, Meezan Bank OTC challans with automated reconciliation webhooks.
-3. **Sprint 12: SaaS Multi-Tenancy Hardening & Billing:**
-   - Multi-school onboarding, custom domain routing, SaaS subscription plans, and platform-wide monitoring.
+## Next Steps (Sprint 11 Roadmap: Multi-Channel Fee Payments & Digital Gateways)
+1. **1Link 1Bill & Kuickpay Integration Engine:**
+   - 1Bill Consumer Number generation (e.g. `100123-CHALLAN-NO`), Kuickpay bill inquiry and payment reconciliation webhooks.
+2. **Pakistani Digital Wallets (Easypaisa & JazzCash):**
+   - Direct OTC payment vouchers, QR codes, and instant settlement callbacks.
+3. **Meezan Bank & Traditional OTC Challans:**
+   - Multi-part bank challan print engine (Bank Copy, School Copy, Parent Copy) with barcode.
+4. **Automated Bank Reconciliation & General Ledger Settlement:**
+   - Settlement posting into Cash (`1010-CASH`) and Bank (`1020-MEEZAN-MAIN`) clearing accounts against Fee Receivables (`1100-FEE-RECEIVABLE`).
 
 ---
 
