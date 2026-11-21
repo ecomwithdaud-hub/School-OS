@@ -2,6 +2,8 @@ import {
   Controller,
   Post,
   Get,
+  Delete,
+  Param,
   Body,
   UseGuards,
   HttpCode,
@@ -9,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { LoginDto, RefreshTokenDto } from './dto/login.dto';
+import { LoginDto, RefreshTokenDto, RegisterDeviceDto } from './dto/login.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserContext } from '@school-os/rbac';
@@ -56,5 +58,34 @@ export class AuthController {
   @ApiOperation({ summary: 'Get current authenticated user profile, roles, and school context' })
   async getProfile(@CurrentUser('userId') userId: string) {
     return this.authService.getProfile(userId);
+  }
+
+  @Post('devices')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Register mobile device for push notifications and session tracking' })
+  async registerDevice(
+    @CurrentUser('userId') userId: string,
+    @Body() dto: RegisterDeviceDto
+  ) {
+    return this.authService.registerDevice(userId, dto);
+  }
+
+  @Get('devices')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List all active registered mobile devices for current user' })
+  async listDevices(@CurrentUser('userId') userId: string) {
+    return this.authService.listDevices(userId);
+  }
+
+  @Delete('devices/:id')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remote sign-out: Revoke mobile device and its active sessions' })
+  async revokeDevice(
+    @CurrentUser('userId') userId: string,
+    @Param('id') deviceId: string
+  ) {
+    return this.authService.revokeDevice(userId, deviceId);
   }
 }

@@ -21,3 +21,14 @@ export class RefreshTokenDto {
   @ApiProperty({ description: 'Hashed refresh token' })
   refreshToken!: string;
 }
+
+export class RegisterDeviceDto {
+  @ApiProperty({ example: 'ExponentPushToken[xxxxxxxx]', description: 'Expo device push token' })
+  pushToken!: string;
+
+  @ApiProperty({ example: 'android', enum: ['android', 'ios', 'web'], description: 'Client operating system' })
+  platform!: string;
+
+  @ApiProperty({ example: 'Samsung Galaxy A14 (Class 9 Teacher)', required: false, description: 'Friendly device name' })
+  deviceName?: string;
+}

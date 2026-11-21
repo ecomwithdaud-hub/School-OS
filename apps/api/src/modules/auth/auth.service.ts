@@ -276,4 +276,71 @@ export class AuthService {
       family: user.guardian?.family || null,
     };
   }
+
+  async registerDevice(userId: string, dto: { pushToken: string; platform: string; deviceName?: string }) {
+    const device = await this.prisma.device.upsert({
+      where: {
+        userId_pushToken: {
+          userId,
+          pushToken: dto.pushToken,
+        },
+      },
+      update: {
+        platform: dto.platform,
+        lastSeenAt: new Date(),
+      },
+      create: {
+        userId,
+        pushToken: dto.pushToken,
+        platform: dto.platform,
+      },
+    });
+
+    return {
+      deviceId: device.id,
+      platform: device.platform,
+      lastSeenAt: device.lastSeenAt,
+      registered: true,
+    };
+  }
+
+  async listDevices(userId: string) {
+    const devices = await this.prisma.device.findMany({
+      where: { userId },
+      orderBy: { lastSeenAt: 'desc' },
+    });
+
+    return devices.map((d) => ({
+      id: d.id,
+      platform: d.platform,
+      pushTokenMasked: d.pushToken.length > 10 ? `${d.pushToken.slice(0, 8)}...${d.pushToken.slice(-4)}` : '***',
+      lastSeenAt: d.lastSeenAt,
+      createdAt: d.createdAt,
+    }));
+  }
+
+  async revokeDevice(userId: string, deviceId: string) {
+    const device = await this.prisma.device.findFirst({
+      where: { id: deviceId, userId },
+    });
+
+    if (!device) {
+      throw new BadRequestException('Device not found or not owned by user');
+    }
+
+    // Delete device registration and revoke active refresh tokens to force remote sign-out
+    await this.prisma.$transaction([
+      this.prisma.device.delete({ where: { id: deviceId } }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    return {
+      success: true,
+      deviceId,
+      message: 'Device revoked and user signed out remotely',
+    };
+  }
 }
