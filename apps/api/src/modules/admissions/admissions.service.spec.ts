@@ -78,6 +78,9 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
       journalEntry: {
         create: vi.fn(),
       },
+      auditLog: {
+        create: vi.fn(),
+      },
     };
 
     service = new AdmissionsService(mockPrisma);
@@ -117,7 +120,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
       expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
     });
 
-    it('should auto-detect enrolled sibling by father CNIC and tag SIBLING_CONCESSION', async () => {
+    it('should auto-detect enrolled sibling by father CNIC as a SUGGESTION ONLY (not auto-confirmed)', async () => {
       mockPrisma.campus.findUnique.mockResolvedValue({ id: 'c-boys', code: 'BOYS', name: 'Boys Campus' });
       mockPrisma.admissionApplication.count.mockResolvedValue(10);
 
@@ -154,8 +157,88 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         homeAddress: 'House 0, Street 0, Demo Sector',
       });
 
-      expect(res.quotaCategory).toBe(QuotaCategory.SIBLING_CONCESSION);
-      expect(res.siblingStudentId).toBe('st-elder-sibling-1');
+      // Invariant: Auto-detection creates a suggestion only, does not auto-confirm or grant concession quota
+      expect(res.suggestedSiblingStudentId).toBe('st-elder-sibling-1');
+      expect(res.siblingStudentId).toBeNull();
+      expect(res.isSiblingConfirmed).toBe(false);
+      expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
+    });
+
+    it('Campus Admin must explicitly confirm sibling link, updating quota and logging audit entry', async () => {
+      const existingApp = {
+        id: 'app-sib-1',
+        applicationNumber: 'APP-2026-0011',
+        suggestedSiblingStudentId: 'st-elder-sibling-1',
+        siblingStudentId: null,
+        isSiblingConfirmed: false,
+        quotaCategory: 'OPEN_MERIT',
+        campus: { name: 'Boys Campus' },
+      };
+
+      mockPrisma.admissionApplication.findUnique.mockResolvedValue(existingApp);
+      mockPrisma.admissionApplication.update.mockResolvedValue({
+        ...existingApp,
+        siblingStudentId: 'st-elder-sibling-1',
+        isSiblingConfirmed: true,
+        quotaCategory: 'SIBLING_CONCESSION',
+      });
+      mockPrisma.auditLog.create.mockResolvedValue({ id: 'audit-1' });
+
+      const confirmed = await service.confirmSiblingLink(mockUser, 'app-sib-1');
+
+      expect(confirmed.siblingStudentId).toBe('st-elder-sibling-1');
+      expect(confirmed.isSiblingConfirmed).toBe(true);
+      expect(confirmed.quotaCategory).toBe(QuotaCategory.SIBLING_CONCESSION);
+
+      // Verify Audit Log emission
+      expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            action: 'CONFIRM_SIBLING_LINK',
+            entity: 'AdmissionApplication',
+            entityId: 'app-sib-1',
+          }),
+        })
+      );
+    });
+
+    it('Campus Admin can unlink sibling, resetting quota and logging audit entry', async () => {
+      const existingConfirmedApp = {
+        id: 'app-sib-1',
+        applicationNumber: 'APP-2026-0011',
+        suggestedSiblingStudentId: 'st-elder-sibling-1',
+        siblingStudentId: 'st-elder-sibling-1',
+        isSiblingConfirmed: true,
+        quotaCategory: 'SIBLING_CONCESSION',
+        campus: { name: 'Boys Campus' },
+      };
+
+      mockPrisma.admissionApplication.findUnique.mockResolvedValue(existingConfirmedApp);
+      mockPrisma.admissionApplication.update.mockResolvedValue({
+        ...existingConfirmedApp,
+        siblingStudentId: null,
+        suggestedSiblingStudentId: null,
+        isSiblingConfirmed: false,
+        quotaCategory: 'OPEN_MERIT',
+      });
+      mockPrisma.auditLog.create.mockResolvedValue({ id: 'audit-2' });
+
+      const unlinked = await service.unlinkSibling(mockUser, 'app-sib-1', 'False positive guardian match');
+
+      expect(unlinked.siblingStudentId).toBeNull();
+      expect(unlinked.isSiblingConfirmed).toBe(false);
+      expect(unlinked.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
+
+      // Verify Audit Log emission
+      expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            action: 'UNLINK_SIBLING',
+            entity: 'AdmissionApplication',
+            entityId: 'app-sib-1',
+          }),
+        })
+      );
     });
   });
 

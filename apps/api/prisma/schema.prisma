@@ -1835,6 +1835,10 @@ model AdmissionApplication {
   cantonmentWard          String?             @map("cantonment_ward") @db.VarChar(50)
   quotaCategory           QuotaCategoryEnum   @default(OPEN_MERIT) @map("quota_category")
   siblingStudentId        String?             @map("sibling_student_id") @db.Uuid
+  suggestedSiblingStudentId String?           @map("suggested_sibling_student_id") @db.Uuid
+  isSiblingConfirmed      Boolean             @default(false) @map("is_sibling_confirmed")
+  siblingConfirmedByUserId String?            @map("sibling_confirmed_by_user_id") @db.Uuid
+  siblingConfirmedAt      DateTime?           @map("sibling_confirmed_at")
   status                  AdmissionStatusEnum @default(APPLIED)
   testRollNumber          String?             @map("test_roll_number") @db.VarChar(50)
   testDate                DateTime?           @map("test_date") @db.Date

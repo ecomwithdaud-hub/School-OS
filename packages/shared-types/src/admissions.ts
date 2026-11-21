@@ -41,6 +41,10 @@ export interface AdmissionApplicationDto {
   quotaCategory: QuotaCategory;
   siblingStudentId?: string | null;
   siblingStudentName?: string | null;
+  suggestedSiblingStudentId?: string | null;
+  isSiblingConfirmed?: boolean;
+  siblingConfirmedByUserId?: string | null;
+  siblingConfirmedAt?: Date | string | null;
   status: AdmissionStatus;
   testRollNumber?: string | null;
   testDate?: Date | string | null;

@@ -108,8 +108,11 @@ export class AdmissionsService {
     const seq = String(count + 1).padStart(4, '0');
     const applicationNumber = `APP-${year}-${seq}`;
 
-    // Sibling detection: Check if father's CNIC or phone matches an existing student guardian
+    // Sibling detection: Check if father's CNIC matches an existing student guardian
+    // CRITICAL (Item 5): Auto-detection generates a suggestion only (suggestedSiblingStudentId)
+    // Sibling concession quota and confirmed link require explicit Campus Admin confirmation.
     let siblingStudentId = dto.siblingStudentId || null;
+    let suggestedSiblingStudentId: string | null = null;
     let quota = dto.quotaCategory || QuotaCategory.OPEN_MERIT;
 
     if (!siblingStudentId) {
@@ -125,10 +128,9 @@ export class AdmissionsService {
       });
 
       if (existingGuardian && existingGuardian.studentGuardians.length > 0) {
-        siblingStudentId = existingGuardian.studentGuardians[0].studentId;
-        quota = QuotaCategory.SIBLING_CONCESSION;
+        suggestedSiblingStudentId = existingGuardian.studentGuardians[0].studentId;
         this.logger.log(
-          `Auto-detected enrolled sibling for application ${applicationNumber}: studentId=${siblingStudentId}`
+          `Auto-suggested enrolled sibling for application ${applicationNumber}: suggestedSiblingStudentId=${suggestedSiblingStudentId} (requires campus admin confirmation)`
         );
       }
     }
@@ -154,6 +156,8 @@ export class AdmissionsService {
         cantonmentWard: dto.cantonmentWard || null,
         quotaCategory: quota as any,
         siblingStudentId,
+        suggestedSiblingStudentId,
+        isSiblingConfirmed: false,
         status: AdmissionStatus.APPLIED as any,
       },
       include: {
@@ -617,6 +621,122 @@ export class AdmissionsService {
   }
 
   /**
+   * Campus Admin confirms a suggested sibling link and grants sibling concession quota.
+   * Emits an audit log record.
+   */
+  async confirmSiblingLink(
+    user: UserContext,
+    applicationId: string,
+    confirmedSiblingStudentId?: string
+  ): Promise<AdmissionApplicationDto> {
+    const app = await this.prisma.admissionApplication.findUnique({
+      where: { id: applicationId },
+      include: { campus: { select: { name: true } } },
+    });
+    if (!app) {
+      throw new NotFoundException(`Admission application with ID ${applicationId} not found`);
+    }
+
+    const siblingId = confirmedSiblingStudentId || app.suggestedSiblingStudentId;
+    if (!siblingId) {
+      throw new BadRequestException('No sibling student ID provided or suggested for confirmation.');
+    }
+
+    const updated = await this.prisma.admissionApplication.update({
+      where: { id: applicationId },
+      data: {
+        siblingStudentId: siblingId,
+        isSiblingConfirmed: true,
+        siblingConfirmedByUserId: user.userId,
+        siblingConfirmedAt: new Date(),
+        quotaCategory: QuotaCategory.SIBLING_CONCESSION as any,
+      },
+      include: { campus: { select: { name: true } } },
+    });
+
+    // Audit log
+    await this.prisma.auditLog.create({
+      data: {
+        schoolId: user.schoolId,
+        actorUserId: user.userId,
+        action: 'CONFIRM_SIBLING_LINK',
+        entity: 'AdmissionApplication',
+        entityId: applicationId,
+        beforeJson: {
+          siblingStudentId: app.siblingStudentId,
+          quotaCategory: app.quotaCategory,
+          isSiblingConfirmed: app.isSiblingConfirmed,
+        },
+        afterJson: {
+          siblingStudentId: siblingId,
+          quotaCategory: 'SIBLING_CONCESSION',
+          isSiblingConfirmed: true,
+          confirmedBy: user.userId,
+        },
+      },
+    });
+
+    this.logger.log(`Campus admin confirmed sibling link for app ${app.applicationNumber} -> student ${siblingId}`);
+    return this.mapToDto(updated);
+  }
+
+  /**
+   * Campus Admin unlinks or rejects a suggested sibling link.
+   * Emits an audit log record.
+   */
+  async unlinkSibling(
+    user: UserContext,
+    applicationId: string,
+    reason?: string
+  ): Promise<AdmissionApplicationDto> {
+    const app = await this.prisma.admissionApplication.findUnique({
+      where: { id: applicationId },
+      include: { campus: { select: { name: true } } },
+    });
+    if (!app) {
+      throw new NotFoundException(`Admission application with ID ${applicationId} not found`);
+    }
+
+    const updated = await this.prisma.admissionApplication.update({
+      where: { id: applicationId },
+      data: {
+        siblingStudentId: null,
+        suggestedSiblingStudentId: null,
+        isSiblingConfirmed: false,
+        siblingConfirmedByUserId: null,
+        siblingConfirmedAt: null,
+        quotaCategory: app.quotaCategory === ('SIBLING_CONCESSION' as any) ? ('OPEN_MERIT' as any) : app.quotaCategory,
+      },
+      include: { campus: { select: { name: true } } },
+    });
+
+    // Audit log
+    await this.prisma.auditLog.create({
+      data: {
+        schoolId: user.schoolId,
+        actorUserId: user.userId,
+        action: 'UNLINK_SIBLING',
+        entity: 'AdmissionApplication',
+        entityId: applicationId,
+        beforeJson: {
+          siblingStudentId: app.siblingStudentId,
+          quotaCategory: app.quotaCategory,
+          isSiblingConfirmed: app.isSiblingConfirmed,
+        },
+        afterJson: {
+          siblingStudentId: null,
+          isSiblingConfirmed: false,
+          reason: reason || 'Admin unlinked sibling',
+          unlinkedBy: user.userId,
+        },
+      },
+    });
+
+    this.logger.log(`Campus admin unlinked sibling for app ${app.applicationNumber} (Reason: ${reason || 'None provided'})`);
+    return this.mapToDto(updated);
+  }
+
+  /**
    * DTO Mapper
    */
   private mapToDto(app: any): AdmissionApplicationDto {
@@ -642,6 +762,10 @@ export class AdmissionsService {
       cantonmentWard: app.cantonmentWard,
       quotaCategory: app.quotaCategory as unknown as QuotaCategory,
       siblingStudentId: app.siblingStudentId,
+      suggestedSiblingStudentId: app.suggestedSiblingStudentId,
+      isSiblingConfirmed: app.isSiblingConfirmed,
+      siblingConfirmedByUserId: app.siblingConfirmedByUserId,
+      siblingConfirmedAt: app.siblingConfirmedAt,
       status: app.status as unknown as AdmissionStatus,
       testRollNumber: app.testRollNumber,
       testDate: app.testDate,

@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Body,
   Param,
   Query,
@@ -113,5 +114,29 @@ export class AdmissionsController {
     @Body() dto: ConvertEnrollmentDto
   ) {
     return this.admissionsService.convertEnrollment(user, id, dto);
+  }
+
+  @Patch('applications/:id/confirm-sibling')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission(Permission.ADMISSION_MANAGE)
+  @ApiOperation({ summary: 'Campus Admin confirmation of suggested sibling link' })
+  async confirmSibling(
+    @CurrentUser() user: UserContext,
+    @Param('id') id: string,
+    @Body() body: { confirmedSiblingStudentId?: string }
+  ) {
+    return this.admissionsService.confirmSiblingLink(user, id, body?.confirmedSiblingStudentId);
+  }
+
+  @Patch('applications/:id/unlink-sibling')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission(Permission.ADMISSION_MANAGE)
+  @ApiOperation({ summary: 'Campus Admin unlinking or rejection of sibling link' })
+  async unlinkSibling(
+    @CurrentUser() user: UserContext,
+    @Param('id') id: string,
+    @Body() body: { reason?: string }
+  ) {
+    return this.admissionsService.unlinkSibling(user, id, body?.reason);
   }
 }
