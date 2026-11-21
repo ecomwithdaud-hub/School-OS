@@ -37,6 +37,9 @@ model School {
   examMarks        ExamMark[]
   biseRegistrations BiseRegistration[]
   biseGazetteEntries BiseGazetteEntry[]
+  vehicles         Vehicle[]
+  transportRoutes  TransportRoute[]
+  vehicleExpenses  VehicleExpense[]
 
   @@map("schools")
 }
@@ -69,6 +72,8 @@ model Campus {
   examTerms        ExamTerm[]
   examMarks        ExamMark[]
   biseRegistrations BiseRegistration[]
+  vehicles         Vehicle[]
+  transportRoutes  TransportRoute[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -150,6 +155,8 @@ enum RoleType {
   STUDENT
   SUPPORT_STAFF
   GATE_GUARD
+  TRANSPORT_MANAGER
+  DRIVER
 }
 
 enum CampusScope {
@@ -299,6 +306,7 @@ model Student {
   examMarks        ExamMark[]
   biseRegistrations BiseRegistration[]
   biseGazetteEntries BiseGazetteEntry[]
+  transportEnrollments StudentTransportEnrollment[]
 
   @@unique([schoolId, admissionNo])
   @@index([familyId])
@@ -1287,4 +1295,182 @@ model BiseGazetteEntry {
 
   @@index([schoolId, examYear, rollNumber])
   @@map("bise_gazette_entries")
+}
+
+// ==========================================
+// 14. SCHOOL TRANSPORT, FLEET & ROUTE MANAGEMENT
+// ==========================================
+
+enum VehicleTypeEnum {
+  BUS
+  COASTER
+  VAN
+}
+
+enum VehicleStatusEnum {
+  ACTIVE
+  IN_MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum RouteStatusEnum {
+  ACTIVE
+  INACTIVE
+}
+
+enum BusPassStatusEnum {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum TripTypeEnum {
+  MORNING_PICKUP
+  AFTERNOON_DROPOFF
+}
+
+enum TripStatusEnum {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum VehicleExpenseTypeEnum {
+  FUEL
+  MAINTENANCE
+  FITNESS_TOKEN
+}
+
+model Vehicle {
+  id              String            @id @default(uuid()) @db.Uuid
+  schoolId        String            @map("school_id") @db.Uuid
+  campusId        String            @map("campus_id") @db.Uuid
+  registrationNo  String            @map("registration_no") @db.VarChar(50)
+  model           String            @db.VarChar(100)
+  type            VehicleTypeEnum   @default(BUS)
+  seatingCapacity Int               @default(50) @map("seating_capacity")
+  driverName      String?           @map("driver_name") @db.VarChar(100)
+  driverPhone     String?           @map("driver_phone") @db.VarChar(30)
+  driverCnic      String?           @map("driver_cnic") @db.VarChar(50)
+  conductorName   String?           @map("conductor_name") @db.VarChar(100)
+  conductorPhone  String?           @map("conductor_phone") @db.VarChar(30)
+  fitnessExpiry   DateTime          @map("fitness_expiry") @db.Date
+  insuranceExpiry DateTime?         @map("insurance_expiry") @db.Date
+  odometerKm      Int               @default(0) @map("odometer_km")
+  status          VehicleStatusEnum @default(ACTIVE)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  school   School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus   Campus           @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  routes   TransportRoute[]
+  expenses VehicleExpense[]
+
+  @@unique([schoolId, registrationNo])
+  @@index([campusId, status])
+  @@map("vehicles")
+}
+
+model TransportRoute {
+  id        String          @id @default(uuid()) @db.Uuid
+  schoolId  String          @map("school_id") @db.Uuid
+  campusId  String          @map("campus_id") @db.Uuid
+  vehicleId String          @map("vehicle_id") @db.Uuid
+  routeCode String          @map("route_code") @db.VarChar(50)
+  routeName String          @map("route_name") @db.VarChar(150)
+  status    RouteStatusEnum @default(ACTIVE)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  school      School                       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus      Campus                       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle                      @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  stops       RouteStop[]
+  enrollments StudentTransportEnrollment[]
+  trips       TransportTrip[]
+
+  @@unique([schoolId, routeCode])
+  @@index([campusId, status])
+  @@map("transport_routes")
+}
+
+model RouteStop {
+  id                   String   @id @default(uuid()) @db.Uuid
+  routeId              String   @map("route_id") @db.Uuid
+  stopOrder            Int      @map("stop_order")
+  stopName             String   @map("stop_name") @db.VarChar(150)
+  stopNameUrdu         String?  @map("stop_name_urdu") @db.VarChar(150)
+  landmark             String?  @db.VarChar(200)
+  morningPickupTime    String   @map("morning_pickup_time") @db.VarChar(20)
+  afternoonDropoffTime String   @map("afternoon_dropoff_time") @db.VarChar(20)
+  monthlyFarePaisa     BigInt   @map("monthly_fare_paisa") // Integer paisa
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  route       TransportRoute               @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  enrollments StudentTransportEnrollment[]
+
+  @@unique([routeId, stopOrder])
+  @@map("route_stops")
+}
+
+model StudentTransportEnrollment {
+  id               String            @id @default(uuid()) @db.Uuid
+  studentId        String            @map("student_id") @db.Uuid
+  routeId          String            @map("route_id") @db.Uuid
+  stopId           String            @map("stop_id") @db.Uuid
+  passNumber       String            @unique @map("pass_number") @db.VarChar(50)
+  emergencyContact String            @map("emergency_contact") @db.VarChar(50)
+  validUntil       DateTime          @map("valid_until") @db.Date
+  status           BusPassStatusEnum @default(ACTIVE)
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  student Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  route   TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  stop    RouteStop      @relation(fields: [stopId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, routeId])
+  @@index([routeId, status])
+  @@map("student_transport_enrollments")
+}
+
+model VehicleExpense {
+  id               String                 @id @default(uuid()) @db.Uuid
+  schoolId         String                 @map("school_id") @db.Uuid
+  vehicleId        String                 @map("vehicle_id") @db.Uuid
+  expenseType      VehicleExpenseTypeEnum @default(FUEL) @map("expense_type")
+  amountPaisa      BigInt                 @map("amount_paisa") // Integer paisa
+  odometerKm       Int                    @map("odometer_km")
+  liters           Float?                 @map("liters")
+  receiptNo        String                 @map("receipt_no") @db.VarChar(100)
+  date             DateTime               @db.Date
+  notes            String?                @db.Text
+  isPostedToLedger Boolean                @default(false) @map("is_posted_to_ledger")
+  journalEntryId   String?                @map("journal_entry_id") @db.Uuid
+  createdAt        DateTime               @default(now()) @map("created_at")
+
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId, date])
+  @@map("vehicle_expenses")
+}
+
+model TransportTrip {
+  id              String         @id @default(uuid()) @db.Uuid
+  routeId         String         @map("route_id") @db.Uuid
+  tripDate        DateTime       @map("trip_date") @db.Date
+  tripType        TripTypeEnum   @default(MORNING_PICKUP) @map("trip_type")
+  status          TripStatusEnum @default(SCHEDULED)
+  startedAt       DateTime?      @map("started_at")
+  completedAt     DateTime?      @map("completed_at")
+  studentLogsJson Json?          @map("student_logs_json")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  route TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([routeId, tripDate, tripType])
+  @@map("transport_trips")
 }

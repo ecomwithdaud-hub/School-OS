@@ -8,3 +8,4 @@ export * from './gate';
 export * from './hr';
 export * from './rules';
 export * from './academics';
+export * from './transport';

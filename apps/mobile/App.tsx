@@ -29,13 +29,14 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
   const [mobileFeePaid, setMobileFeePaid] = useState(false);
   const [mobileFeeRef, setMobileFeeRef] = useState('MBL-9928172648');
   const [proofAttached, setProofAttached] = useState(true);
+  const [studentBoarded, setStudentBoarded] = useState(true);
 
   // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
@@ -331,6 +332,20 @@ export default function App() {
             ]}
           >
             💳 Fees & Challans
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('TRANSPORT')}
+          style={[styles.workspaceTab, activeTab === 'TRANSPORT' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'TRANSPORT' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🚌 Transport
           </Text>
         </TouchableOpacity>
       </View>
@@ -727,7 +742,7 @@ export default function App() {
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>📄 View Official Report Card</Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'FEES' ? (
         /* Fee Challans, 3-Part Form & Screenshot Proof Upload Screen */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.sectionCard}>
@@ -808,6 +823,129 @@ export default function App() {
           >
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>
               {mobileFeePaid ? '✓ Paid Receipt Verified & Stamped' : '📤 Submit Paid Screenshot to Accounts'}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Transport Tab */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Live Route Banner */}
+          <View style={{ backgroundColor: '#1e1b4b', padding: 16, borderRadius: 14, marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#4ade80' }} />
+                <Text style={{ color: '#a5b4fc', fontSize: 11, fontWeight: 'bold' }}>LIVE PICKUP IN PROGRESS</Text>
+              </View>
+              <Text style={{ color: '#c7d2fe', fontSize: 11, fontFamily: 'monospace' }}>ROUTE-101</Text>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 15, fontWeight: 'bold', marginTop: 4 }}>
+              Saddar Cantt — RA Bazar Express
+            </Text>
+            <Text style={{ color: '#e0e7ff', fontSize: 11, marginTop: 2 }}>
+              Vehicle: LEA-26-8910 (Isuzu 50-Seater) • Boys Campus
+            </Text>
+          </View>
+
+          {/* Assigned Driver & Ayah Contact Card */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              🚍 Vehicle Crew Contact
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
+              <View>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👨‍✈️ Driver: Muhammad Tariq</Text>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>CNIC: 35201-1234567-1 • 0300-4567890</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Call Driver', 'Calling Muhammad Tariq at 0300-4567890...')}
+                style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4338ca' }}>📞 Call</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8 }}>
+              <View>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👩‍💼 Ayah: Kaneez Bibi</Text>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>On-board student attendant • Verified</Text>
+              </View>
+              <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#15803d' }}>On Duty</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Digital Bus Pass Card with QR */}
+          <View style={[styles.sectionCard, { padding: 16, borderColor: '#c7d2fe', borderWidth: 1.5, backgroundColor: '#faf5ff' }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <View>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#7c3aed', textTransform: 'uppercase' }}>
+                  Lahore Cantt Public High School
+                </Text>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#4c1d95' }}>Digital Student Bus Pass</Text>
+              </View>
+              <View style={{ backgroundColor: '#ede9fe', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#6d28d9', fontFamily: 'monospace' }}>
+                  BP-RT101-2026-001
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ backgroundColor: '#ffffff', padding: 12, borderRadius: 10, marginBottom: 12 }}>
+              <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1e293b' }}>Ahmed Raza</Text>
+              <Text style={{ fontSize: 11, color: '#64748b' }}>Adm: LCPHS-2026-001 • Grade 10-A (Science)</Text>
+              <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#f1f5f9' }}>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: '#334155' }}>
+                  📍 Stop: RA Bazar Gate & Shell Pump
+                </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+                  <Text style={{ fontSize: 11, color: '#b45309', fontWeight: 'bold' }}>🌅 Pickup: 06:40 AM</Text>
+                  <Text style={{ fontSize: 11, color: '#1d4ed8', fontWeight: 'bold' }}>🌇 Dropoff: 02:25 PM</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* QR Simulation Box */}
+            <View style={{ backgroundColor: '#ffffff', padding: 12, borderRadius: 10, alignItems: 'center' }}>
+              <View style={{ width: 100, height: 100, backgroundColor: '#0f172a', padding: 4, borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+                <View style={{ width: 92, height: 92, backgroundColor: '#ffffff', padding: 6, justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={{ width: 22, height: 22, backgroundColor: '#0f172a' }} />
+                    <View style={{ width: 22, height: 22, backgroundColor: '#0f172a' }} />
+                  </View>
+                  <View style={{ alignSelf: 'center', width: 20, height: 20, backgroundColor: '#4f46e5' }} />
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={{ width: 22, height: 22, backgroundColor: '#0f172a' }} />
+                    <View style={{ width: 14, height: 14, backgroundColor: '#0f172a' }} />
+                  </View>
+                </View>
+              </View>
+              <Text style={{ fontSize: 10, color: '#64748b', marginTop: 6, textAlign: 'center' }}>
+                Conductor scan verification • Anti-counterfeit SHA-256 seal
+              </Text>
+            </View>
+          </View>
+
+          {/* Daily Boarding Status Toggle */}
+          <TouchableOpacity
+            onPress={() => {
+              setStudentBoarded(!studentBoarded);
+              Alert.alert(
+                'Boarding Status Updated',
+                studentBoarded
+                  ? 'Student marked as NOT BOARDED / ABSENT on morning trip.'
+                  : 'Student marked as BOARDED at RA Bazar Stop (06:42 AM).'
+              );
+            }}
+            style={{
+              backgroundColor: studentBoarded ? '#059669' : '#ea580c',
+              padding: 14,
+              borderRadius: 12,
+              alignItems: 'center',
+              marginBottom: 40,
+            }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>
+              {studentBoarded ? '✓ Boarded at Stop (06:42 AM)' : '○ Mark Boarded for Morning Trip'}
             </Text>
           </TouchableOpacity>
         </ScrollView>

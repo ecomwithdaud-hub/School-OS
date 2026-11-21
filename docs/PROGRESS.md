@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 11 COMPLETE (Sprint 12: School Transport, Fleet & Route Management Next)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 12 COMPLETE (Sprint 13 Ready)**
 
 ---
 
@@ -28,39 +28,48 @@
   - Raw BISE Lahore gazette string tokenized parser for candidate result verification.
   - Terminal progress report card generator with section rank, and BISE candidate roll slip generator.
 - **Sprint 11: Auto-Generated 3-Part Fee Challans, Campus Cash Desk & Parent Receipt Verification Queue:**
-  - **Pragmatic Real-World Pakistani School Payment Workflow (No External Gateway Credentials Required):**
-    - Built a robust, end-to-end fee workflow accommodating institutional realities in Pakistan (cash counter desks, 3-part bank deposit challans, and parent banking app screenshot proofs).
-  - **Shared Types (`@school-os/shared-types`):**
-    - Modeled `ChallanDocumentDto`, `ChallanCopyType` (`BANK_COPY`, `SCHOOL_COPY`, `PARENT_COPY`), `ChallanFeeLineDto`, `CashDeskPaymentDto`, `CashReceiptVoucherDto`, and `PaymentVerificationQueueItem`.
-  - **Backend API & Accounting Engine (`@school-os/api`):**
-    - `ChallanGeneratorService`: Deterministic number-to-words converter in Pakistani Rupees (`numberToWordsPKR`), Urdu fee title localized mapper, and complete 3-part bank challan document builder with Meezan Bank Cantonment Branch details (Br Code: 0214, A/C: 0101-0103948291, IBAN: PK45MEZN0001010103948291) and barcode scanner strings.
-    - `FinanceService.getChallanDocument`: Returns comprehensive 3-part challan data structure.
-    - `FinanceService.processCashDeskPayment`: 1-click Over-The-Counter (OTC) cash collection desk that updates challan status to `PAID`, generates an official Cash Receipt Voucher (`CRV-202611-XXXX`), and posts an atomic balanced Double-Entry journal entry (Debit `1010-CASH`, Credit `1200-RECEIVABLES`).
-    - `FinanceService.getVerificationQueue`: Real-time queue for Accounts Officers to review pending parent receipts with uploaded screenshot preview.
-    - `FinanceService.verifyPayment`: Accounts Officer approves or rejects parent payment proof. Approving marks challan `PAID`, updates payment to `VERIFIED`, and posts balanced Double-Entry journal entry (Debit `1020-BANK` or `1010-CASH`, Credit `1200-RECEIVABLES`).
-    - `FinanceController`: Exposed REST endpoints (`GET /finance/challans`, `GET /finance/challans/:id/document`, `POST /finance/payments/cash-desk`, `GET /finance/payments/queue`, `POST /finance/challans/:id/payments`, `PATCH /finance/payments/:id/verify`) guarded by JWT and RBAC.
-    - 7 unit tests in `finance.service.spec.ts` (78 total unit tests passing monorepo-wide).
-  - **Web Portal Finance Hub (`apps/web/src/app/finance/page.tsx`):**
+  - Standard 3-part bank deposit challan generator with Meezan Bank Cantonment branch parameters and barcode representation.
+  - Over-The-Counter (OTC) cash desk with cash tendered/change calculator, printable cash receipt voucher (`CRV`), and balanced General Ledger journal entry (Debit `1010-CASH` vs Credit `1200-RECEIVABLES`).
+  - Parent mobile receipt attachment simulator and Accounts Officer maker-checker verification queue.
+- **Sprint 12: School Transport, Fleet, Route Management & Conductor Trip Manifest:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added `Role.TRANSPORT_MANAGER`, `Role.DRIVER`.
+    - Added permissions: `TRANSPORT_VIEW`, `TRANSPORT_MANAGE`, `ROUTE_MANAGE`, `VEHICLE_LOG_MANAGE`, `BUS_PASS_ISSUE`, `BUS_PASS_VIEW`.
+    - Domain DTOs: `VehicleDto`, `TransportRouteDto`, `RouteStopDto`, `StudentBusPassDto`, `VehicleExpenseDto`, `TripLogDto`, `MarkTripManifestDto`.
+  - **Database & Prisma Schema (`apps/api/prisma`):**
+    - Added models: `Vehicle`, `TransportRoute`, `RouteStop`, `StudentTransportEnrollment`, `VehicleExpense`, `TransportTrip`.
+    - PostgreSQL Row-Level Security (RLS) policies on `vehicles`, `transport_routes`, `student_transport_enrollments`, and `vehicle_expenses`.
+  - **Backend API & Service (`@school-os/api`):**
+    - `TransportService`:
+      - Fleet registration and fitness expiry / MVE tracking.
+      - Sequential stop network definition with distance/zone-tiered monthly fares in integer Paisa (e.g. Zone 1: Rs. 2,500 = 250,000 Paisa).
+      - Strict vehicle seating capacity limit enforcement preventing over-allocation of bus passes.
+      - Digital student bus pass generator with QR verification payload and transactional outbox event.
+      - Balanced Double-Entry General Ledger journal posting for fuel and maintenance expenses: Debit `5030-TRANSPORT-EXP` == Credit `1010-CASH`.
+      - Driver/Conductor daily trip boarding manifest logging.
+    - `TransportController`: 8 REST endpoints guarded by JWT and RBAC.
+    - 8 unit tests in `transport.service.spec.ts` (84 total unit tests passing monorepo-wide).
+  - **Web Portal Transport Hub (`apps/web/src/app/transport/page.tsx`):**
     - 4 operational tabs:
-      1. **🖨️ 3-Part Challans**: Batch configuration, active student challan listing, and printable 3-column modal (Bank Copy, School Copy, Parent Copy) with itemized fee table, amounts in figures and words, and cashier stamp boxes.
-      2. **💵 OTC Cash Desk**: Quick search by Roll No or Challan No, cash tendered input, change calculator, 1-click cash collection, and official stamped digital receipt voucher modal (`CRV-XXXX`).
-      3. **📱 Verification Queue**: Parent self-service screenshot upload simulator and Accounts Officer maker-checker verification queue with high-res proof screenshot inspector and 1-click approve/reject actions.
-      4. **📊 General Ledger**: Live double-entry journal audit trail with balanced Debit/Credit validation tags.
+      1. **🚌 Fleet & Vehicles Registry**: Vehicle cards (Isuzu 50-Seaters, Toyota Coasters, Hiace Vans), driver contact, fitness certificate countdown, and real-time seating capacity utilization bars.
+      2. **🗺️ Routes & Stop Network**: Interactive route timeline showing sequential stops (`RA Bazar`, `Saddar`, `Askari 10`, `Cavalry Ground`), AM/PM timings, and allocated student passengers.
+      3. **🎫 Student Bus Passes & Manifest**: Student transport registry, 1-click "Issue Bus Pass", daily morning pickup boarding check with live counters, and printable/digital Bus Pass card modal with QR code and Cantonment security seal.
+      4. **⛽ Fleet Fuel & Expense Ledger**: Odometer logs, fuel slips (liters, rate, total Paisa), and real-time double-entry posting to General Ledger (`5030-TRANSPORT-EXP` vs `1010-CASH`).
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
-    - Added 7th workspace tab: `💳 Fees & Challans` with active student challan details, Meezan Bank deposit instructions, 3-part printable form preview alert, screenshot proof attachment simulator, and instant receipt verification badge.
+    - Added 8th workspace tab: `🚌 Transport` featuring live route progress card (`ROUTE-101: Morning Pickup in Progress`), assigned vehicle info (`LEA-26-8910`, Isuzu 50-Seater), driver/Ayah quick call buttons, digital Student Bus Pass card with QR code, and 1-tap boarding toggle.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 78 automated unit tests passing across `@school-os/api` (68 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 84 automated unit tests passing across `@school-os/api` (76 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 12: School Transport, Fleet & Route Management)
-1. **Vehicles & Driver Registry:**
-   - Buses, coasters, vans, drivers, route conductors, fitness certificates, and fuel logs.
-2. **Routes & Stop Allocations:**
-   - Geofenced pickup/dropoff stops, morning/afternoon pickup sequences, and student bus pass issuance.
-3. **Transport Billing & Ledger Invariants:**
-   - Monthly transport fee head generation, distance-tiered fare calculation, and fuel expense journal entries.
+## Next Steps (Sprint 13: Library Management, Catalog & Book Lending)
+1. **Catalog & Barcode System:**
+   - PCTB syllabus textbooks, Urdu/English literature, reference books, accession numbers, and barcode tags.
+2. **Student & Faculty Book Lending Lifecycle:**
+   - Checkout, return, reservation, loan duration enforcement (e.g. 14 days), and daily late fine calculation in integer Paisa.
+3. **General Ledger Integration:**
+   - Damaged/lost book penalty posting and book replacement procurement entries.
 
 ---
 

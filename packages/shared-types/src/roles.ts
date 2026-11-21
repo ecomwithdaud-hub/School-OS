@@ -12,6 +12,8 @@ export enum Role {
   STUDENT = 'STUDENT',
   SUPPORT_STAFF = 'SUPPORT_STAFF',
   GATE_GUARD = 'GATE_GUARD',
+  TRANSPORT_MANAGER = 'TRANSPORT_MANAGER',
+  DRIVER = 'DRIVER',
 }
 
 export enum Permission {
@@ -82,6 +84,14 @@ export enum Permission {
   REPORT_CARD_GENERATE = 'report_card:generate',
   BISE_MATRIC_MANAGE = 'bise_matric:manage',
   BISE_GAZETTE_INGEST = 'bise_gazette:ingest',
+
+  // School Transport, Fleet, Routes & Bus Passes
+  TRANSPORT_VIEW = 'transport:view',
+  TRANSPORT_MANAGE = 'transport:manage',
+  ROUTE_MANAGE = 'route:manage',
+  VEHICLE_LOG_MANAGE = 'vehicle_log:manage',
+  BUS_PASS_ISSUE = 'bus_pass:issue',
+  BUS_PASS_VIEW = 'bus_pass:view',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

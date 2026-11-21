@@ -15,6 +15,7 @@ import { GateModule } from './modules/gate/gate.module';
 import { HrModule } from './modules/hr/hr.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { AcademicsModule } from './modules/academics/academics.module';
+import { TransportModule } from './modules/transport/transport.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -37,6 +38,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     HrModule,
     RulesModule,
     AcademicsModule,
+    TransportModule,
   ],
   providers: [
     PrismaService,

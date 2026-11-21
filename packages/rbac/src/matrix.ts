@@ -56,6 +56,12 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_GENERATE,
     Permission.BISE_MATRIC_MANAGE,
     Permission.BISE_GAZETTE_INGEST,
+    Permission.TRANSPORT_VIEW,
+    Permission.TRANSPORT_MANAGE,
+    Permission.ROUTE_MANAGE,
+    Permission.VEHICLE_LOG_MANAGE,
+    Permission.BUS_PASS_ISSUE,
+    Permission.BUS_PASS_VIEW,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -114,6 +120,12 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_GENERATE,
     Permission.BISE_MATRIC_MANAGE,
     Permission.BISE_GAZETTE_INGEST,
+    Permission.TRANSPORT_VIEW,
+    Permission.TRANSPORT_MANAGE,
+    Permission.ROUTE_MANAGE,
+    Permission.VEHICLE_LOG_MANAGE,
+    Permission.BUS_PASS_ISSUE,
+    Permission.BUS_PASS_VIEW,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -143,6 +155,12 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_GENERATE,
     Permission.BISE_MATRIC_MANAGE,
     Permission.BISE_GAZETTE_INGEST,
+    Permission.TRANSPORT_VIEW,
+    Permission.TRANSPORT_MANAGE,
+    Permission.ROUTE_MANAGE,
+    Permission.VEHICLE_LOG_MANAGE,
+    Permission.BUS_PASS_ISSUE,
+    Permission.BUS_PASS_VIEW,
   ],
 
   [Role.TEACHER]: [
@@ -173,6 +191,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_PASS_CREATE,
     Permission.GATE_LOG_VIEW,
     Permission.REPORT_CARD_VIEW,
+    Permission.TRANSPORT_VIEW,
+    Permission.BUS_PASS_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -181,6 +201,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
     Permission.REPORT_CARD_VIEW,
+    Permission.TRANSPORT_VIEW,
+    Permission.BUS_PASS_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [
@@ -197,6 +219,29 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_LOG_VIEW,
     Permission.GATE_LOG_MANAGE,
     Permission.SECURITY_ALERT_MANAGE,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.TRANSPORT_MANAGER]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.TRANSPORT_VIEW,
+    Permission.TRANSPORT_MANAGE,
+    Permission.ROUTE_MANAGE,
+    Permission.VEHICLE_LOG_MANAGE,
+    Permission.BUS_PASS_ISSUE,
+    Permission.BUS_PASS_VIEW,
+    Permission.LEDGER_VIEW,
+  ],
+
+  [Role.DRIVER]: [
+    Permission.CAMPUS_VIEW,
+    Permission.TRANSPORT_VIEW,
+    Permission.BUS_PASS_VIEW,
+    Permission.VEHICLE_LOG_MANAGE,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,

@@ -236,3 +236,46 @@ CREATE POLICY tenant_isolation_bise_gazette_entries ON "bise_gazette_entries"
   USING (
     school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
   );
+
+-- ==========================================
+-- SPRINT 12: TRANSPORT, FLEET & ROUTE ISOLATION RLS
+-- ==========================================
+
+ALTER TABLE "vehicles" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "transport_routes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "student_transport_enrollments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "vehicle_expenses" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_vehicles ON "vehicles";
+CREATE POLICY campus_isolation_vehicles ON "vehicles"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_transport_routes ON "transport_routes";
+CREATE POLICY campus_isolation_transport_routes ON "transport_routes"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS tenant_isolation_vehicle_expenses ON "vehicle_expenses";
+CREATE POLICY tenant_isolation_vehicle_expenses ON "vehicle_expenses"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+  );
+
