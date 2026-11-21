@@ -310,6 +310,19 @@ export default function HomePage() {
                 Matric graduate registry, verified digital SLC & character certificates with QR hashes, and balanced endowment donation ledger.
               </p>
             </Link>
+
+            <Link
+              href="/ptm"
+              className="group p-4 rounded-xl border border-cyan-200 bg-cyan-50/40 hover:bg-white hover:border-cyan-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-cyan-600 group-hover:text-cyan-700">
+                Sprint 19
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Parent-Teacher Meeting (PTM) Scheduler</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Term PTM session planner, multi-child sibling slot coordinator, zero-collision booking & teacher academic feedback desk.
+              </p>
+            </Link>
           </div>
         </div>
 

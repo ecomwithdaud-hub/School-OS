@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI' | 'PTM'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -430,6 +430,20 @@ export default function App() {
             ]}
           >
             🎓 Alumni
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('PTM')}
+          style={[styles.workspaceTab, activeTab === 'PTM' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'PTM' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            📅 PTM Desk
           </Text>
         </TouchableOpacity>
       </View>
@@ -1536,7 +1550,7 @@ export default function App() {
             </View>
           </View>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'ALUMNI' ? (
         /* ALUMNI TAB: Digital Alumni Card, SLC Verifier & Quick Contribution */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Official Alumni Digital Membership Card */}
@@ -1667,6 +1681,155 @@ export default function App() {
             </Text>
             <Text style={{ fontSize: 10, color: '#a16207', marginTop: 3 }}>
               December 25, 2026 at Cantt Garrison Club Lahore. Reconnect with teachers, classmates, and participate in Career Mentorship Circles.
+            </Text>
+          </View>
+        </ScrollView>
+      ) : (
+        /* PTM TAB: Parent Appointments, Sibling Coordinator & Teacher Feedback */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Active PTM Appointment Pass Banner */}
+          <View style={{ backgroundColor: '#0e7490', borderRadius: 16, padding: 18, marginBottom: 16, borderWidth: 1, borderColor: '#0891b2' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: '#cffafe', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0e7490' }}>CONFIRMED PTM APPOINTMENT</Text>
+              </View>
+              <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#ffffff' }}>✓ PASS ISSUED</Text>
+              </View>
+            </View>
+
+            <View style={{ marginTop: 14 }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>09:15 – 09:30 AM</Text>
+              <Text style={{ fontSize: 12, color: '#cffafe', marginTop: 2 }}>
+                Sir Asif Mehmood • Physics Laboratory (Senior Wing)
+              </Text>
+              <Text style={{ fontSize: 11, color: '#a5f3fc', marginTop: 1 }}>
+                Student: Zaid Tariq (Grade 9-A) • Parent: Tariq Mahmood
+              </Text>
+            </View>
+
+            <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#0891b2', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ fontSize: 9, color: '#cffafe' }}>Meeting Date</Text>
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>
+                  Saturday, Nov 28, 2026
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() =>
+                  Alert.alert(
+                    'PTM Official Gate Pass 🎟️',
+                    'LCPHS Term 1 Midterm PTM 2026\n\nStudent: Zaid Tariq (Grade 9-A)\nParent: Tariq Mahmood\nTeacher: Sir Asif Mehmood (Physics)\nTime: 09:15 – 09:30 AM\nVenue: Physics Lab, 1st Floor Senior Wing\n\nPlease arrive 5 minutes early. Present this pass at Gate 1.',
+                  )
+                }
+                style={{ backgroundColor: '#ffffff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0e7490' }}>Show Pass QR</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Sibling Auto-Coordinator */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 16, backgroundColor: '#f0fdfa', borderColor: '#ccfbf1' }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#0f766e' }}>
+                  ⚡ Multi-Child Sibling Coordinator
+                </Text>
+                <Text style={{ fontSize: 10, color: '#115e59', marginTop: 2 }}>
+                  Zaid Tariq (Grade 9) & Bilal Tariq (Grade 6)
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() =>
+                  Alert.alert(
+                    'Sibling Schedule Coordinated! ⚡',
+                    'Zero-Overlap Contiguous Schedule:\n\n1. 09:15 - 09:30 AM: Sir Asif (Physics) for Zaid Tariq (Gr 9)\n2. 09:30 - 09:45 AM: Sir Kamran (Math) for Bilal Tariq (Gr 6)\n\nBoth meetings scheduled consecutively with zero idle wait time!',
+                  )
+                }
+                style={{ backgroundColor: '#0d9488', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
+              >
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>Sequence Slots</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Fast Slot Booking Chips */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 16 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 }}>
+              🕒 Available Meeting Slots (Nov 28)
+            </Text>
+            <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 12 }}>
+              Tap an open slot to book with faculty. Zero-collision engine prevents double-booking.
+            </Text>
+
+            <View style={{ gap: 8 }}>
+              {[
+                { time: '09:30 – 09:45 AM', teacher: 'Sir Kamran Haider (Mathematics)', room: 'Room 12' },
+                { time: '09:45 – 10:00 AM', teacher: 'Madam Samina Tahir (Chemistry)', room: 'Chemistry Lab' },
+                { time: '10:00 – 10:15 AM', teacher: 'Sir Farhan Ali (English)', room: 'Room 14' },
+              ].map((s, idx) => (
+                <View
+                  key={idx}
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: 10,
+                    backgroundColor: '#f8fafc',
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: '#e2e8f0',
+                  }}
+                >
+                  <View>
+                    <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0f172a' }}>{s.time}</Text>
+                    <Text style={{ fontSize: 10, color: '#64748b' }}>{s.teacher} • {s.room}</Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() =>
+                      Alert.alert(
+                        'Confirm Appointment Booking',
+                        `Book time slot ${s.time} with ${s.teacher}?\n\nZero-collision guarantee verified.`,
+                        [
+                          { text: 'Cancel', style: 'cancel' },
+                          {
+                            text: 'Confirm Booking',
+                            onPress: () => Alert.alert('Slot Booked! 🎉', `Your appointment at ${s.time} with ${s.teacher} is confirmed!`),
+                          },
+                        ],
+                      )
+                    }
+                    style={{ backgroundColor: '#0891b2', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>Book Slot</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Previous Term Feedback Summary */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 }}>
+              📝 Teacher Academic Evaluation (Physics)
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 6, marginVertical: 8 }}>
+              <View style={{ flex: 1, backgroundColor: '#ecfdf5', padding: 8, borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 8, color: '#065f46' }}>Academic</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#047857' }}>OUTSTANDING</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#eff6ff', padding: 8, borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 8, color: '#1e40af' }}>Conduct</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#1d4ed8' }}>GOOD</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#faf5ff', padding: 8, borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 8, color: '#6b21a8' }}>Homework</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#7e22ce' }}>OUTSTANDING</Text>
+              </View>
+            </View>
+            <Text style={{ fontSize: 10, color: '#334155', fontStyle: 'italic', marginTop: 4 }}>
+              &quot;Exceptional problem-solving in Physics Mechanics. Focus on 5-mark subjective question timing for BISE board exams.&quot;
             </Text>
           </View>
         </ScrollView>

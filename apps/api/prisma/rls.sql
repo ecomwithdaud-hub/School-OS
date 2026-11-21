@@ -526,6 +526,55 @@ CREATE POLICY campus_isolation_endowment_donations ON "endowment_donations"
     )
   );
 
+-- ==========================================
+-- SPRINT 19: PARENT-TEACHER MEETING (PTM) & FEEDBACK RLS
+-- ==========================================
+
+ALTER TABLE "ptm_sessions" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_ptm_sessions ON "ptm_sessions";
+CREATE POLICY campus_isolation_ptm_sessions ON "ptm_sessions"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "ptm_slots" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_ptm_slots ON "ptm_slots";
+CREATE POLICY campus_isolation_ptm_slots ON "ptm_slots"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "ptm_feedbacks" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_ptm_feedbacks ON "ptm_feedbacks";
+CREATE POLICY campus_isolation_ptm_feedbacks ON "ptm_feedbacks"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
 
 
 

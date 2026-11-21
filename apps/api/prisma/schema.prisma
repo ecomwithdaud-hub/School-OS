@@ -55,6 +55,9 @@ model School {
   alumniProfiles        AlumniProfile[]
   issuedCertificates    IssuedCertificate[]
   endowmentDonations    EndowmentDonation[]
+  ptmSessions           PtmSession[]
+  ptmSlots              PtmSlot[]
+  ptmFeedbacks          PtmFeedback[]
 
   @@map("schools")
 }
@@ -104,6 +107,9 @@ model Campus {
   alumniProfiles        AlumniProfile[]
   issuedCertificates    IssuedCertificate[]
   endowmentDonations    EndowmentDonation[]
+  ptmSessions           PtmSession[]
+  ptmSlots              PtmSlot[]
+  ptmFeedbacks          PtmFeedback[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -2220,4 +2226,122 @@ model EndowmentDonation {
   @@index([schoolId, campusId])
   @@index([fundType, createdAt])
   @@map("endowment_donations")
+}
+
+// ==========================================
+// 18. PARENT-TEACHER MEETING (PTM) & FEEDBACK DESK
+// ==========================================
+
+enum PtmSessionStatusEnum {
+  DRAFT
+  PUBLISHED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PtmSlotStatusEnum {
+  AVAILABLE
+  BOOKED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PtmAcademicTermEnum {
+  TERM_1
+  MIDTERM
+  TERM_2
+  FINAL_TERM
+  MATRIC_MOCK
+}
+
+enum PtmRatingEnum {
+  OUTSTANDING
+  GOOD
+  SATISFACTORY
+  NEEDS_ATTENTION
+  CRITICAL
+}
+
+model PtmSession {
+  id                  String               @id @default(uuid()) @db.Uuid
+  schoolId            String               @map("school_id") @db.Uuid
+  campusId            String               @map("campus_id") @db.Uuid
+  title               String               @db.VarChar(150)
+  term                PtmAcademicTermEnum  @default(MIDTERM)
+  academicYear        String               @map("academic_year") @db.VarChar(20)
+  ptmDate             DateTime             @map("ptm_date") @db.Date
+  startTime           String               @map("start_time") @db.VarChar(10)
+  endTime             String               @map("end_time") @db.VarChar(10)
+  slotDurationMinutes Int                  @default(15) @map("slot_duration_minutes")
+  status              PtmSessionStatusEnum @default(PUBLISHED)
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+
+  school School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus    @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  slots  PtmSlot[]
+
+  @@index([schoolId, campusId])
+  @@index([term, academicYear])
+  @@map("ptm_sessions")
+}
+
+model PtmSlot {
+  id           String            @id @default(uuid()) @db.Uuid
+  schoolId     String            @map("school_id") @db.Uuid
+  campusId     String            @map("campus_id") @db.Uuid
+  sessionId    String            @map("session_id") @db.Uuid
+  teacherId    String            @map("teacher_id") @db.Uuid
+  teacherName  String            @map("teacher_name") @db.VarChar(150)
+  subject      String            @db.VarChar(100)
+  startTime    String            @map("start_time") @db.VarChar(10)
+  endTime      String            @map("end_time") @db.VarChar(10)
+  slotLabel    String            @map("slot_label") @db.VarChar(50)
+  status       PtmSlotStatusEnum @default(AVAILABLE)
+  parentId     String?           @map("parent_id") @db.Uuid
+  parentName   String?           @map("parent_name") @db.VarChar(150)
+  studentId    String?           @map("student_id") @db.Uuid
+  studentName  String?           @map("student_name") @db.VarChar(150)
+  bookedAt     DateTime?         @map("booked_at")
+  meetingNotes String?           @map("meeting_notes") @db.VarChar(255)
+
+  school   School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus   Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  session  PtmSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  feedback PtmFeedback?
+
+  @@unique([sessionId, teacherId, startTime], map: "unique_ptm_teacher_slot")
+  @@index([schoolId, campusId])
+  @@index([sessionId, status])
+  @@index([parentId, studentId])
+  @@map("ptm_slots")
+}
+
+model PtmFeedback {
+  id                  String        @id @default(uuid()) @db.Uuid
+  schoolId            String        @map("school_id") @db.Uuid
+  campusId            String        @map("campus_id") @db.Uuid
+  slotId              String        @unique(map: "unique_ptm_slot_feedback") @map("slot_id") @db.Uuid
+  studentId           String        @map("student_id") @db.Uuid
+  studentName         String        @map("student_name") @db.VarChar(150)
+  teacherId           String        @map("teacher_id") @db.Uuid
+  teacherName         String        @map("teacher_name") @db.VarChar(150)
+  academicRating      PtmRatingEnum @default(GOOD) @map("academic_rating")
+  conductRating       PtmRatingEnum @default(GOOD) @map("conduct_rating")
+  homeworkConsistency PtmRatingEnum @default(GOOD) @map("homework_consistency")
+  strengthsNotes      String        @map("strengths_notes") @db.VarChar(500)
+  areasOfImprovement  String        @map("areas_of_improvement") @db.VarChar(500)
+  actionPlanNotes     String        @map("action_plan_notes") @db.VarChar(500)
+  followUpRequired    Boolean       @default(false) @map("follow_up_required")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus  @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  slot   PtmSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([studentId, teacherId])
+  @@map("ptm_feedbacks")
 }

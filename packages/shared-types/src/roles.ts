@@ -149,6 +149,12 @@ export enum Permission {
   ENDOWMENT_VIEW = 'endowment:view',
   ENDOWMENT_POST = 'endowment:post',
 
+  // Parent-Teacher Meeting (PTM) & Feedback Desk
+  PTM_VIEW = 'ptm:view',
+  PTM_SCHEDULE = 'ptm:schedule',
+  PTM_BOOK = 'ptm:book',
+  PTM_FEEDBACK = 'ptm:feedback',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

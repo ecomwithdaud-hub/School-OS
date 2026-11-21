@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 18 COMPLETE (Sprint 19 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 19 COMPLETE (Sprint 20 Ready)**
 
 ---
 
@@ -199,17 +199,47 @@
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
   - 130 automated unit tests passing across `@school-os/api` (120 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
+- **Sprint 19: Parent-Teacher Meeting (PTM) Scheduler, Time-Slot Booking & Teacher Feedback Desk:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added permissions: `PTM_VIEW`, `PTM_SCHEDULE`, `PTM_BOOK`, `PTM_FEEDBACK`.
+    - Mapped across `PRINCIPAL`, `VICE_PRINCIPAL`, `CAMPUS_ADMIN`, `ACADEMIC_COORDINATOR`, `TEACHER`, `PARENT`, `STUDENT`.
+  - **Database Schema & PostgreSQL RLS (`apps/api/prisma`):**
+    - `PtmSession`: Term PTM sessions (Term 1, Midterm, Term 2, Final, Matric Mock), date, startTime, endTime, and slot durations.
+    - `PtmSlot`: 15-minute teacher appointment slots with composite unique constraint `unique_ptm_teacher_slot` preventing teacher scheduling collisions.
+    - `PtmFeedback`: Confidential student evaluation ratings (Academic, Conduct, Homework Consistency), qualitative strengths, areas for improvement, and 30-day action plans.
+    - Added RLS campus isolation policies in `apps/api/prisma/rls.sql` for all 3 models.
+  - **Backend API & Service Engine (`apps/api/src/modules/ptm`):**
+    - `PtmService`:
+      - Automated 15-minute slot generator across time windows.
+      - **Zero Parent Collision Invariant:** Enforces that a parent cannot be double-booked for two children at the exact same start time across different faculty.
+      - **Multi-Child Sibling Coordinator Engine:** Automatically coordinates non-overlapping, contiguous sequential appointment times for parents with multiple enrolled children.
+      - Confidential teacher evaluation and academic action plan recording.
+      - 8 unit tests in `ptm.service.spec.ts` (128 API unit tests, 138 monorepo tests total).
+    - `PtmController`: 11 guarded REST endpoints.
+  - **Web Portal PTM Hub (`apps/web/src/app/ptm/page.tsx`):**
+    - 4 operational tabs:
+      1. **🗓️ PTM Sessions & Slot Generator**: Master term schedule, slot generation trigger, and session booking progress bar.
+      2. **👥 Parent Booking & Sibling Coordinator**: Sibling Auto-Coordinator wizard, faculty filter, live slot status matrix, booking modal, and official entry pass modal.
+      3. **👨‍🏫 Teacher Meeting Desk**: Live daily appointment roster with parent topics, student profiles, and meeting launcher.
+      4. **📝 Academic Progress & Action Plans**: Qualitative evaluation cards, subject strengths, areas for improvement, and follow-up tagging.
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 15th workspace tab: `📅 PTM Desk` featuring confirmed appointment pass with QR entry modal, 1-tap sibling slot sequencer, live available slots chips, and previous evaluation summary.
+- **Quality Gates:**
+  - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
+  - 138 automated unit tests passing across `@school-os/api` (128 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+
 ---
 
-## Next Steps (Sprint 19: Parent-Teacher Meeting (PTM) Scheduler, Time-Slot Booking & Teacher Feedback Desk)
-1. **PTM Sessions & Time-Slot Matrix Engine:**
-   - Term PTM scheduling (Term 1 Midterm, Term 2 Final, Matric BISE Prep PTM).
-   - 10-15 minute non-overlapping appointment slots per subject teacher / class teacher.
-2. **Parent Booking & Sibling Coordination Desk:**
-   - Multi-child booking coordinator (prevents parents with multiple children from having conflicting booking slots).
-   - Instant confirmation SMS/push notification with appointment pass.
-3. **Teacher Confidential Feedback & Academic Progress Action Plans:**
-   - Teacher student evaluation notes, subject strengths, homework consistency rating, and parent discussion action items.
+## Next Steps (Sprint 20: Multilingual CMS, Public School Portal, Cantonment Board Compliance & Disaster Recovery Runbook)
+1. **Multilingual Public Portal & CMS:**
+   - Public landing page with bilingual Urdu (Nastaliq) / English toggle.
+   - School history, campus facilities (Science & Computer Labs, Hostel, Sports Ground).
+   - Cantonment Board circulars and public notifications.
+2. **Cantonment Board Annual Compliance & Regulatory Reporting:**
+   - Formal inspection report exporter (Student strength by grade/campus, teacher qualifications, student-teacher ratio, fee concessions percentage).
+   - Building fitness & fire safety compliance logs.
+3. **Enterprise Hardening & Disaster Recovery Runbook Validation:**
+   - Monorepo production audit, security headers, final architecture review.
 
 ---
 

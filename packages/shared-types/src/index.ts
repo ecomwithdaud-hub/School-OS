@@ -15,3 +15,4 @@ export * from './admissions';
 export * from './timetable';
 export * from './hostel';
 export * from './alumni';
+export * from './ptm';

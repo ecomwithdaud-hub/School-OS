@@ -99,6 +99,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
     Permission.ENDOWMENT_POST,
+    Permission.PTM_VIEW,
+    Permission.PTM_SCHEDULE,
+    Permission.PTM_BOOK,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -133,6 +137,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
     Permission.ENDOWMENT_POST,
+    Permission.PTM_VIEW,
+    Permission.PTM_SCHEDULE,
+    Permission.PTM_BOOK,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.ACADEMIC_COORDINATOR]: [
@@ -153,6 +161,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,
+    Permission.PTM_VIEW,
+    Permission.PTM_SCHEDULE,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.CAMPUS_ADMIN]: [
@@ -239,6 +250,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
     Permission.ENDOWMENT_POST,
+    Permission.PTM_VIEW,
+    Permission.PTM_SCHEDULE,
+    Permission.PTM_BOOK,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -311,6 +326,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
     Permission.ENDOWMENT_POST,
+    Permission.PTM_VIEW,
+    Permission.PTM_SCHEDULE,
+    Permission.PTM_BOOK,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.TEACHER]: [
@@ -333,6 +352,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.INVENTORY_VIEW,
     Permission.TIMETABLE_VIEW,
     Permission.SUBSTITUTION_VIEW,
+    Permission.PTM_VIEW,
+    Permission.PTM_FEEDBACK,
   ],
 
   [Role.PARENT]: [
@@ -357,6 +378,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CERTIFICATE_VERIFY,
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
+    Permission.PTM_VIEW,
+    Permission.PTM_BOOK,
   ],
 
   [Role.STUDENT]: [
@@ -377,6 +400,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CERTIFICATE_VERIFY,
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
+    Permission.PTM_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [
