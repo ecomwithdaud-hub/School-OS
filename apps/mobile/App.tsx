@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -274,6 +274,20 @@ export default function App() {
             🛡️ Gate Security
           </Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('HR')}
+          style={[styles.workspaceTab, activeTab === 'HR' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'HR' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            👥 Staff HR
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {activeTab === 'ATTENDANCE' ? (
@@ -504,6 +518,51 @@ export default function App() {
               </View>
             </View>
           )}
+        </ScrollView>
+      ) : (
+        /* Staff HR & Peshgi Screen */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={styles.sectionTitle}>Staff HR & Biometric Punch</Text>
+                <Text style={styles.sectionSubtitle}>Employee Self-Service | November 2026</Text>
+              </View>
+              <View style={[styles.draftBadge, { backgroundColor: '#dcfce7' }]}>
+                <Text style={[styles.draftText, { color: '#166534' }]}>● Clocked In</Text>
+              </View>
+            </View>
+            <Text style={styles.helpText}>
+              ZK-K40 Biometric Punch verified at 07:22 AM (Main Gate). No late penalty.
+            </Text>
+          </View>
+
+          {/* Salary & Peshgi Card */}
+          <View style={{ backgroundColor: '#ffffff', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', marginBottom: 16 }}>
+            <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#64748b' }}>MONTHLY PAYROLL SUMMARY</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+              <View>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>Base Pay</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0f172a' }}>Rs. 45,000</Text>
+              </View>
+              <View>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>Peshgi Deduction</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#b45309' }}>-Rs. 5,000</Text>
+              </View>
+              <View>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>Net Estimated</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#16a34a' }}>Rs. 40,000</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Request Salary Advance Button */}
+          <TouchableOpacity
+            onPress={() => Alert.alert('Peshgi Request Submitted', 'Your salary advance request of Rs. 15,000 for emergency medical expenses has been routed to Accounts for double-entry approval.')}
+            style={{ backgroundColor: '#4f46e5', padding: 14, borderRadius: 10, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>+ Request Salary Advance (Peshgi)</Text>
+          </TouchableOpacity>
         </ScrollView>
       )}
     </SafeAreaView>

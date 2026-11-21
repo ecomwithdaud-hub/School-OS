@@ -37,6 +37,15 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_LOG_MANAGE,
     Permission.SECURITY_ALERT_MANAGE,
     Permission.AUDIT_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.STAFF_MANAGE,
+    Permission.BIOMETRIC_SYNC,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.STAFF_ATTENDANCE_MANAGE,
+    Permission.SALARY_ADVANCE_APPROVE,
+    Permission.PAYROLL_GENERATE,
+    Permission.PAYROLL_APPROVE,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -75,6 +84,16 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_LOG_VIEW,
     Permission.GATE_LOG_MANAGE,
     Permission.SECURITY_ALERT_MANAGE,
+    Permission.STAFF_VIEW,
+    Permission.STAFF_MANAGE,
+    Permission.BIOMETRIC_SYNC,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.STAFF_ATTENDANCE_MANAGE,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.SALARY_ADVANCE_APPROVE,
+    Permission.PAYROLL_GENERATE,
+    Permission.PAYROLL_APPROVE,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -88,6 +107,12 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHALLAN_MINT,
     Permission.PAYMENT_VERIFY,
     Permission.LEDGER_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_APPROVE,
+    Permission.PAYROLL_GENERATE,
+    Permission.PAYROLL_APPROVE,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.TEACHER]: [
@@ -101,6 +126,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_MODERATE,
     Permission.GATE_PASS_CREATE,
     Permission.GATE_LOG_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -123,6 +151,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 
   [Role.SUPPORT_STAFF]: [
     Permission.CAMPUS_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.GATE_GUARD]: [
@@ -132,5 +163,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_LOG_VIEW,
     Permission.GATE_LOG_MANAGE,
     Permission.SECURITY_ALERT_MANAGE,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
   ],
 };

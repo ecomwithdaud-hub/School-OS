@@ -29,6 +29,9 @@ model School {
   auditLogs        AuditLog[]
   chatRooms        ChatRoom[]
   gatePasses       GatePass[]
+  biometricDevices BiometricDevice[]
+  salaryAdvances   SalaryAdvance[]
+  payrollRuns      PayrollRun[]
 
   @@map("schools")
 }
@@ -54,6 +57,8 @@ model Campus {
   challans         Challan[]
   chatRooms        ChatRoom[]
   gatePasses       GatePass[]
+  biometricDevices BiometricDevice[]
+  payrollRuns      PayrollRun[]
   gateLogs         GateLog[]
   securityAlerts   SecurityAlert[]
 
@@ -395,7 +400,7 @@ model Enrollment {
 }
 
 // ==========================================
-// 5. STAFF & HUMAN RESOURCES
+// 5. STAFF & HUMAN RESOURCES, BIOMETRICS & DETERMINISTIC PAYROLL
 // ==========================================
 
 enum StaffCategory {
@@ -410,22 +415,215 @@ enum StaffCategory {
   LABOR
 }
 
-model StaffProfile {
-  id            String        @id @default(uuid()) @db.Uuid
-  userId        String        @unique @map("user_id") @db.Uuid
-  campusId      String        @map("campus_id") @db.Uuid
-  employeeCode  String        @unique @map("employee_code") @db.VarChar(50)
-  category      StaffCategory
-  baseSalary    BigInt        @default(0) @map("base_salary") // integer paisa
-  shiftStart    String?       @map("shift_start") @db.VarChar(10) // "07:30"
-  shiftEnd      String?       @map("shift_end") @db.VarChar(10)   // "14:00"
-  createdAt     DateTime      @default(now()) @map("created_at")
-  updatedAt     DateTime      @updatedAt @map("updated_at")
+enum StaffContractType {
+  PERMANENT
+  PROBATION
+  CONTRACT
+  DAILY_WAGE
+}
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+enum StaffStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+  TERMINATED
+}
+
+enum StaffAttendanceStatus {
+  PRESENT
+  LATE
+  HALF_DAY
+  ABSENT
+  ON_LEAVE
+}
+
+enum BiometricPunchType {
+  CHECK_IN
+  CHECK_OUT
+  BREAK_OUT
+  BREAK_IN
+}
+
+enum SalaryAdvanceStatus {
+  PENDING
+  APPROVED
+  DISBURSED
+  RECOVERED
+  REJECTED
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  APPROVED
+  POSTED_TO_LEDGER
+  PAID
+}
+
+enum PaySlipStatus {
+  UNPAID
+  PAID
+}
+
+enum SalaryDisbursementMethod {
+  BANK_TRANSFER
+  CASH
+  CHEQUE
+}
+
+model StaffProfile {
+  id                    String            @id @default(uuid()) @db.Uuid
+  userId                String            @unique @map("user_id") @db.Uuid
+  campusId              String            @map("campus_id") @db.Uuid
+  employeeCode          String            @unique @map("employee_code") @db.VarChar(50)
+  fullName              String            @default("Staff Member") @map("full_name") @db.VarChar(150)
+  cnic                  String?           @db.VarChar(50)
+  designation           String            @default("Staff Member") @db.VarChar(100)
+  department            String            @default("General") @db.VarChar(100)
+  category              StaffCategory     @default(TEACHING)
+  contractType          StaffContractType @default(PERMANENT) @map("contract_type")
+  status                StaffStatus       @default(ACTIVE)
+  baseSalary            BigInt            @default(0) @map("base_salary") // integer paisa
+  shiftStart            String?           @map("shift_start") @db.VarChar(10) // "07:30"
+  shiftEnd              String?           @map("shift_end") @db.VarChar(10)   // "14:00"
+  hireDate              DateTime          @default(now()) @map("hire_date") @db.Date
+  biometricEnrollmentId String?           @unique @map("biometric_enrollment_id") @db.VarChar(50)
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campus            Campus                  @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  attendanceRecords StaffAttendanceRecord[]
+  salaryAdvances    SalaryAdvance[]
+  paySlips          PaySlip[]
 
   @@map("staff_profiles")
+}
+
+model BiometricDevice {
+  id              String           @id @default(uuid()) @db.Uuid
+  schoolId        String           @map("school_id") @db.Uuid
+  campusId        String           @map("campus_id") @db.Uuid
+  deviceName      String           @map("device_name") @db.VarChar(100)
+  deviceIp        String?          @map("device_ip") @db.VarChar(50)
+  deviceModel     String?          @map("device_model") @db.VarChar(50)
+  location        String           @db.VarChar(100)
+  isActive        Boolean          @default(true) @map("is_active")
+  lastHeartbeatAt DateTime?        @map("last_heartbeat_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus  Campus           @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  punches BiometricPunch[]
+
+  @@map("biometric_devices")
+}
+
+model BiometricPunch {
+  id           String             @id @default(uuid()) @db.Uuid
+  deviceId     String             @map("device_id") @db.Uuid
+  employeeCode String             @map("employee_code") @db.VarChar(50)
+  punchTime    DateTime           @map("punch_time")
+  punchType    BiometricPunchType @default(CHECK_IN) @map("punch_type")
+  processed    Boolean            @default(false)
+  rawPayload   Json?              @map("raw_payload")
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  device BiometricDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, employeeCode, punchTime])
+  @@index([employeeCode, punchTime])
+  @@map("biometric_punches")
+}
+
+model StaffAttendanceRecord {
+  id              String                @id @default(uuid()) @db.Uuid
+  staffProfileId  String                @map("staff_profile_id") @db.Uuid
+  date            DateTime              @db.Date
+  checkInTime     DateTime?             @map("check_in_time")
+  checkOutTime    DateTime?             @map("check_out_time")
+  status          StaffAttendanceStatus @default(PRESENT)
+  lateMinutes     Int                   @default(0) @map("late_minutes")
+  overtimeMinutes Int                   @default(0) @map("overtime_minutes")
+  remarks         String?               @db.VarChar(255)
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  staffProfile StaffProfile @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([staffProfileId, date])
+  @@index([date, status])
+  @@map("staff_attendance_records")
+}
+
+model SalaryAdvance {
+  id                    String              @id @default(uuid()) @db.Uuid
+  schoolId              String              @map("school_id") @db.Uuid
+  staffProfileId        String              @map("staff_profile_id") @db.Uuid
+  amountPaisa           BigInt              @map("amount_paisa")
+  recoveryMonths        Int                 @default(1) @map("recovery_months")
+  monthlyDeductionPaisa BigInt              @map("monthly_deduction_paisa")
+  remainingBalancePaisa BigInt              @map("remaining_balance_paisa")
+  reason                String              @db.Text
+  status                SalaryAdvanceStatus @default(PENDING)
+  disbursedDate         DateTime?           @map("disbursed_date") @db.Date
+  approvedByUserId      String?             @map("approved_by_user_id") @db.Uuid
+  journalEntryId        String?             @map("journal_entry_id") @db.Uuid
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+
+  school       School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staffProfile StaffProfile @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+
+  @@map("salary_advances")
+}
+
+model PayrollRun {
+  id                   String           @id @default(uuid()) @db.Uuid
+  schoolId             String           @map("school_id") @db.Uuid
+  campusId             String?          @map("campus_id") @db.Uuid
+  billingMonth         String           @map("billing_month") @db.VarChar(10) // "YYYY-MM"
+  totalGrossPaisa      BigInt           @default(0) @map("total_gross_paisa")
+  totalDeductionsPaisa BigInt           @default(0) @map("total_deductions_paisa")
+  totalNetPaisa        BigInt           @default(0) @map("total_net_paisa")
+  status               PayrollRunStatus @default(DRAFT)
+  approvedByUserId     String?          @map("approved_by_user_id") @db.Uuid
+  journalEntryId       String?          @map("journal_entry_id") @db.Uuid
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus   Campus?   @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  paySlips PaySlip[]
+
+  @@unique([schoolId, billingMonth, campusId])
+  @@map("payroll_runs")
+}
+
+model PaySlip {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  payrollRunId          String                   @map("payroll_run_id") @db.Uuid
+  staffProfileId        String                   @map("staff_profile_id") @db.Uuid
+  baseSalaryPaisa       BigInt                   @map("base_salary_paisa")
+  allowancesPaisa       BigInt                   @default(0) @map("allowances_paisa")
+  grossSalaryPaisa      BigInt                   @map("gross_salary_paisa")
+  absentDeductionPaisa  BigInt                   @default(0) @map("absent_deduction_paisa")
+  lateDeductionPaisa    BigInt                   @default(0) @map("late_deduction_paisa")
+  advanceDeductionPaisa BigInt                   @default(0) @map("advance_deduction_paisa")
+  otherDeductionsPaisa  BigInt                   @default(0) @map("other_deductions_paisa")
+  totalDeductionsPaisa  BigInt                   @map("total_deductions_paisa")
+  netSalaryPaisa        BigInt                   @map("net_salary_paisa")
+  paymentStatus         PaySlipStatus            @default(UNPAID) @map("payment_status")
+  paymentMethod         SalaryDisbursementMethod @default(BANK_TRANSFER) @map("payment_method")
+  paidAt                DateTime?                @map("paid_at")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  updatedAt             DateTime                 @updatedAt @map("updated_at")
+
+  payrollRun   PayrollRun   @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  staffProfile StaffProfile @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([payrollRunId, staffProfileId])
+  @@map("pay_slips")
 }
 
 // ==========================================

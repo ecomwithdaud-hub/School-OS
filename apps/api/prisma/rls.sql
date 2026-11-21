@@ -131,3 +131,51 @@ CREATE POLICY campus_isolation_gate_logs ON "gate_logs"
       )
     )
   );
+
+-- ==========================================
+-- SPRINT 8: STAFF HR, BIOMETRICS & PAYROLL RLS
+-- ==========================================
+
+DROP POLICY IF EXISTS campus_isolation_staff_profiles ON "staff_profiles";
+CREATE POLICY campus_isolation_staff_profiles ON "staff_profiles"
+  AS RESTRICTIVE
+  USING (
+    current_setting('app.campus_scope', true) = 'BOTH'
+    OR campus_id IN (
+      SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_biometric_devices ON "biometric_devices";
+CREATE POLICY campus_isolation_biometric_devices ON "biometric_devices"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_payroll_runs ON "payroll_runs";
+CREATE POLICY campus_isolation_payroll_runs ON "payroll_runs"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      campus_id IS NULL
+      OR current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS tenant_isolation_salary_advances ON "salary_advances";
+CREATE POLICY tenant_isolation_salary_advances ON "salary_advances"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+  );

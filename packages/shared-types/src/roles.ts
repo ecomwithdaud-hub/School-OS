@@ -57,6 +57,18 @@ export enum Permission {
   GATE_LOG_MANAGE = 'gate_log:manage',
   SECURITY_ALERT_MANAGE = 'security_alert:manage',
 
+  // Staff HR, Biometric & Payroll
+  STAFF_VIEW = 'staff:view',
+  STAFF_MANAGE = 'staff:manage',
+  BIOMETRIC_SYNC = 'biometric:sync',
+  STAFF_ATTENDANCE_VIEW = 'staff_attendance:view',
+  STAFF_ATTENDANCE_MANAGE = 'staff_attendance:manage',
+  SALARY_ADVANCE_REQUEST = 'salary_advance:request',
+  SALARY_ADVANCE_APPROVE = 'salary_advance:approve',
+  PAYROLL_GENERATE = 'payroll:generate',
+  PAYROLL_APPROVE = 'payroll:approve',
+  PAYSLIP_VIEW = 'payslip:view',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

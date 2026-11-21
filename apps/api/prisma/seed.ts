@@ -119,9 +119,13 @@ async function main() {
     { code: '1010-CASH', name: 'Cash on Hand', type: 'ASSET' as const },
     { code: '1020-BANK', name: 'Main Bank Account', type: 'ASSET' as const },
     { code: '1200-RECEIVABLES', name: 'Fee Receivables', type: 'ASSET' as const },
+    { code: '1300-STAFF-ADVANCES', name: 'Staff Salary Advances', type: 'ASSET' as const },
+    { code: '2020-SALARIES-PAYABLE', name: 'Accrued Salaries Payable', type: 'LIABILITY' as const },
     { code: '4010-TUITION-REV', name: 'Tuition Revenue', type: 'REVENUE' as const },
     { code: '4020-LAB-REV', name: 'Lab Revenue', type: 'REVENUE' as const },
     { code: '4030-LATE-REV', name: 'Late Fee Revenue', type: 'REVENUE' as const },
+    { code: '5010-SALARIES-EXP', name: 'Staff Salaries Expense', type: 'EXPENSE' as const },
+    { code: '5020-ALLOWANCES-EXP', name: 'Staff Allowances Expense', type: 'EXPENSE' as const },
   ];
 
   for (const acc of chartAccounts) {
@@ -186,6 +190,24 @@ async function main() {
       scope: CampusScope.GIRLS,
       campusId: girlsCampus.id,
     },
+    {
+      phone: '03000000008',
+      role: RoleType.SUPPORT_STAFF,
+      scope: CampusScope.GIRLS,
+      campusId: girlsCampus.id,
+    },
+    {
+      phone: '03000000009',
+      role: RoleType.GATE_GUARD,
+      scope: CampusScope.BOYS,
+      campusId: boysCampus.id,
+    },
+    {
+      phone: '03000000010',
+      role: RoleType.SUPPORT_STAFF,
+      scope: CampusScope.BOYS,
+      campusId: boysCampus.id,
+    },
   ];
 
   for (const u of seedUsers) {
@@ -220,6 +242,37 @@ async function main() {
       },
     });
   }
+
+  // 7. Biometric Devices
+  await prisma.biometricDevice.upsert({
+    where: { id: 'bbbbbbbb-1111-1111-1111-111111111111' },
+    update: {},
+    create: {
+      id: 'bbbbbbbb-1111-1111-1111-111111111111',
+      schoolId: school.id,
+      campusId: boysCampus.id,
+      deviceName: 'Boys Main Gate - ZK Biometric',
+      deviceModel: 'ZK-K40-Pro',
+      deviceIp: '192.168.10.50',
+      location: 'Boys Campus Main Gate',
+      isActive: true,
+    },
+  });
+
+  await prisma.biometricDevice.upsert({
+    where: { id: 'bbbbbbbb-2222-2222-2222-222222222222' },
+    update: {},
+    create: {
+      id: 'bbbbbbbb-2222-2222-2222-222222222222',
+      schoolId: school.id,
+      campusId: girlsCampus.id,
+      deviceName: 'Girls Admin - Hikvision Terminal',
+      deviceModel: 'DS-K1T341AMF',
+      deviceIp: '192.168.20.50',
+      location: 'Girls Campus Reception',
+      isActive: true,
+    },
+  });
 
   console.log('✓ LCPHS seed completed successfully!');
 }

@@ -154,6 +154,19 @@ export default function HomePage() {
                 Digital pickup QR passes, visitor logging & identity verification.
               </p>
             </Link>
+
+            <Link
+              href="/hr"
+              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 8
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Staff HR & Payroll</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Ayahs, Guards, Sweepers registry, biometric sync & integer Paisa payroll ledger.
+              </p>
+            </Link>
           </div>
         </div>
 
