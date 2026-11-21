@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -374,6 +374,20 @@ export default function App() {
             ]}
           >
             🏢 Assets
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('ADMISSIONS')}
+          style={[styles.workspaceTab, activeTab === 'ADMISSIONS' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'ADMISSIONS' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🎓 Admissions
           </Text>
         </TouchableOpacity>
       </View>
@@ -1070,7 +1084,7 @@ export default function App() {
             </View>
           </View>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'INVENTORY' ? (
         /* Inventory Tab */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Inventory Overview Banner */}
@@ -1168,6 +1182,101 @@ export default function App() {
               🛠️ Report Asset Damage / Request Repair
             </Text>
           </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Admissions Tab */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Admissions Overview Banner */}
+          <View style={{ backgroundColor: '#1e3a8a', padding: 16, borderRadius: 14, marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={{ fontSize: 14 }}>🎓</Text>
+                <Text style={{ color: '#93c5fd', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
+                  LCPHS Admissions 2026-2027
+                </Text>
+              </View>
+              <View style={{ backgroundColor: '#1d4ed8', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                <Text style={{ color: '#ffffff', fontSize: 10, fontWeight: 'bold' }}>Session Active</Text>
+              </View>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
+              Applicant Portal & Entrance Roll Slips
+            </Text>
+            <Text style={{ color: '#bfdbfe', fontSize: 11, marginTop: 2 }}>
+              Track B-Form verification, exam halls, merit ranks & challans
+            </Text>
+          </View>
+
+          {/* Active Application Card */}
+          <View style={[styles.sectionCard, { padding: 16, marginBottom: 14, borderColor: '#bfdbfe', borderWidth: 1.5 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <View style={{ backgroundColor: '#dbeafe', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: '900', color: '#1d4ed8' }}>APP-2026-0042</Text>
+              </View>
+              <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#b45309' }}>🎉 ADMISSION OFFERED</Text>
+              </View>
+            </View>
+
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1e293b' }}>Zain Ali</Text>
+            <Text style={{ fontSize: 11, color: '#64748b' }}>Target: Grade 9 (Science) • Boys Campus</Text>
+            <Text style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
+              NADRA B-Form: 35201-9876543-1 • Cantonment Resident Quota
+            </Text>
+
+            {/* Merit & Score Details */}
+            <View style={{ backgroundColor: '#f8fafc', padding: 10, borderRadius: 8, marginTop: 10, borderLeftWidth: 3, borderLeftColor: '#3b82f6' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 11, color: '#334155' }}>Entrance Test Score:</Text>
+                <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>90 / 100 (90%)</Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                <Text style={{ fontSize: 11, color: '#334155' }}>Merit List Standing:</Text>
+                <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#4f46e5' }}>Rank #1 (Open Merit)</Text>
+              </View>
+            </View>
+
+            {/* Admission Challan Summary */}
+            <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#e2e8f0' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>Payable Admission Challan:</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a' }}>Rs. 31,500</Text>
+              </View>
+              <Text style={{ fontSize: 10, color: '#64748b', marginTop: 2 }}>
+                Includes Admission Fee (Rs. 15k) + Security Deposit (Rs. 10k) + 1st Month (Rs. 6.5k)
+              </Text>
+            </View>
+
+            {/* Action Buttons */}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Entrance Roll Slip', 'Roll No: ROLL-G9-0042\nTest Date: 05-Dec-2026 @ 09:00 AM\nVenue: Examination Hall A (Senior Wing)')}
+                style={{ flex: 1, backgroundColor: '#f1f5f9', padding: 10, borderRadius: 8, alignItems: 'center' }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#1e293b' }}>🎫 Roll Slip</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => Alert.alert('Admission Offer Accepted', 'Your seat in Grade 9 (Science) has been confirmed! Please deposit Challan CHL-2026-00882 at Meezan Bank.')}
+                style={{ flex: 1, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>Accept Offer</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Sibling Application Card */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              🔗 Linked Sibling Applications
+            </Text>
+            <View style={{ backgroundColor: '#faf5ff', padding: 10, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: '#a855f7' }}>
+              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#581c87' }}>Bilal Tariq (Grade 6)</Text>
+              <Text style={{ fontSize: 10, color: '#7e22ce', marginTop: 2 }}>
+                Auto-tagged for Sibling Fee Concession • Elder Brother: Zain Ali
+              </Text>
+            </View>
+          </View>
         </ScrollView>
       )}
     </SafeAreaView>

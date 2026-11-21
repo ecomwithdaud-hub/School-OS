@@ -1,0 +1,352 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { NotFoundException } from '@nestjs/common';
+import { AdmissionsService } from './admissions.service';
+import { UserContext } from '@school-os/rbac';
+import { QuotaCategory, AdmissionStatus } from '@school-os/shared-types';
+
+describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit Lists)', () => {
+  let service: AdmissionsService;
+  let mockPrisma: any;
+
+  const mockUser: UserContext = {
+    userId: 'u-admissions-1',
+    schoolId: 'sch-lcphs',
+    roles: [
+      {
+        role: 'ADMISSIONS_OFFICER' as any,
+        campusScope: 'BOTH' as any,
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    mockPrisma = {
+      campus: {
+        findUnique: vi.fn(),
+      },
+      admissionApplication: {
+        count: vi.fn(),
+        create: vi.fn(),
+        findMany: vi.fn(),
+        findUnique: vi.fn(),
+        update: vi.fn(),
+      },
+      guardian: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+      },
+      family: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+      },
+      user: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+      },
+      student: {
+        count: vi.fn(),
+        create: vi.fn(),
+      },
+      studentGuardian: {
+        create: vi.fn(),
+      },
+      academicSession: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+      },
+      enrollment: {
+        create: vi.fn(),
+      },
+      challan: {
+        count: vi.fn(),
+        create: vi.fn(),
+      },
+      feeHead: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+      },
+      challanLine: {
+        createMany: vi.fn(),
+      },
+      chartOfAccount: {
+        findUnique: vi.fn(),
+        create: vi.fn(),
+      },
+      journalEntry: {
+        create: vi.fn(),
+      },
+    };
+
+    service = new AdmissionsService(mockPrisma);
+  });
+
+  describe('Application Intake & Sibling Detection', () => {
+    it('should register a new applicant with auto-minted application number', async () => {
+      mockPrisma.campus.findUnique.mockResolvedValue({ id: 'c-boys', code: 'BOYS', name: 'Boys Campus' });
+      mockPrisma.admissionApplication.count.mockResolvedValue(41); // Next seq 0042
+      mockPrisma.guardian.findFirst.mockResolvedValue(null);
+
+      mockPrisma.admissionApplication.create.mockImplementation((args: any) => ({
+        id: 'app-1',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        campus: { name: 'Boys Campus' },
+      }));
+
+      const res = await service.createApplication(mockUser, {
+        campusId: 'c-boys',
+        academicSessionYear: '2026-2027',
+        targetGrade: 'Grade 9 (Science)',
+        studentName: 'Zain Ali',
+        dateOfBirth: '2011-04-15',
+        gender: 'MALE',
+        bFormNumber: '35201-9876543-1',
+        fatherName: 'Tariq Mehmood',
+        fatherCnic: '35201-1234567-1',
+        guardianPhone: '+923001234567',
+        homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
+      });
+
+      expect(res.applicationNumber).toBe('APP-2026-0042');
+      expect(res.studentName).toBe('Zain Ali');
+      expect(res.status).toBe(AdmissionStatus.APPLIED);
+      expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
+    });
+
+    it('should auto-detect enrolled sibling by father CNIC and tag SIBLING_CONCESSION', async () => {
+      mockPrisma.campus.findUnique.mockResolvedValue({ id: 'c-boys', code: 'BOYS', name: 'Boys Campus' });
+      mockPrisma.admissionApplication.count.mockResolvedValue(10);
+
+      // Existing enrolled sibling found under same Father CNIC
+      mockPrisma.guardian.findFirst.mockResolvedValue({
+        id: 'g-1',
+        studentGuardians: [
+          {
+            studentId: 'st-elder-sibling-1',
+            student: { fullName: 'Hamza Tariq (Grade 10)' },
+          },
+        ],
+      });
+
+      mockPrisma.admissionApplication.create.mockImplementation((args: any) => ({
+        id: 'app-sib-1',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        campus: { name: 'Boys Campus' },
+      }));
+
+      const res = await service.createApplication(mockUser, {
+        campusId: 'c-boys',
+        academicSessionYear: '2026-2027',
+        targetGrade: 'Grade 6',
+        studentName: 'Bilal Tariq',
+        dateOfBirth: '2014-08-10',
+        gender: 'MALE',
+        bFormNumber: '35201-5544332-1',
+        fatherName: 'Tariq Mehmood',
+        fatherCnic: '35201-1234567-1',
+        guardianPhone: '+923001234567',
+        homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
+      });
+
+      expect(res.quotaCategory).toBe(QuotaCategory.SIBLING_CONCESSION);
+      expect(res.siblingStudentId).toBe('st-elder-sibling-1');
+    });
+  });
+
+  describe('Entrance Assessment & Roll Slip Scheduling', () => {
+    it('should schedule entrance test and mint candidate roll number', async () => {
+      mockPrisma.admissionApplication.findUnique.mockResolvedValue({
+        id: 'app-1',
+        schoolId: 'sch-lcphs',
+        applicationNumber: 'APP-2026-0042',
+        targetGrade: 'Grade 9 (Science)',
+      });
+
+      mockPrisma.admissionApplication.update.mockImplementation((args: any) => ({
+        id: 'app-1',
+        applicationNumber: 'APP-2026-0042',
+        targetGrade: 'Grade 9 (Science)',
+        studentName: 'Zain Ali',
+        gender: 'MALE',
+        bFormNumber: '35201-9876543-1',
+        fatherName: 'Tariq Mehmood',
+        fatherCnic: '35201-1234567-1',
+        guardianPhone: '+923001234567',
+        homeAddress: 'RA Bazar',
+        quotaCategory: 'OPEN_MERIT',
+        ...args.data,
+        campus: { name: 'Boys Campus' },
+      }));
+
+      const res = await service.scheduleTest(mockUser, 'app-1', {
+        testDate: '2026-12-05',
+        testRoom: 'Examination Hall A (Senior Wing)',
+      });
+
+      expect(res.testRollNumber).toBe('ROLL-GRAD-0042');
+      expect(res.testRoom).toBe('Examination Hall A (Senior Wing)');
+      expect(res.status).toBe(AdmissionStatus.TEST_SCHEDULED);
+    });
+
+    it('should record subject marks and calculate total and percentage score', async () => {
+      mockPrisma.admissionApplication.findUnique.mockResolvedValue({
+        id: 'app-1',
+        schoolId: 'sch-lcphs',
+        applicationNumber: 'APP-2026-0042',
+      });
+
+      mockPrisma.admissionApplication.update.mockImplementation((args: any) => ({
+        id: 'app-1',
+        applicationNumber: 'APP-2026-0042',
+        studentName: 'Zain Ali',
+        gender: 'MALE',
+        bFormNumber: '35201-9876543-1',
+        fatherName: 'Tariq Mehmood',
+        fatherCnic: '35201-1234567-1',
+        guardianPhone: '+923001234567',
+        homeAddress: 'RA Bazar',
+        quotaCategory: 'OPEN_MERIT',
+        ...args.data,
+        campus: { name: 'Boys Campus' },
+      }));
+
+      // Urdu 22/25, English 23/25, Math 24/25, Science 21/25 = 90/100 (90%)
+      const res = await service.recordTestScore(mockUser, 'app-1', {
+        testMarksUrdu: 22,
+        testMarksEnglish: 23,
+        testMarksMath: 24,
+        testMarksScience: 21,
+        interviewRemarks: 'Confident, excellent mental math skills',
+      });
+
+      expect(res.totalScore).toBe(90);
+      expect(res.percentageScore).toBe(90);
+      expect(res.status).toBe(AdmissionStatus.TEST_COMPLETED);
+    });
+  });
+
+  describe('Merit Ranking & Admission Offers', () => {
+    it('should rank applicants by percentage and issue admission offers to top candidates', async () => {
+      mockPrisma.admissionApplication.findMany.mockResolvedValue([
+        {
+          id: 'app-top',
+          applicationNumber: 'APP-2026-0001',
+          studentName: 'Ali Ahmed',
+          fatherName: 'Ahmed Bilal',
+          bFormNumber: '35201-1111111-1',
+          quotaCategory: 'OPEN_MERIT',
+          totalScore: 94,
+          percentageScore: 94,
+          dateOfBirth: new Date('2011-05-10'),
+        },
+        {
+          id: 'app-second',
+          applicationNumber: 'APP-2026-0002',
+          studentName: 'Hamza Farooq',
+          fatherName: 'Farooq Azam',
+          bFormNumber: '35201-2222222-1',
+          quotaCategory: 'OPEN_MERIT',
+          totalScore: 88,
+          percentageScore: 88,
+          dateOfBirth: new Date('2011-03-12'),
+        },
+      ]);
+
+      mockPrisma.admissionApplication.update.mockResolvedValue({});
+
+      const res = await service.generateMeritList(mockUser, {
+        campusId: 'c-boys',
+        academicSessionYear: '2026-2027',
+        targetGrade: 'Grade 9 (Science)',
+        minimumPassingPercentage: 50,
+        totalSeatsAvailable: 30,
+      });
+
+      expect(res.totalApplicantsTested).toBe(2);
+      expect(res.qualifiedApplicantsCount).toBe(2);
+      expect(res.rankedApplicants[0].meritRank).toBe(1);
+      expect(res.rankedApplicants[0].isOffered).toBe(true);
+      expect(res.rankedApplicants[1].meritRank).toBe(2);
+      expect(res.rankedApplicants[1].isOffered).toBe(true);
+    });
+  });
+
+  describe('1-Click Enrollment Conversion & Balanced General Ledger', () => {
+    it('should convert candidate to active student, generate 3-part Admission Challan, and post balanced GL entry', async () => {
+      mockPrisma.admissionApplication.findUnique.mockResolvedValue({
+        id: 'app-top',
+        schoolId: 'sch-lcphs',
+        campusId: 'c-boys',
+        applicationNumber: 'APP-2026-0001',
+        academicSessionYear: '2026-2027',
+        targetGrade: 'Grade 9 (Science)',
+        studentName: 'Ali Ahmed',
+        gender: 'MALE',
+        bFormNumber: '35201-1111111-1',
+        dateOfBirth: new Date('2011-05-10'),
+        fatherName: 'Ahmed Bilal',
+        fatherCnic: '35201-1234567-9',
+        guardianPhone: '+923009988776',
+        guardianEmail: 'ahmed.bilal@gmail.com',
+        status: 'OFFERED',
+        campus: { code: 'BOYS', name: 'Boys Campus' },
+      });
+
+      mockPrisma.student.count.mockResolvedValue(104);
+      mockPrisma.family.findFirst.mockResolvedValue(null);
+      mockPrisma.family.create.mockResolvedValue({ id: 'fam-new-1', familyCode: 'FAM-123456' });
+      mockPrisma.user.findFirst.mockResolvedValue(null);
+      mockPrisma.user.create.mockResolvedValue({ id: 'u-parent-new' });
+      mockPrisma.guardian.create.mockResolvedValue({ id: 'g-new-1' });
+      mockPrisma.student.create.mockResolvedValue({
+        id: 'st-new-1',
+        fullName: 'Ali Ahmed',
+        admissionNo: 'LCPHS-BC-2026-0105',
+      });
+      mockPrisma.guardian.findFirst.mockResolvedValue({ id: 'g-new-1' });
+      mockPrisma.academicSession.findFirst.mockResolvedValue({ id: 'sess-1' });
+      mockPrisma.challan.count.mockResolvedValue(881);
+      mockPrisma.challan.create.mockResolvedValue({ id: 'chl-adm-1', challanNumber: 'CHL-2026-00882' });
+      mockPrisma.feeHead.findFirst.mockResolvedValue({ id: 'fh-1', name: 'Admission Fee' });
+      mockPrisma.chartOfAccount.findUnique.mockImplementation(({ where }: any) => ({
+        id: `acc-${where.schoolId_accountCode.accountCode}`,
+        accountCode: where.schoolId_accountCode.accountCode,
+      }));
+      mockPrisma.journalEntry.create.mockResolvedValue({ id: 'je-adm-entry' });
+      mockPrisma.admissionApplication.update.mockResolvedValue({});
+
+      const res = await service.convertEnrollment(mockUser, 'app-top', {
+        admissionFeePaisa: 1500000, // Rs. 15,000
+        securityDepositPaisa: 1000000, // Rs. 10,000
+        firstMonthTuitionPaisa: 650000, // Rs. 6,500
+        postAdmissionGl: true,
+      });
+
+      expect(res.admissionNumber).toBe('LCPHS-BC-2026-0105');
+      expect(res.challanNumber).toBe('CHL-2026-00882');
+      expect(res.totalAdmissionFeePaisa).toBe(3150000); // Rs. 31,500
+      expect(res.journalEntryId).toBe('je-adm-entry');
+
+      // Verify Balanced Double-Entry Invariant: Debit 1010-CASH == Credits
+      expect(mockPrisma.journalEntry.create).toHaveBeenCalled();
+      const callArgs = mockPrisma.journalEntry.create.mock.calls[0][0];
+      const lines = callArgs.data.lines.create;
+      expect(lines).toHaveLength(4);
+      // Debit Cash
+      expect(lines[0].debitPaisa).toBe(BigInt(3150000));
+      expect(lines[0].creditPaisa).toBe(BigInt(0));
+      // Credit Admission Fee Revenue
+      expect(lines[1].creditPaisa).toBe(BigInt(1500000));
+      // Credit Security Deposit Liability
+      expect(lines[2].creditPaisa).toBe(BigInt(1000000));
+      // Credit Tuition Fee Revenue
+      expect(lines[3].creditPaisa).toBe(BigInt(650000));
+      // Invariant: Debits == Credits (3,150,000 == 1,500,000 + 1,000,000 + 650,000)
+      const totalCredits = lines[1].creditPaisa + lines[2].creditPaisa + lines[3].creditPaisa;
+      expect(lines[0].debitPaisa).toEqual(totalCredits);
+    });
+  });
+});

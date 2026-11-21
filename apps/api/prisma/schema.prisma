@@ -44,6 +44,7 @@ model School {
   bookLoans        BookLoan[]
   assets           Asset[]
   assetAudits      AssetAudit[]
+  admissionApplications AdmissionApplication[]
 
   @@map("schools")
 }
@@ -82,6 +83,7 @@ model Campus {
   bookLoans        BookLoan[]
   assets           Asset[]
   assetAudits      AssetAudit[]
+  admissionApplications AdmissionApplication[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -167,6 +169,7 @@ enum RoleType {
   DRIVER
   LIBRARIAN
   ESTATE_MANAGER
+  ADMISSIONS_OFFICER
 }
 
 enum CampusScope {
@@ -1719,4 +1722,79 @@ model AssetAudit {
 
   @@index([campusId, auditDate])
   @@map("asset_audits")
+}
+
+// ==========================================
+// SPRINT 15: ADMISSIONS LIFECYCLE & ASSESSMENTS
+// ==========================================
+
+enum AdmissionStatusEnum {
+  APPLIED
+  DOCS_VERIFIED
+  TEST_SCHEDULED
+  TEST_COMPLETED
+  MERIT_LISTED
+  OFFERED
+  ENROLLED
+  REJECTED
+  WITHDRAWN
+}
+
+enum QuotaCategoryEnum {
+  OPEN_MERIT
+  CANTONMENT_RESIDENT
+  ARMED_FORCES
+  STAFF_CHILD
+  SIBLING_CONCESSION
+}
+
+model AdmissionApplication {
+  id                      String              @id @default(uuid()) @db.Uuid
+  schoolId                String              @map("school_id") @db.Uuid
+  campusId                String              @map("campus_id") @db.Uuid
+  applicationNumber       String              @unique @map("application_number") @db.VarChar(50) // "APP-2026-0042"
+  academicSessionYear     String              @map("academic_session_year") @db.VarChar(20) // "2026-2027"
+  targetGrade             String              @map("target_grade") @db.VarChar(50) // "Grade 9 (Science)", "Nursery"
+  studentName             String              @map("student_name") @db.VarChar(150)
+  studentNameUrdu         String?             @map("student_name_urdu") @db.VarChar(150)
+  dateOfBirth             DateTime            @map("date_of_birth") @db.Date
+  gender                  StudentGender       @default(MALE)
+  bFormNumber             String              @map("b_form_number") @db.VarChar(50) // NADRA B-Form 13 digits
+  fatherName              String              @map("father_name") @db.VarChar(150)
+  fatherCnic              String              @map("father_cnic") @db.VarChar(50)
+  fatherOccupation        String?             @map("father_occupation") @db.VarChar(100)
+  guardianPhone           String              @map("guardian_phone") @db.VarChar(20)
+  guardianEmail           String?             @map("guardian_email") @db.VarChar(150)
+  homeAddress             String              @map("home_address") @db.VarChar(255)
+  cantonmentWard          String?             @map("cantonment_ward") @db.VarChar(50)
+  quotaCategory           QuotaCategoryEnum   @default(OPEN_MERIT) @map("quota_category")
+  siblingStudentId        String?             @map("sibling_student_id") @db.Uuid
+  status                  AdmissionStatusEnum @default(APPLIED)
+  testRollNumber          String?             @map("test_roll_number") @db.VarChar(50)
+  testDate                DateTime?           @map("test_date") @db.Date
+  testRoom                String?             @map("test_room") @db.VarChar(100)
+  testMarksUrdu           Int?                @map("test_marks_urdu")
+  testMarksEnglish        Int?                @map("test_marks_english")
+  testMarksMath           Int?                @map("test_marks_math")
+  testMarksScience        Int?                @map("test_marks_science")
+  totalScore              Int?                @map("total_score")
+  percentageScore         Float?              @map("percentage_score")
+  meritRank               Int?                @map("merit_rank")
+  interviewDate           DateTime?           @map("interview_date") @db.Date
+  interviewRemarks        String?             @map("interview_remarks") @db.Text
+  offerValidUntil         DateTime?           @map("offer_valid_until") @db.Date
+  enrolledStudentId       String?             @map("enrolled_student_id") @db.Uuid
+  enrolledAdmissionNumber String?             @map("enrolled_admission_number") @db.VarChar(50)
+  admissionChallanId      String?             @map("admission_challan_id") @db.Uuid
+  createdAt               DateTime            @default(now()) @map("created_at")
+  updatedAt               DateTime            @updatedAt @map("updated_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([targetGrade, status])
+  @@index([fatherCnic])
+  @@index([bFormNumber])
+  @@map("admission_applications")
 }

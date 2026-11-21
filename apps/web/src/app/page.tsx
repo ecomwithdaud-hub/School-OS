@@ -258,6 +258,19 @@ export default function HomePage() {
                 Fixed asset capitalization, straight-line depreciation, QR labels, room audits & GL balancing.
               </p>
             </Link>
+
+            <Link
+              href="/admissions"
+              className="group p-4 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-white hover:border-blue-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-blue-600 group-hover:text-blue-700">
+                Sprint 15
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Student Admissions & Merit Lists</div>
+              <p className="text-xs text-slate-500 mt-1">
+                NADRA B-form intake, entrance test roll slips, merit ranking & 1-click admission challan generation.
+              </p>
+            </Link>
           </div>
         </div>
 

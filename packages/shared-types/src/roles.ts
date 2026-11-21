@@ -16,6 +16,7 @@ export enum Role {
   DRIVER = 'DRIVER',
   LIBRARIAN = 'LIBRARIAN',
   ESTATE_MANAGER = 'ESTATE_MANAGER',
+  ADMISSIONS_OFFICER = 'ADMISSIONS_OFFICER',
 }
 
 export enum Permission {
@@ -111,6 +112,14 @@ export enum Permission {
   ASSET_DISPOSE = 'asset:dispose',
   ASSET_AUDIT = 'asset:audit',
   DEPRECIATION_POST = 'depreciation:post',
+
+  // Admissions Lifecycle, Entrance Assessment & Merit Lists
+  ADMISSION_APPLY = 'admission:apply',
+  ADMISSION_VIEW = 'admission:view',
+  ADMISSION_MANAGE = 'admission:manage',
+  ADMISSION_ASSESS = 'admission:assess',
+  MERIT_LIST_GENERATE = 'merit_list:generate',
+  ENROLLMENT_CONVERT = 'enrollment:convert',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

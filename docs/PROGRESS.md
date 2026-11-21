@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 14 COMPLETE (Sprint 15 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 15 COMPLETE (Sprint 16 Ready)**
 
 ---
 
@@ -72,20 +72,50 @@
       4. **📊 Depreciation & Room Audit**: Straight-Line monthly depreciation runner and physical room stock audit checklist.
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
     - Added 10th workspace tab: `🏢 Assets` featuring quick QR barcode scanner simulator, assigned laboratory equipment cards with Net Book Value, and 1-tap maintenance repair reporting.
+- **Sprint 15: Student Admissions Lifecycle, Merit Lists & Entrance Assessment Engine:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added `Role.ADMISSIONS_OFFICER`.
+    - Added permissions: `ADMISSION_APPLY`, `ADMISSION_VIEW`, `ADMISSION_MANAGE`, `ADMISSION_ASSESS`, `MERIT_LIST_GENERATE`, `ENROLLMENT_CONVERT`.
+    - Mapped permissions to `PRINCIPAL`, `CAMPUS_ADMIN`, `ACCOUNTS_OFFICER`, `ADMISSIONS_OFFICER`, `PARENT`.
+    - Domain types & DTOs: `AdmissionApplicationDto`, `CreateAdmissionApplicationDto`, `ScheduleTestDto`, `RecordTestScoreDto`, `GenerateMeritListDto`, `MeritListResultDto`, `ConvertEnrollmentDto`, `EnrollmentConversionResultDto`.
+  - **Database & Prisma Schema (`apps/api/prisma`):**
+    - Added model: `AdmissionApplication`.
+    - Added enums: `AdmissionStatusEnum`, `QuotaCategoryEnum`, and updated `RoleType` with `ADMISSIONS_OFFICER`.
+    - PostgreSQL Row-Level Security (RLS) policies on `admission_applications`.
+  - **Backend API & Service (`@school-os/api`):**
+    - `AdmissionsService`:
+      - Application intake with 13-digit NADRA B-Form and Father CNIC validation.
+      - Automated sibling detection linking new applicant to enrolled siblings via CNIC/phone, applying `SIBLING_CONCESSION`.
+      - Entrance test scheduling with automated candidate roll number slip minting (`ROLL-G9-XXXX`).
+      - Written exam scoring across Urdu, English, Mathematics, Science (100 marks total).
+      - Quota-aware merit ranking engine with cutoff thresholds and 1-click admission offer letters.
+      - 1-Click Enrollment Conversion minting official Student ID (`LCPHS-BC-2026-XXXX` / `LCPHS-GC-2026-XXXX`), generating 3-part bank fee challan, and posting balanced General Ledger journal entry (Debit `1010-CASH` Rs. 31,500 == Credits `4020-ADMISSION-REVENUE` Rs. 15,000 + `2030-SECURITY-DEPOSITS-PAYABLE` Rs. 10,000 + `4010-TUITION-REVENUE` Rs. 6,500).
+    - `AdmissionsController`: 7 REST endpoints guarded by JWT and RBAC.
+    - 6 unit tests in `admissions.service.spec.ts` (106 total unit tests passing monorepo-wide).
+  - **Web Portal Admissions Hub (`apps/web/src/app/admissions/page.tsx`):**
+    - 4 operational tabs:
+      1. **📝 Applications Funnel**: Search/filter by status and quota, B-form details, and "New Admission Application" modal.
+      2. **🎯 Entrance Tests & Roll Slips**: Test scheduling, marks entry, and printable Roll Number Slip card modal with photo placeholder and Cantonment board instructions.
+      3. **🏆 Merit Ranking & Offers**: Dynamic merit list generator with cutoff threshold, rankings (#1, #2...), and 1-click offer letters.
+      4. **🎓 1-Click Enrollment & Challans**: Candidate enrollment with Student ID minting, 3-part Challan generation, and GL balancing preview.
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 11th workspace tab: `🎓 Admissions` featuring active application status card, entrance roll slip quick preview (`ROLL-G9-0042`), merit rank badge (#1), admission offer acceptance, and linked sibling applications card.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 98 automated unit tests passing across `@school-os/api` (90 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 106 automated unit tests passing across `@school-os/api` (96 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 15: Student Admissions Lifecycle, Merit Lists & Entrance Assessment)
-1. **Application Intake & Document Verification:**
-   - Online and in-person registration, NADRA B-Form verification, previous school leaving certificate (SLC) upload, and Cantonment board domicile validation.
-2. **Entrance Assessment & Merit List Generation:**
-   - Written test scheduling (English, Urdu, Math, Science for Grade 1-9; Kindergarten interaction for Playgroup/Prep).
-   - Weighted score calculation, automated merit list generation, and interview scheduling.
-3. **Enrollment Conversion & Admission Challan Invariant:**
-   - 1-click admission confirmation minting Student ID (`LCPHS-2026-XXXX`) and auto-generating Admission Fee Challan with security deposit posting to General Ledger (`1010-CASH` vs `2030-SECURITY-DEPOSITS-PAYABLE` + `4020-ADMISSION-REVENUE`).
+## Next Steps (Sprint 16: Timetable & Master Class Scheduling Engine)
+1. **Curriculum Load & Period Structure:**
+   - 8 periods/day (Monday–Thursday & Saturday: 08:00–14:00; Friday half-day: 08:00–12:30 with Jummah prayer safeguards).
+   - Recess / Break timing and dedicated Friday prayer clearance.
+2. **Constraint Satisfaction & Conflict Prevention Engine:**
+   - Hard constraints: No teacher double-booking, no classroom/lab double-booking, subject weekly quota compliance (e.g., 6 periods Math/week, 4 periods Science practicals).
+   - Soft constraints: Fair distribution of difficult subjects (Math/Physics) in morning periods (Periods 1-3).
+3. **Master Timetable Grid & Teacher Substitution Queue:**
+   - Visual drag-and-drop or grid viewer by Section (e.g. 9-A Science), Room (Room 12, Chemistry Lab), or Teacher.
+   - 1-Click daily substitution generator for absent teachers with immediate notification dispatch.
 
 ---
 

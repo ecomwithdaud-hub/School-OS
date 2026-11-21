@@ -75,6 +75,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ASSET_DISPOSE,
     Permission.ASSET_AUDIT,
     Permission.DEPRECIATION_POST,
+    Permission.ADMISSION_VIEW,
+    Permission.ADMISSION_MANAGE,
+    Permission.ADMISSION_ASSESS,
+    Permission.MERIT_LIST_GENERATE,
+    Permission.ENROLLMENT_CONVERT,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -152,6 +157,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ASSET_DISPOSE,
     Permission.ASSET_AUDIT,
     Permission.DEPRECIATION_POST,
+    Permission.ADMISSION_VIEW,
+    Permission.ADMISSION_MANAGE,
+    Permission.ADMISSION_ASSESS,
+    Permission.MERIT_LIST_GENERATE,
+    Permission.ENROLLMENT_CONVERT,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -200,6 +210,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ASSET_DISPOSE,
     Permission.ASSET_AUDIT,
     Permission.DEPRECIATION_POST,
+    Permission.ADMISSION_VIEW,
+    Permission.ADMISSION_MANAGE,
+    Permission.ADMISSION_ASSESS,
+    Permission.MERIT_LIST_GENERATE,
+    Permission.ENROLLMENT_CONVERT,
   ],
 
   [Role.TEACHER]: [
@@ -235,6 +250,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TRANSPORT_VIEW,
     Permission.BUS_PASS_VIEW,
     Permission.LIBRARY_VIEW,
+    Permission.ADMISSION_APPLY,
+    Permission.ADMISSION_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -246,6 +263,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TRANSPORT_VIEW,
     Permission.BUS_PASS_VIEW,
     Permission.LIBRARY_VIEW,
+    Permission.ADMISSION_APPLY,
+    Permission.ADMISSION_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [
@@ -318,6 +337,25 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ASSET_DISPOSE,
     Permission.ASSET_AUDIT,
     Permission.DEPRECIATION_POST,
+    Permission.LEDGER_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.ADMISSIONS_OFFICER]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.FAMILY_VIEW,
+    Permission.ADMISSION_APPLY,
+    Permission.ADMISSION_VIEW,
+    Permission.ADMISSION_MANAGE,
+    Permission.ADMISSION_ASSESS,
+    Permission.MERIT_LIST_GENERATE,
+    Permission.ENROLLMENT_CONVERT,
+    Permission.CHALLAN_PREVIEW,
+    Permission.CHALLAN_MINT,
     Permission.LEDGER_VIEW,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,

@@ -345,5 +345,25 @@ CREATE POLICY campus_isolation_asset_audits ON "asset_audits"
     )
   );
 
+-- ==========================================
+-- SPRINT 15: ADMISSIONS LIFECYCLE & ASSESSMENTS RLS
+-- ==========================================
+
+ALTER TABLE "admission_applications" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_admission_applications ON "admission_applications";
+CREATE POLICY campus_isolation_admission_applications ON "admission_applications"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 
 
