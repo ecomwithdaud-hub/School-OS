@@ -118,6 +118,32 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Phase 2 Operations & Engagement */}
+        <div className="mt-8 pt-6 border-t border-slate-100">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              Phase 2: Operations & Engagement Modules
+            </h3>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Sprint 6 Active
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/chat"
+              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 6
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Zero-WhatsApp Chat</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Moderated class channels, teachers-only mode & office hours.
+              </p>
+            </Link>
+          </div>
+        </div>
+
         {/* Footer info */}
         <div className="mt-8 rounded-xl bg-slate-100/80 p-5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>

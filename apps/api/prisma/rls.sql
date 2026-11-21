@@ -18,6 +18,8 @@ ALTER TABLE IF EXISTS "fee_heads" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "chart_of_accounts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "journal_entries" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "audit_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "chat_rooms" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "chat_messages" ENABLE ROW LEVEL SECURITY;
 
 -- 2. Tenant Isolation Policies (school_id match)
 -- If app.school_id is not set, queries fail-closed (return zero rows)
@@ -81,6 +83,20 @@ CREATE POLICY campus_isolation_challans ON "challans"
     school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
     AND (
       current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_chat_rooms ON "chat_rooms";
+CREATE POLICY campus_isolation_chat_rooms ON "chat_rooms"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      campus_id IS NULL
+      OR current_setting('app.campus_scope', true) = 'BOTH'
       OR campus_id IN (
         SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
       )

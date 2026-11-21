@@ -42,9 +42,13 @@ export enum Permission {
   PAYMENT_VERIFY = 'payment:verify',
   LEDGER_VIEW = 'ledger:view',
 
-  // Communications
+  // Communications & Native Chat
   ANNOUNCEMENT_CREATE = 'announcement:create',
   ANNOUNCEMENT_VIEW = 'announcement:view',
+  CHAT_ROOM_CREATE = 'chat_room:create',
+  CHAT_ROOM_VIEW = 'chat_room:view',
+  CHAT_MESSAGE_SEND = 'chat_message:send',
+  CHAT_MODERATE = 'chat:moderate',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

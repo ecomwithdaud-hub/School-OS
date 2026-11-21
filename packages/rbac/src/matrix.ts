@@ -27,6 +27,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.LEDGER_VIEW,
     Permission.ANNOUNCEMENT_CREATE,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_CREATE,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
+    Permission.CHAT_MODERATE,
     Permission.AUDIT_VIEW,
   ],
 
@@ -39,6 +43,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ATTENDANCE_OVERRIDE,
     Permission.ANNOUNCEMENT_CREATE,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_CREATE,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
+    Permission.CHAT_MODERATE,
   ],
 
   [Role.CAMPUS_ADMIN]: [
@@ -53,6 +61,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ATTENDANCE_OVERRIDE,
     Permission.ANNOUNCEMENT_CREATE,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_CREATE,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
+    Permission.CHAT_MODERATE,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -74,6 +86,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ATTENDANCE_MARK,
     Permission.ATTENDANCE_VIEW,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
+    Permission.CHAT_MODERATE,
   ],
 
   [Role.PARENT]: [
@@ -81,11 +96,15 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.FAMILY_VIEW,
     Permission.ATTENDANCE_VIEW,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
   ],
 
   [Role.STUDENT]: [
     Permission.ATTENDANCE_VIEW,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.CHAT_ROOM_VIEW,
+    Permission.CHAT_MESSAGE_SEND,
   ],
 
   [Role.SUPPORT_STAFF]: [

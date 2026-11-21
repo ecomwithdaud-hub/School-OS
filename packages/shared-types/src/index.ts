@@ -3,3 +3,4 @@ export * from './roles';
 export * from './family';
 export * from './attendance';
 export * from './finance';
+export * from './chat';

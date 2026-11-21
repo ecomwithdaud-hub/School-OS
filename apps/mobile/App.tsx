@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
   ScrollView,
+  TextInput,
   Alert,
 } from 'react-native';
 import { colors } from '@school-os/ui-tokens';
@@ -18,18 +19,56 @@ interface StudentRosterItem {
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'LEAVE';
 }
 
+interface ChatMessageItem {
+  id: string;
+  sender: string;
+  role: 'TEACHER' | 'PARENT' | 'SYSTEM';
+  text: string;
+  time: string;
+  isPinned?: boolean;
+}
+
 export default function App() {
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
-  const [submitted, setSubmitted] = useState(false);
 
+  // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
     { id: '1', rollNo: '01', name: 'Ahmad Raza', status: 'PRESENT' },
     { id: '2', rollNo: '02', name: 'Bilal Tariq', status: 'PRESENT' },
     { id: '3', rollNo: '03', name: 'Hamza Farooq', status: 'PRESENT' },
     { id: '4', rollNo: '04', name: 'Daniyal Khan', status: 'PRESENT' },
     { id: '5', rollNo: '05', name: 'Usman Ali', status: 'PRESENT' },
+  ]);
+
+  // Chat state
+  const [postMode, setPostMode] = useState<'TEACHERS_ONLY' | 'OPEN_DISCUSSION'>('TEACHERS_ONLY');
+  const [chatInput, setChatInput] = useState('');
+  const [messages, setMessages] = useState<ChatMessageItem[]>([
+    {
+      id: 'm1',
+      sender: 'Mian Tariq (Class Teacher)',
+      role: 'TEACHER',
+      text: 'Assalam-o-Alaikum parents. Homework for Science & Math has been assigned for tomorrow.',
+      time: '08:45 AM',
+      isPinned: true,
+    },
+    {
+      id: 'm2',
+      sender: 'School Administration',
+      role: 'SYSTEM',
+      text: 'Official channel post mode: Teachers-Only announcements active.',
+      time: '09:00 AM',
+    },
+    {
+      id: 'm3',
+      sender: 'Mian Tariq (Class Teacher)',
+      role: 'TEACHER',
+      text: 'Tomorrow is sports kit day for Grade 9. Please ensure standard uniform.',
+      time: '11:15 AM',
+    },
   ]);
 
   const toggleStatus = (id: string) => {
@@ -60,12 +99,39 @@ export default function App() {
         `Network offline. Submission queued with clientEventId in SQLite. Will sync automatically once connected. (${absentCount} absentees)`
       );
     } else {
-      setSubmitted(true);
       Alert.alert(
         'Attendance Submitted',
         `30-second roll call committed! Atomic Outbox generated ${absentCount} absence push alert(s) for guardians.`
       );
     }
+  };
+
+  const handleSendChatMessage = () => {
+    if (!chatInput.trim()) return;
+
+    if (postMode === 'TEACHERS_ONLY' && activeRole === Role.PARENT) {
+      Alert.alert(
+        'Posting Restricted',
+        'This official class channel is currently in Teachers-Only announcement mode.'
+      );
+      return;
+    }
+
+    const newMsg: ChatMessageItem = {
+      id: `m-${Date.now()}`,
+      sender:
+        activeRole === Role.TEACHER
+          ? 'Mian Tariq (Teacher)'
+          : activeRole === Role.PARENT
+          ? 'Tariq Ali (Father of Zain)'
+          : 'Campus Admin',
+      role: activeRole === Role.TEACHER ? 'TEACHER' : 'PARENT',
+      text: chatInput.trim(),
+      time: 'Just now',
+    };
+
+    setMessages([...messages, newMsg]);
+    setChatInput('');
   };
 
   return (
@@ -101,80 +167,187 @@ export default function App() {
         ))}
       </View>
 
-      {/* Teacher 30-Second Roll Call Screen */}
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeaderRow}>
-            <div>
-              <Text style={styles.sectionTitle}>Grade 9 — Section A</Text>
-              <Text style={styles.sectionSubtitle}>
-                Today: 21 Nov 2026 | Cutoff: 09:30 AM
-              </Text>
-            </div>
-            <View style={styles.draftBadge}>
-              <Text style={styles.draftText}>Draft Roster</Text>
-            </View>
-          </View>
-          <Text style={styles.helpText}>
-            💡 All students default to PRESENT. Tap student chip to toggle ABSENT / LATE / LEAVE.
-          </Text>
-        </View>
-
-        {/* Student Roster */}
-        <View style={styles.rosterList}>
-          {roster.map((student) => (
-            <TouchableOpacity
-              key={student.id}
-              style={styles.rosterCard}
-              onPress={() => toggleStatus(student.id)}
-            >
-              <View style={styles.rosterInfo}>
-                <Text style={styles.rollNo}>#{student.rollNo}</Text>
-                <Text style={styles.studentName}>{student.name}</Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statusChip,
-                  student.status === 'PRESENT' && styles.chipPresent,
-                  student.status === 'ABSENT' && styles.chipAbsent,
-                  student.status === 'LATE' && styles.chipLate,
-                  student.status === 'LEAVE' && styles.chipLeave,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.statusChipText,
-                    student.status === 'PRESENT' && styles.textPresent,
-                    student.status === 'ABSENT' && styles.textAbsent,
-                    student.status === 'LATE' && styles.textLate,
-                    student.status === 'LEAVE' && styles.textLeave,
-                  ]}
-                >
-                  {student.status}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {queuedSubmissions > 0 && (
-          <View style={styles.offlineNotice}>
-            <Text style={styles.offlineNoticeText}>
-              📦 {queuedSubmissions} submission(s) queued offline.
-            </Text>
-          </View>
-        )}
-
+      {/* Workspace Tabs: Attendance vs Native Chat */}
+      <View style={styles.workspaceTabBar}>
         <TouchableOpacity
-          style={styles.submitButton}
-          onPress={handleSubmitAttendance}
+          onPress={() => setActiveTab('ATTENDANCE')}
+          style={[styles.workspaceTab, activeTab === 'ATTENDANCE' && styles.activeWorkspaceTab]}
         >
-          <Text style={styles.submitButtonText}>
-            {isOffline ? 'Queue Attendance Locally' : 'Submit Attendance (Commit & Alert)'}
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'ATTENDANCE' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            📋 30-Sec Attendance
           </Text>
         </TouchableOpacity>
-      </ScrollView>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('CHAT')}
+          style={[styles.workspaceTab, activeTab === 'CHAT' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'CHAT' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            💬 Class Chat (Zero-WhatsApp)
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {activeTab === 'ATTENDANCE' ? (
+        /* Teacher 30-Second Roll Call Screen */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={styles.sectionTitle}>Grade 9 — Section A</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Today: 21 Nov 2026 | Cutoff: 09:30 AM
+                </Text>
+              </View>
+              <View style={styles.draftBadge}>
+                <Text style={styles.draftText}>Draft Roster</Text>
+              </View>
+            </View>
+            <Text style={styles.helpText}>
+              💡 All students default to PRESENT. Tap student chip to toggle ABSENT / LATE / LEAVE.
+            </Text>
+          </View>
+
+          {/* Student Roster */}
+          <View style={styles.rosterList}>
+            {roster.map((student) => (
+              <TouchableOpacity
+                key={student.id}
+                style={styles.rosterCard}
+                onPress={() => toggleStatus(student.id)}
+              >
+                <View style={styles.rosterInfo}>
+                  <Text style={styles.rollNo}>#{student.rollNo}</Text>
+                  <Text style={styles.studentName}>{student.name}</Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.statusChip,
+                    student.status === 'PRESENT' && styles.chipPresent,
+                    student.status === 'ABSENT' && styles.chipAbsent,
+                    student.status === 'LATE' && styles.chipLate,
+                    student.status === 'LEAVE' && styles.chipLeave,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.statusChipText,
+                      student.status === 'PRESENT' && styles.textPresent,
+                      student.status === 'ABSENT' && styles.textAbsent,
+                      student.status === 'LATE' && styles.textLate,
+                      student.status === 'LEAVE' && styles.textLeave,
+                    ]}
+                  >
+                    {student.status}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {queuedSubmissions > 0 && (
+            <View style={styles.offlineNotice}>
+              <Text style={styles.offlineNoticeText}>
+                📦 {queuedSubmissions} submission(s) queued offline.
+              </Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            style={styles.submitButton}
+            onPress={handleSubmitAttendance}
+          >
+            <Text style={styles.submitButtonText}>
+              {isOffline ? 'Queue Attendance Locally' : 'Submit Attendance (Commit & Alert)'}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Native Chat Screen */
+        <View style={styles.chatContainer}>
+          <View style={styles.chatHeader}>
+            <View>
+              <Text style={styles.chatTitle}>Boys Grade 9-A Official</Text>
+              <Text style={styles.chatSubtitle}>46 Enrolled • Office Hours: 02:00–05:00 PM</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() =>
+                setPostMode(
+                  postMode === 'TEACHERS_ONLY' ? 'OPEN_DISCUSSION' : 'TEACHERS_ONLY'
+                )
+              }
+              style={[
+                styles.modeBadge,
+                postMode === 'TEACHERS_ONLY' ? styles.modeTeachersOnly : styles.modeOpen,
+              ]}
+            >
+              <Text style={styles.modeBadgeText}>
+                {postMode === 'TEACHERS_ONLY' ? 'Teachers-Only' : 'Open'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.messagesList} contentContainerStyle={{ padding: 16, gap: 12 }}>
+            {messages.map((m) => (
+              <View
+                key={m.id}
+                style={[
+                  styles.messageBubble,
+                  m.role === 'TEACHER'
+                    ? styles.msgTeacher
+                    : m.role === 'SYSTEM'
+                    ? styles.msgSystem
+                    : styles.msgParent,
+                ]}
+              >
+                <View style={styles.msgHeader}>
+                  <Text style={styles.msgSender}>{m.sender}</Text>
+                  <Text style={styles.msgTime}>{m.time}</Text>
+                </View>
+                <Text style={styles.msgText}>{m.text}</Text>
+              </View>
+            ))}
+          </ScrollView>
+
+          {/* Chat Composer */}
+          <View style={styles.chatComposer}>
+            {postMode === 'TEACHERS_ONLY' && activeRole === Role.PARENT ? (
+              <View style={styles.restrictedNotice}>
+                <Text style={styles.restrictedNoticeText}>
+                  🔒 Teachers-Only Mode Active. Replies disabled for parents.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.inputRow}>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Type an announcement or reply..."
+                  placeholderTextColor="#94a3b8"
+                  value={chatInput}
+                  onChangeText={setChatInput}
+                />
+                <TouchableOpacity
+                  style={styles.sendButton}
+                  onPress={handleSendChatMessage}
+                >
+                  <Text style={styles.sendButtonText}>Send</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -227,9 +400,12 @@ const styles = StyleSheet.create({
   },
   roleContainer: {
     flexDirection: 'row',
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: '#ffffff',
     gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
   },
   roleTab: {
     flex: 1,
@@ -248,6 +424,34 @@ const styles = StyleSheet.create({
   },
   activeRoleTabText: {
     color: '#ffffff',
+  },
+  workspaceTabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  workspaceTab: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderRadius: 8,
+    backgroundColor: '#f8fafc',
+  },
+  activeWorkspaceTab: {
+    backgroundColor: '#e0e7ff',
+  },
+  workspaceTabText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  activeWorkspaceTabText: {
+    color: '#3730a3',
+    fontWeight: 'bold',
   },
   scrollContent: {
     padding: 16,
@@ -384,5 +588,133 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  // Chat Styles
+  chatContainer: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
+  chatHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 14,
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  chatTitle: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  chatSubtitle: {
+    fontSize: 11,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  modeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  modeTeachersOnly: {
+    backgroundColor: '#fef3c7',
+  },
+  modeOpen: {
+    backgroundColor: '#dcfce7',
+  },
+  modeBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#92400e',
+  },
+  messagesList: {
+    flex: 1,
+  },
+  messageBubble: {
+    padding: 12,
+    borderRadius: 12,
+    maxWidth: '85%',
+  },
+  msgTeacher: {
+    backgroundColor: '#e0e7ff',
+    alignSelf: 'flex-start',
+    borderLeftWidth: 3,
+    borderLeftColor: '#4f46e5',
+  },
+  msgParent: {
+    backgroundColor: '#ffffff',
+    alignSelf: 'flex-end',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  msgSystem: {
+    backgroundColor: '#f1f5f9',
+    alignSelf: 'center',
+    maxWidth: '95%',
+  },
+  msgHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+    gap: 8,
+  },
+  msgSender: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#334155',
+  },
+  msgTime: {
+    fontSize: 9,
+    color: '#94a3b8',
+  },
+  msgText: {
+    fontSize: 13,
+    color: '#1e293b',
+    lineHeight: 18,
+  },
+  chatComposer: {
+    padding: 12,
+    backgroundColor: '#ffffff',
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  textInput: {
+    flex: 1,
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+    fontSize: 13,
+    color: '#0f172a',
+  },
+  sendButton: {
+    backgroundColor: '#4f46e5',
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sendButtonText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  restrictedNotice: {
+    padding: 10,
+    backgroundColor: '#fffbeb',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  restrictedNoticeText: {
+    fontSize: 11,
+    color: '#b45309',
+    fontWeight: '600',
   },
 });
