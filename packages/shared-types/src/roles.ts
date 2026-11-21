@@ -15,6 +15,7 @@ export enum Role {
   TRANSPORT_MANAGER = 'TRANSPORT_MANAGER',
   DRIVER = 'DRIVER',
   LIBRARIAN = 'LIBRARIAN',
+  ESTATE_MANAGER = 'ESTATE_MANAGER',
 }
 
 export enum Permission {
@@ -100,6 +101,16 @@ export enum Permission {
   BOOK_LEND = 'book:lend',
   BOOK_RETURN = 'book:return',
   LIBRARY_FINE_MANAGE = 'library_fine:manage',
+
+  // Campus Inventory, Fixed Assets & Procurement
+  INVENTORY_VIEW = 'inventory:view',
+  INVENTORY_MANAGE = 'inventory:manage',
+  ASSET_ACQUIRE = 'asset:acquire',
+  ASSET_TRANSFER = 'asset:transfer',
+  ASSET_MAINTAIN = 'asset:maintain',
+  ASSET_DISPOSE = 'asset:dispose',
+  ASSET_AUDIT = 'asset:audit',
+  DEPRECIATION_POST = 'depreciation:post',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

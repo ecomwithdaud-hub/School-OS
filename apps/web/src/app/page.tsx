@@ -245,6 +245,19 @@ export default function HomePage() {
                 PCTB textbook catalog, accession barcodes, loan quotas & balanced late fine ledger.
               </p>
             </Link>
+
+            <Link
+              href="/inventory"
+              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
+                Sprint 14
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Campus Inventory & Fixed Assets</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Fixed asset capitalization, straight-line depreciation, QR labels, room audits & GL balancing.
+              </p>
+            </Link>
           </div>
         </div>
 

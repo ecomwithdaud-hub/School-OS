@@ -42,6 +42,8 @@ model School {
   vehicleExpenses  VehicleExpense[]
   bookTitles       BookTitle[]
   bookLoans        BookLoan[]
+  assets           Asset[]
+  assetAudits      AssetAudit[]
 
   @@map("schools")
 }
@@ -78,6 +80,8 @@ model Campus {
   transportRoutes  TransportRoute[]
   bookTitles       BookTitle[]
   bookLoans        BookLoan[]
+  assets           Asset[]
+  assetAudits      AssetAudit[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -161,6 +165,8 @@ enum RoleType {
   GATE_GUARD
   TRANSPORT_MANAGER
   DRIVER
+  LIBRARIAN
+  ESTATE_MANAGER
 }
 
 enum CampusScope {
@@ -518,6 +524,7 @@ model StaffProfile {
   attendanceRecords StaffAttendanceRecord[]
   salaryAdvances    SalaryAdvance[]
   paySlips          PaySlip[]
+  custodialAssets   Asset[]
 
   @@map("staff_profiles")
 }
@@ -1585,4 +1592,131 @@ model BookLoan {
   @@index([borrowerId, status])
   @@index([schoolId, status])
   @@map("book_loans")
+}
+
+// ==========================================
+// SPRINT 14: CAMPUS INVENTORY & FIXED ASSETS
+// ==========================================
+
+enum AssetCategoryEnum {
+  CLASSROOM_FURNITURE
+  IT_EQUIPMENT
+  SCIENCE_LAB
+  SPORTS_EQUIPMENT
+  PLANT_FACILITIES
+  OFFICE_EQUIPMENT
+}
+
+enum AssetConditionEnum {
+  EXCELLENT
+  GOOD
+  FAIR
+  NEEDS_REPAIR
+  DAMAGED
+  SCRAPPED
+}
+
+enum AssetStatusEnum {
+  IN_SERVICE
+  IN_MAINTENANCE
+  IN_TRANSIT
+  AUDIT_MISSING
+  DISPOSED
+}
+
+model Asset {
+  id                          String             @id @default(uuid()) @db.Uuid
+  schoolId                    String             @map("school_id") @db.Uuid
+  campusId                    String             @map("campus_id") @db.Uuid
+  assetTag                    String             @unique @map("asset_tag") @db.VarChar(50) // e.g. "LCPHS-BC-IT-0042"
+  name                        String             @db.VarChar(150)
+  category                    AssetCategoryEnum  @default(CLASSROOM_FURNITURE)
+  condition                   AssetConditionEnum @default(GOOD)
+  status                      AssetStatusEnum    @default(IN_SERVICE)
+  roomName                    String             @map("room_name") @db.VarChar(100)
+  custodianStaffId            String?            @map("custodian_staff_id") @db.Uuid
+  serialNumber                String?            @map("serial_number") @db.VarChar(100)
+  makeModel                   String?            @map("make_model") @db.VarChar(100)
+  purchaseDate                DateTime           @map("purchase_date") @db.Date
+  purchasePricePaisa          BigInt             @map("purchase_price_paisa")
+  lifespanYears               Int                @default(5) @map("lifespan_years")
+  salvageValuePaisa           BigInt             @default(0) @map("salvage_value_paisa")
+  accumulatedDepreciationPaisa BigInt            @default(0) @map("accumulated_depreciation_paisa")
+  lastAuditedAt               DateTime?          @map("last_audited_at")
+  vendorName                  String?            @map("vendor_name") @db.VarChar(150)
+  invoiceNumber               String?            @map("invoice_number") @db.VarChar(100)
+  poNumber                    String?            @map("po_number") @db.VarChar(100)
+  qrCodePayload               String             @map("qr_code_payload") @db.VarChar(255)
+  createdAt                   DateTime           @default(now()) @map("created_at")
+  updatedAt                   DateTime           @updatedAt @map("updated_at")
+
+  school           School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus           Campus             @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  custodianStaff   StaffProfile?      @relation(fields: [custodianStaffId], references: [id], onDelete: SetNull)
+  transfers        AssetTransfer[]
+  maintenanceLogs  AssetMaintenance[]
+
+  @@index([schoolId, campusId])
+  @@index([category, condition])
+  @@index([roomName])
+  @@map("assets")
+}
+
+model AssetTransfer {
+  id                   String   @id @default(uuid()) @db.Uuid
+  assetId              String   @map("asset_id") @db.Uuid
+  fromCampusId         String   @map("from_campus_id") @db.Uuid
+  toCampusId           String   @map("to_campus_id") @db.Uuid
+  fromRoomName         String   @map("from_room_name") @db.VarChar(100)
+  toRoomName           String   @map("to_room_name") @db.VarChar(100)
+  fromCustodianStaffId String?  @map("from_custodian_staff_id") @db.Uuid
+  toCustodianStaffId   String?  @map("to_custodian_staff_id") @db.Uuid
+  transferredByUserId  String   @map("transferred_by_user_id") @db.Uuid
+  reason               String   @db.Text
+  transferredAt        DateTime @default(now()) @map("transferred_at")
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, transferredAt])
+  @@map("asset_transfers")
+}
+
+model AssetMaintenance {
+  id                String    @id @default(uuid()) @db.Uuid
+  assetId           String    @map("asset_id") @db.Uuid
+  description       String    @db.VarChar(255)
+  maintenanceType   String    @map("maintenance_type") @db.VarChar(50) // "REPAIR", "PREVENTATIVE", "CALIBRATION"
+  vendorName        String?   @map("vendor_name") @db.VarChar(150)
+  costPaisa         BigInt    @default(0) @map("cost_paisa")
+  maintenanceDate   DateTime  @map("maintenance_date") @db.Date
+  nextScheduledDate DateTime? @map("next_scheduled_date") @db.Date
+  isPostedToLedger  Boolean   @default(false) @map("is_posted_to_ledger")
+  journalEntryId    String?   @map("journal_entry_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, maintenanceDate])
+  @@map("asset_maintenances")
+}
+
+model AssetAudit {
+  id                  String   @id @default(uuid()) @db.Uuid
+  schoolId            String   @map("school_id") @db.Uuid
+  campusId            String   @map("campus_id") @db.Uuid
+  roomName            String   @map("room_name") @db.VarChar(100)
+  auditorStaffId      String   @map("auditor_staff_id") @db.Uuid
+  auditDate           DateTime @map("audit_date") @db.Date
+  totalAssetsRecorded Int      @default(0) @map("total_assets_recorded")
+  totalAssetsVerified Int      @default(0) @map("total_assets_verified")
+  missingAssetsCount  Int      @default(0) @map("missing_assets_count")
+  damagedAssetsCount  Int      @default(0) @map("damaged_assets_count")
+  notes               String?  @db.Text
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([campusId, auditDate])
+  @@map("asset_audits")
 }

@@ -67,6 +67,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.BOOK_LEND,
     Permission.BOOK_RETURN,
     Permission.LIBRARY_FINE_MANAGE,
+    Permission.INVENTORY_VIEW,
+    Permission.INVENTORY_MANAGE,
+    Permission.ASSET_ACQUIRE,
+    Permission.ASSET_TRANSFER,
+    Permission.ASSET_MAINTAIN,
+    Permission.ASSET_DISPOSE,
+    Permission.ASSET_AUDIT,
+    Permission.DEPRECIATION_POST,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -136,6 +144,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.BOOK_LEND,
     Permission.BOOK_RETURN,
     Permission.LIBRARY_FINE_MANAGE,
+    Permission.INVENTORY_VIEW,
+    Permission.INVENTORY_MANAGE,
+    Permission.ASSET_ACQUIRE,
+    Permission.ASSET_TRANSFER,
+    Permission.ASSET_MAINTAIN,
+    Permission.ASSET_DISPOSE,
+    Permission.ASSET_AUDIT,
+    Permission.DEPRECIATION_POST,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -176,6 +192,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.BOOK_LEND,
     Permission.BOOK_RETURN,
     Permission.LIBRARY_FINE_MANAGE,
+    Permission.INVENTORY_VIEW,
+    Permission.INVENTORY_MANAGE,
+    Permission.ASSET_ACQUIRE,
+    Permission.ASSET_TRANSFER,
+    Permission.ASSET_MAINTAIN,
+    Permission.ASSET_DISPOSE,
+    Permission.ASSET_AUDIT,
+    Permission.DEPRECIATION_POST,
   ],
 
   [Role.TEACHER]: [
@@ -195,6 +219,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.MARKS_ENTRY,
     Permission.REPORT_CARD_VIEW,
     Permission.LIBRARY_VIEW,
+    Permission.INVENTORY_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -275,6 +300,24 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.BOOK_LEND,
     Permission.BOOK_RETURN,
     Permission.LIBRARY_FINE_MANAGE,
+    Permission.LEDGER_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.ESTATE_MANAGER]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.INVENTORY_VIEW,
+    Permission.INVENTORY_MANAGE,
+    Permission.ASSET_ACQUIRE,
+    Permission.ASSET_TRANSFER,
+    Permission.ASSET_MAINTAIN,
+    Permission.ASSET_DISPOSE,
+    Permission.ASSET_AUDIT,
+    Permission.DEPRECIATION_POST,
     Permission.LEDGER_VIEW,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,

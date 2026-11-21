@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -360,6 +360,20 @@ export default function App() {
             ]}
           >
             📚 Library
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('INVENTORY')}
+          style={[styles.workspaceTab, activeTab === 'INVENTORY' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'INVENTORY' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🏢 Assets
           </Text>
         </TouchableOpacity>
       </View>
@@ -963,7 +977,7 @@ export default function App() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'LIBRARY' ? (
         /* Library Tab */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Library Quota Status Banner */}
@@ -1055,6 +1069,105 @@ export default function App() {
               </View>
             </View>
           </View>
+        </ScrollView>
+      ) : (
+        /* Inventory Tab */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Inventory Overview Banner */}
+          <View style={{ backgroundColor: '#064e3b', padding: 16, borderRadius: 14, marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={{ fontSize: 14 }}>🏢</Text>
+                <Text style={{ color: '#6ee7b7', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
+                  LCPHS Campus Asset Hub
+                </Text>
+              </View>
+              <View style={{ backgroundColor: '#047857', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                <Text style={{ color: '#ffffff', fontSize: 10, fontWeight: 'bold' }}>184 Active Assets</Text>
+              </View>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
+              Lab Equipment, IT Workstations & Plant
+            </Text>
+            <Text style={{ color: '#a7f3d0', fontSize: 11, marginTop: 2 }}>
+              Straight-Line Depreciation & Room Stock Audits Active
+            </Text>
+          </View>
+
+          {/* Quick Scan Tag Card */}
+          <View style={[styles.sectionCard, { padding: 16, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              📷 Quick QR & Barcode Tag Scanner
+            </Text>
+            <TouchableOpacity
+              onPress={() => Alert.alert('Barcode Scanner Active', 'Point mobile camera at asset sticker (e.g. LCPHS-BC-IT-0042) to verify room custody.')}
+              style={{ backgroundColor: '#f1f5f9', padding: 12, borderRadius: 10, alignItems: 'center', borderStyle: 'dashed', borderWidth: 1.5, borderColor: '#cbd5e1' }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
+                [ ⛶ Scan Asset QR Label ]
+              </Text>
+              <Text style={{ fontSize: 10, color: '#64748b', marginTop: 4 }}>
+                Instant room verification and physical stock count
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Featured Lab Asset Cards */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 10 }}>
+              🔬 Assigned Laboratory Equipment
+            </Text>
+
+            {/* Asset Item 1 */}
+            <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#059669', fontFamily: 'monospace' }}>
+                  LCPHS-BC-IT-0001
+                </Text>
+                <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                  <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#166534' }}>IN SERVICE</Text>
+                </View>
+              </View>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b', marginTop: 4 }}>
+                HP ProDesk 600 G4 Core i7 Workstation
+              </Text>
+              <Text style={{ fontSize: 11, color: '#64748b' }}>📍 Computer Lab 1 • Custodian: M. Usman</Text>
+              <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#e2e8f0', flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 10, color: '#64748b' }}>Cost: Rs. 85,000</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#059669' }}>NBV: Rs. 69,000</Text>
+              </View>
+            </View>
+
+            {/* Asset Item 2 */}
+            <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#059669', fontFamily: 'monospace' }}>
+                  LCPHS-BC-SCI-0001
+                </Text>
+                <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                  <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#166534' }}>IN SERVICE</Text>
+                </View>
+              </View>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b', marginTop: 4 }}>
+                Binocular Compound Microscope 1000x
+              </Text>
+              <Text style={{ fontSize: 11, color: '#64748b' }}>📍 Biology Lab • Custodian: Naveed Akhtar</Text>
+              <View style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#e2e8f0', flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 10, color: '#64748b' }}>Cost: Rs. 42,000</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#059669' }}>NBV: Rs. 27,500</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Report Maintenance Button */}
+          <TouchableOpacity
+            onPress={() => Alert.alert('Report Damage / Maintenance', 'Maintenance ticket submitted to Estate Incharge. Technical inspection scheduled.')}
+            style={{ backgroundColor: '#0f172a', padding: 14, borderRadius: 12, alignItems: 'center', marginBottom: 40 }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 13 }}>
+              🛠️ Report Asset Damage / Request Repair
+            </Text>
+          </TouchableOpacity>
         </ScrollView>
       )}
     </SafeAreaView>

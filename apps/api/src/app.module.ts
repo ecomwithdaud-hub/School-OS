@@ -17,6 +17,7 @@ import { RulesModule } from './modules/rules/rules.module';
 import { AcademicsModule } from './modules/academics/academics.module';
 import { TransportModule } from './modules/transport/transport.module';
 import { LibraryModule } from './modules/library/library.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -41,6 +42,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     AcademicsModule,
     TransportModule,
     LibraryModule,
+    InventoryModule,
   ],
   providers: [
     PrismaService,

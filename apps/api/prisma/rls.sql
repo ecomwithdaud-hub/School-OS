@@ -312,4 +312,38 @@ CREATE POLICY campus_isolation_book_loans ON "book_loans"
     )
   );
 
+-- ==========================================
+-- SPRINT 14: CAMPUS INVENTORY & FIXED ASSETS RLS
+-- ==========================================
+
+ALTER TABLE "assets" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "asset_audits" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_assets ON "assets";
+CREATE POLICY campus_isolation_assets ON "assets"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_asset_audits ON "asset_audits";
+CREATE POLICY campus_isolation_asset_audits ON "asset_audits"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 

@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 13 COMPLETE (Sprint 14 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 14 COMPLETE (Sprint 15 Ready)**
 
 ---
 
@@ -37,45 +37,55 @@
   - Digital student bus passes with QR code, and balanced GL journal posting for fuel/maintenance expenses (`5030-TRANSPORT-EXP` vs `1010-CASH`).
   - 4-tab web portal transport hub and mobile transport workspace.
 - **Sprint 13: Library Management, Book Catalog & Circulation Desk:**
+  - Shared Types & RBAC (`Role.LIBRARIAN`, 5 permissions).
+  - Database schema: `BookTitle`, `BookCopy`, `BookLoan` with PostgreSQL RLS campus isolation.
+  - Accession Barcode Registry (`ACC-BC-2026-XXXX` for Boys Campus, `ACC-GC-2026-XXXX` for Girls Campus) with Code-39 barcode strings.
+  - Circulation desk with loan quotas (2 books/14 days for students; 5 books/30 days for staff).
+  - Overdue fine calculation at Rs. 10.00/day (1,000 integer Paisa/day) with balanced General Ledger posting: Debit `1010-CASH` == Credit `4040-LIBRARY-FINES`.
+  - 4-tab web portal library hub and mobile library workspace.
+- **Sprint 14: Campus Inventory, Fixed Assets & Procurement Management:**
   - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
-    - Added `Role.LIBRARIAN`.
-    - Added permissions: `LIBRARY_VIEW`, `LIBRARY_MANAGE`, `BOOK_LEND`, `BOOK_RETURN`, `LIBRARY_FINE_MANAGE`.
-    - Mapped permissions to `PRINCIPAL`, `CAMPUS_ADMIN`, `LIBRARIAN`, `TEACHER`, `STUDENT`, `PARENT`.
-    - Domain types & DTOs: `BookTitleDto`, `BookCopyDto`, `BookLoanDto`, `BookFineReceiptDto`, `CreateBookTitleDto`, `AddBookCopyDto`, `IssueBookLoanDto`, `ReturnBookLoanDto`.
+    - Added `Role.ESTATE_MANAGER`.
+    - Added permissions: `INVENTORY_VIEW`, `INVENTORY_MANAGE`, `ASSET_ACQUIRE`, `ASSET_TRANSFER`, `ASSET_MAINTAIN`, `ASSET_DISPOSE`, `ASSET_AUDIT`, `DEPRECIATION_POST`.
+    - Mapped permissions to `PRINCIPAL`, `CAMPUS_ADMIN`, `ACCOUNTS_OFFICER`, `ESTATE_MANAGER`, `TEACHER`.
+    - Domain types & DTOs: `AssetDto`, `CreateAssetDto`, `TransferAssetDto`, `LogMaintenanceDto`, `RunDepreciationDto`, `RecordAuditDto`.
   - **Database & Prisma Schema (`apps/api/prisma`):**
-    - Added models: `BookTitle`, `BookCopy`, `BookLoan`.
-    - Enums: `BookCategoryEnum` (PCTB_TEXTBOOK, URDU_LITERATURE, ENGLISH_LITERATURE, ISLAMIC_STUDIES, SCIENCE_REFERENCE, GENERAL_KNOWLEDGE), `BookCopyStatusEnum`, `BookLoanStatusEnum`, `BorrowerTypeEnum`.
-    - PostgreSQL Row-Level Security (RLS) policies on `book_titles` and `book_loans`.
+    - Added models: `Asset`, `AssetTransfer`, `AssetMaintenance`, `AssetAudit`.
+    - Enums: `AssetCategoryEnum`, `AssetConditionEnum`, `AssetStatusEnum`.
+    - PostgreSQL Row-Level Security (RLS) policies on `assets` and `asset_audits`.
   - **Backend API & Service (`@school-os/api`):**
-    - `LibraryService`:
-      - Catalog management with PCTB syllabus classification, DDC numbers, and shelf locations.
-      - Accession Barcode Registry (`ACC-BC-2026-XXXX` for Boys Campus, `ACC-GC-2026-XXXX` for Girls Campus) with Code-39 barcode strings.
-      - Circulation desk with borrower loan quota limits: Maximum 2 books for students (14 days), maximum 5 books for faculty (30 days).
-      - Overdue fine calculation at Rs. 10.00/day (1,000 integer Paisa/day).
-      - Balanced Double-Entry General Ledger journal posting for collected fines and replacement costs: Debit `1010-CASH` == Credit `4040-LIBRARY-FINES`.
-    - `LibraryController`: 6 REST endpoints guarded by JWT and RBAC.
-    - 8 unit tests in `library.service.spec.ts` (92 total unit tests passing monorepo-wide).
-  - **Web Portal Library Hub (`apps/web/src/app/library/page.tsx`):**
+    - `InventoryService`:
+      - Sequence asset tag generator: `LCPHS-<CAMPUS_CODE>-<CAT_CODE>-<XXXX>` (e.g. `LCPHS-BC-IT-0042`, `LCPHS-BC-SCI-0010`).
+      - QR Code payload generator for physical label stickers.
+      - Optional procurement capitalization with balanced General Ledger journal entry (Debit `1510-IT-HARDWARE` / `1520-LAB-EQUIPMENT` / `1500-FURNITURE-EQUIPMENT` vs Credit `1010-CASH`).
+      - Custody and room transfer trail with `AssetTransfer` logging.
+      - Maintenance repair logging with optional GL expense posting (Debit `5050-REPAIRS-MAINT` vs Credit `1010-CASH`).
+      - Deterministic Straight-Line monthly depreciation engine with balanced double-entry GL posting: Debit `5040-DEPRECIATION-EXP` == Credit `1590-ACCUM-DEPRECIATION`.
+      - Physical room stock audit with missing asset detection and condition tracking.
+    - `InventoryController`: 10 REST endpoints guarded by JWT and RBAC.
+    - 6 unit tests in `inventory.service.spec.ts` (98 total unit tests passing monorepo-wide).
+  - **Web Portal Inventory Hub (`apps/web/src/app/inventory/page.tsx`):**
     - 4 operational tabs:
-      1. **📚 Catalog & Inventory**: Filter by Category / Grade / Search, stock availability badge, and "Add Book Title" modal.
-      2. **🔄 Circulation Desk**: Quick Checkout (Issue Loan) with borrower quota check and Quick Checkin (Return Loan) with overdue fine assessment.
-      3. **⏰ Active & Overdue Loans**: Loans registry with overdue countdown pills and fine amounts.
-      4. **🏷️ Accession Barcodes & Labels**: Printable Code-39 barcode labels for book covers.
+      1. **🏢 Asset Catalog & QR Tags**: Filter by Category / Campus / Condition / Search, live Net Book Value calculations, and printable thermal QR sticker modal.
+      2. **🔄 Room Transfers**: Inter-room movement audit trail showing from room → to room, authorized by, and reason.
+      3. **🛠️ Maintenance & Repairs**: Servicing logs with vendor, cost in PKR, and GL journal balancing reference.
+      4. **📊 Depreciation & Room Audit**: Straight-Line monthly depreciation runner and physical room stock audit checklist.
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
-    - Added 9th workspace tab: `📚 Library` featuring borrower loan quota status (1/2), overdue warning card (`PCTB Biology Grade 9`, Due 15-Nov, Fine: Rs. 60), catalog search, and 1-tap book reservation.
+    - Added 10th workspace tab: `🏢 Assets` featuring quick QR barcode scanner simulator, assigned laboratory equipment cards with Net Book Value, and 1-tap maintenance repair reporting.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 92 automated unit tests passing across `@school-os/api` (84 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 98 automated unit tests passing across `@school-os/api` (90 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 14: Campus Inventory, Assets & Procurement Management)
-1. **Asset Master & Campus Categorization:**
-   - Classrooms (desks, whiteboards, ceiling fans, PA speakers), IT Labs (Core i5/i7 PCs, UPS, projectors), Science Labs (microscopes, glassware, Bunsen burners), Sports Equipment.
-2. **Asset Tagging & QR Verification:**
-   - Unique asset codes (`LCPHS-BC-IT-0042`), room allocation, and condition audits.
-3. **Depreciation & Procurement General Ledger:**
-   - Fixed asset purchase entries (`1500-FURNITURE-EQUIPMENT` vs `1010-CASH`), annual straight-line depreciation expense posting (`5040-DEPRECIATION-EXP` vs `1590-ACCUM-DEPRECIATION`).
+## Next Steps (Sprint 15: Student Admissions Lifecycle, Merit Lists & Entrance Assessment)
+1. **Application Intake & Document Verification:**
+   - Online and in-person registration, NADRA B-Form verification, previous school leaving certificate (SLC) upload, and Cantonment board domicile validation.
+2. **Entrance Assessment & Merit List Generation:**
+   - Written test scheduling (English, Urdu, Math, Science for Grade 1-9; Kindergarten interaction for Playgroup/Prep).
+   - Weighted score calculation, automated merit list generation, and interview scheduling.
+3. **Enrollment Conversion & Admission Challan Invariant:**
+   - 1-click admission confirmation minting Student ID (`LCPHS-2026-XXXX`) and auto-generating Admission Fee Challan with security deposit posting to General Ledger (`1010-CASH` vs `2030-SECURITY-DEPOSITS-PAYABLE` + `4020-ADMISSION-REVENUE`).
 
 ---
 
