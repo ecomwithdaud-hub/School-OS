@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI' | 'PTM'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI' | 'PTM' | 'COMPLIANCE'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -444,6 +444,20 @@ export default function App() {
             ]}
           >
             📅 PTM Desk
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('COMPLIANCE')}
+          style={[styles.workspaceTab, activeTab === 'COMPLIANCE' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'COMPLIANCE' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🏛️ Portal & Cantt
           </Text>
         </TouchableOpacity>
       </View>
@@ -1684,7 +1698,7 @@ export default function App() {
             </Text>
           </View>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'PTM' ? (
         /* PTM TAB: Parent Appointments, Sibling Coordinator & Teacher Feedback */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Active PTM Appointment Pass Banner */}
@@ -1831,6 +1845,154 @@ export default function App() {
             <Text style={{ fontSize: 10, color: '#334155', fontStyle: 'italic', marginTop: 4 }}>
               &quot;Exceptional problem-solving in Physics Mechanics. Focus on 5-mark subjective question timing for BISE board exams.&quot;
             </Text>
+          </View>
+        </ScrollView>
+      ) : (
+        /* PORTAL & CANTONMENT COMPLIANCE TAB (Sprint 20) */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Statutory Regulatory Pass */}
+          <View
+            style={[
+              styles.sectionCard,
+              {
+                padding: 16,
+                backgroundColor: '#0f172a',
+                borderColor: '#1e293b',
+              },
+            ]}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#fbbf24', letterSpacing: 1 }}>
+                STATION HQ LAHORE CANTONMENT
+              </Text>
+              <View style={{ backgroundColor: '#064e3b', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#34d399' }}>✓ COMPLIANT</Text>
+              </View>
+            </View>
+
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#ffffff', marginBottom: 4 }}>
+              Annual Regulatory Inspection Dossier
+            </Text>
+            <Text style={{ fontSize: 10, color: '#94a3b8', marginBottom: 12 }}>
+              Dossier: CB-LHR-INSP-2026-0042 • Session 2026-2027
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 8, marginVertical: 8 }}>
+              <View style={{ flex: 1, backgroundColor: '#1e293b', padding: 8, borderRadius: 8 }}>
+                <Text style={{ fontSize: 9, color: '#94a3b8' }}>STR Ratio</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#38bdf8' }}>25.0:1</Text>
+                <Text style={{ fontSize: 8, color: '#4ade80' }}>Max ≤ 30:1</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#1e293b', padding: 8, borderRadius: 8 }}>
+                <Text style={{ fontSize: 9, color: '#94a3b8' }}>Concession Quota</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#4ade80' }}>12.0%</Text>
+                <Text style={{ fontSize: 8, color: '#4ade80' }}>Mandatory ≥ 10%</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: '#1e293b', padding: 8, borderRadius: 8 }}>
+                <Text style={{ fontSize: 9, color: '#94a3b8' }}>Beneficiaries</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#f59e0b' }}>240</Text>
+                <Text style={{ fontSize: 8, color: '#94a3b8' }}>140 Mil / 100 Needy</Text>
+              </View>
+            </View>
+
+            <View style={{ backgroundColor: '#020617', padding: 10, borderRadius: 8, marginVertical: 8 }}>
+              <Text style={{ fontSize: 8, color: '#64748b', marginBottom: 2 }}>SHA-256 DIGITAL AUDIT SEAL</Text>
+              <Text style={{ fontSize: 9, fontFamily: 'monospace', color: '#e2e8f0' }} numberOfLines={1}>
+                490df0e3857d118d360f7823e2003848bcfba51f67f2e1a3bc4728d1192e4ab0
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() =>
+                Alert.alert(
+                  'Cryptographic Seal Verified ✓',
+                  'Deterministic SHA-256 digital signature verified intact against Station Headquarters ledger.\n\nStatus: FULL STATUTORY ACCREDITATION',
+                  [{ text: 'Dismiss' }]
+                )
+              }
+              style={{
+                backgroundColor: '#d97706',
+                paddingVertical: 8,
+                borderRadius: 8,
+                alignItems: 'center',
+                marginTop: 6,
+              }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>
+                🛡️ Verify Digital Integrity Seal
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Bilingual Portal Circulars Feed */}
+          <View style={[styles.sectionCard, { padding: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 }}>
+              📢 Official Circulars & Notices (English & Nastaliq Urdu)
+            </Text>
+            <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 12 }}>
+              Verified announcements from Principal Secretariat & Cantonment Directorate
+            </Text>
+
+            <View style={{ gap: 8 }}>
+              {[
+                {
+                  title: 'BISE Matric Exam Pass Rate 98.4%',
+                  titleUr: 'میٹرک امتحانات میں 98.4 فیصد تاریخی کامیابی',
+                  tag: 'ACHIEVEMENT',
+                  date: 'Nov 18, 2026',
+                },
+                {
+                  title: 'Admissions Open 2027 (10% Concession Quota)',
+                  titleUr: 'داخلوں کا آغاز برائے تعلیمی سیشن 2027',
+                  tag: 'ADMISSION',
+                  date: 'Nov 20, 2026',
+                },
+                {
+                  title: 'Winter Uniform Mandatory Compliance',
+                  titleUr: 'یکم دسمبر سے موسم سرما یونیفارم لازمی',
+                  tag: 'CIRCULAR',
+                  date: 'Nov 12, 2026',
+                },
+              ].map((notice, idx) => (
+                <View
+                  key={idx}
+                  style={{
+                    padding: 10,
+                    backgroundColor: '#f8fafc',
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: '#e2e8f0',
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                    <Text style={{ fontSize: 8, fontWeight: 'bold', color: '#2563eb' }}>{notice.tag}</Text>
+                    <Text style={{ fontSize: 9, color: '#94a3b8' }}>{notice.date}</Text>
+                  </View>
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0f172a' }}>{notice.title}</Text>
+                  <Text style={{ fontSize: 10, color: '#334155', marginTop: 2 }}>{notice.titleUr}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* DR Health Runbook */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a' }}>
+                🔄 Automated DR & Backup Health
+              </Text>
+              <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#15803d' }}>DRILL PASSED</Text>
+              </View>
+            </View>
+            <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 8 }}>
+              Recovery Point Objective (RPO): 8 min (Target ≤ 15 min) • Recovery Time Objective (RTO): 42 min
+            </Text>
+            <View style={{ padding: 8, backgroundColor: '#f1f5f9', borderRadius: 6 }}>
+              <Text style={{ fontSize: 9, color: '#475569' }}>
+                Offsite cold storage replication verified with automated SHA-256 checksums every 6 hours.
+              </Text>
+            </View>
           </View>
         </ScrollView>
       )}

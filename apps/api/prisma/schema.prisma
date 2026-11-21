@@ -58,6 +58,9 @@ model School {
   ptmSessions           PtmSession[]
   ptmSlots              PtmSlot[]
   ptmFeedbacks          PtmFeedback[]
+  cmsArticles           CmsArticle[]
+  campusFacilities      CampusFacility[]
+  cantonmentComplianceLogs CantonmentComplianceLog[]
 
   @@map("schools")
 }
@@ -110,6 +113,9 @@ model Campus {
   ptmSessions           PtmSession[]
   ptmSlots              PtmSlot[]
   ptmFeedbacks          PtmFeedback[]
+  cmsArticles           CmsArticle[]
+  campusFacilities      CampusFacility[]
+  cantonmentComplianceLogs CantonmentComplianceLog[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -2344,4 +2350,120 @@ model PtmFeedback {
   @@index([schoolId, campusId])
   @@index([studentId, teacherId])
   @@map("ptm_feedbacks")
+}
+
+enum CmsArticleStatusEnum {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CmsArticleCategoryEnum {
+  NEWS
+  CIRCULAR
+  EVENT
+  ADMISSION
+  ACHIEVEMENT
+  FACILITY
+  NOTICE
+}
+
+enum FacilityTypeEnum {
+  SCIENCE_LAB
+  COMPUTER_LAB
+  LIBRARY
+  SPORTS_GROUND
+  HOSTEL
+  AUDITORIUM
+  CAFETERIA
+  CLINIC
+}
+
+enum ComplianceStatusEnum {
+  COMPLIANT
+  CONDITIONAL_APPROVAL
+  NON_COMPLIANT
+}
+
+model CmsArticle {
+  id            String                 @id @default(uuid()) @db.Uuid
+  schoolId      String                 @map("school_id") @db.Uuid
+  campusId      String?                @map("campus_id") @db.Uuid
+  slug          String                 @unique(map: "unique_cms_article_slug") @db.VarChar(120)
+  titleEn       String                 @map("title_en") @db.VarChar(200)
+  titleUr       String                 @map("title_ur") @db.VarChar(200)
+  excerptEn     String?                @map("excerpt_en") @db.VarChar(500)
+  excerptUr     String?                @map("excerpt_ur") @db.VarChar(500)
+  contentEn     String                 @map("content_en") @db.Text
+  contentUr     String                 @map("content_ur") @db.Text
+  category      CmsArticleCategoryEnum @default(NEWS)
+  status        CmsArticleStatusEnum   @default(PUBLISHED)
+  isPinned      Boolean                @default(false) @map("is_pinned")
+  coverImageUrl String?                @map("cover_image_url") @db.VarChar(255)
+  publishedAt   DateTime?              @map("published_at")
+  authorId      String                 @map("author_id") @db.Uuid
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus? @relation(fields: [campusId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, campusId])
+  @@index([category, status])
+  @@map("cms_articles")
+}
+
+model CampusFacility {
+  id              String           @id @default(uuid()) @db.Uuid
+  schoolId        String           @map("school_id") @db.Uuid
+  campusId        String           @map("campus_id") @db.Uuid
+  nameEn          String           @map("name_en") @db.VarChar(150)
+  nameUr          String           @map("name_ur") @db.VarChar(150)
+  descriptionEn   String           @map("description_en") @db.VarChar(500)
+  descriptionUr   String           @map("description_ur") @db.VarChar(500)
+  facilityType    FacilityTypeEnum @map("facility_type")
+  capacity        Int              @default(30)
+  safetyCertified Boolean          @default(true) @map("safety_certified")
+  lastInspectedAt DateTime         @default(now()) @map("last_inspected_at")
+  photos          String[]         @default([])
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@map("campus_facilities")
+}
+
+model CantonmentComplianceLog {
+  id                           String               @id @default(uuid()) @db.Uuid
+  schoolId                     String               @map("school_id") @db.Uuid
+  campusId                     String?              @map("campus_id") @db.Uuid
+  academicYear                 String               @map("academic_year") @db.VarChar(20)
+  inspectionDate               String               @map("inspection_date") @db.VarChar(20)
+  totalEnrolledStudents        Int                  @map("total_enrolled_students")
+  boysCampusEnrolled           Int                  @map("boys_campus_enrolled")
+  girlsCampusEnrolled          Int                  @map("girls_campus_enrolled")
+  totalFacultyMembers          Int                  @map("total_faculty_members")
+  studentTeacherRatio          Float                @map("student_teacher_ratio")
+  strCompliant                 Boolean              @map("str_compliant")
+  totalConcessionBeneficiaries Int                  @map("total_concession_beneficiaries")
+  militaryWardBeneficiaries    Int                  @map("military_ward_beneficiaries")
+  needyOrphanBeneficiaries     Int                  @map("needy_orphan_beneficiaries")
+  concessionQuotaPercentage    Float                @map("concession_quota_percentage")
+  concessionQuotaCompliant     Boolean              @map("concession_quota_compliant")
+  fireSafetyCertified          Boolean              @map("fire_safety_certified")
+  buildingFitnessCertified     Boolean              @map("building_fitness_certified")
+  complianceStatus             ComplianceStatusEnum @map("compliance_status")
+  digitalSealHash              String               @map("digital_seal_hash") @db.VarChar(64)
+  generatedBy                  String               @map("generated_by") @db.VarChar(150)
+  generatedAt                  DateTime             @default(now()) @map("generated_at")
+
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus? @relation(fields: [campusId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, campusId])
+  @@index([academicYear])
+  @@map("cantonment_compliance_logs")
 }

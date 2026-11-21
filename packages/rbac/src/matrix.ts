@@ -11,6 +11,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ATTENDANCE_VIEW,
     Permission.LEDGER_VIEW,
     Permission.ANNOUNCEMENT_VIEW,
+    Permission.COMPLIANCE_VIEW,
   ],
 
   [Role.PRINCIPAL]: [
@@ -103,6 +104,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PTM_SCHEDULE,
     Permission.PTM_BOOK,
     Permission.PTM_FEEDBACK,
+    Permission.CMS_MANAGE,
+    Permission.COMPLIANCE_VIEW,
+    Permission.COMPLIANCE_GENERATE,
+    Permission.SYSTEM_BACKUP_EXECUTE,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -141,6 +146,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PTM_SCHEDULE,
     Permission.PTM_BOOK,
     Permission.PTM_FEEDBACK,
+    Permission.CMS_MANAGE,
+    Permission.COMPLIANCE_VIEW,
+    Permission.COMPLIANCE_GENERATE,
   ],
 
   [Role.ACADEMIC_COORDINATOR]: [
@@ -254,6 +262,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PTM_SCHEDULE,
     Permission.PTM_BOOK,
     Permission.PTM_FEEDBACK,
+    Permission.CMS_MANAGE,
+    Permission.COMPLIANCE_VIEW,
+    Permission.COMPLIANCE_GENERATE,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -330,6 +341,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PTM_SCHEDULE,
     Permission.PTM_BOOK,
     Permission.PTM_FEEDBACK,
+    Permission.CMS_MANAGE,
+    Permission.COMPLIANCE_VIEW,
+    Permission.COMPLIANCE_GENERATE,
   ],
 
   [Role.TEACHER]: [
@@ -354,6 +368,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.SUBSTITUTION_VIEW,
     Permission.PTM_VIEW,
     Permission.PTM_FEEDBACK,
+    Permission.COMPLIANCE_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -380,6 +395,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_VIEW,
     Permission.PTM_VIEW,
     Permission.PTM_BOOK,
+    Permission.COMPLIANCE_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -401,6 +417,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ENDOWMENT_DONATE,
     Permission.ENDOWMENT_VIEW,
     Permission.PTM_VIEW,
+    Permission.COMPLIANCE_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [

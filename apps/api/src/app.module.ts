@@ -23,6 +23,7 @@ import { TimetableModule } from './modules/timetable/timetable.module';
 import { HostelModule } from './modules/hostel/hostel.module';
 import { AlumniModule } from './modules/alumni/alumni.module';
 import { PtmModule } from './modules/ptm/ptm.module';
+import { ComplianceModule } from './modules/compliance/compliance.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -53,6 +54,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     HostelModule,
     AlumniModule,
     PtmModule,
+    ComplianceModule,
   ],
   providers: [
     PrismaService,

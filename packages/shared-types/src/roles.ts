@@ -155,6 +155,12 @@ export enum Permission {
   PTM_BOOK = 'ptm:book',
   PTM_FEEDBACK = 'ptm:feedback',
 
+  // Multilingual CMS, Public Portal & Cantonment Board Compliance
+  CMS_MANAGE = 'cms:manage',
+  COMPLIANCE_VIEW = 'compliance:view',
+  COMPLIANCE_GENERATE = 'compliance:generate',
+  SYSTEM_BACKUP_EXECUTE = 'system_backup:execute',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

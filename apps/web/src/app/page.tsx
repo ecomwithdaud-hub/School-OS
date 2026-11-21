@@ -323,6 +323,32 @@ export default function HomePage() {
                 Term PTM session planner, multi-child sibling slot coordinator, zero-collision booking & teacher academic feedback desk.
               </p>
             </Link>
+
+            <Link
+              href="/public"
+              className="group p-4 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-white hover:border-blue-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-blue-600 group-hover:text-blue-700">
+                Sprint 20 • Public Portal
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Multilingual CMS & School Portal</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Bilingual Urdu Nastaliq RTL & English public portal, facilities showcase, official circulars, and transparent notices.
+              </p>
+            </Link>
+
+            <Link
+              href="/compliance"
+              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
+                Sprint 20 • Cantt Compliance
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Cantonment Board Annual Compliance & DR</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Mandatory 10% fee concession quota, student-teacher ratio ≤ 30:1, SHA-256 cryptographic inspection seal & DR runbook drill.
+              </p>
+            </Link>
           </div>
         </div>
 

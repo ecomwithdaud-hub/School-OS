@@ -575,6 +575,54 @@ CREATE POLICY campus_isolation_ptm_feedbacks ON "ptm_feedbacks"
     )
   );
 
+ALTER TABLE "cms_articles" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_cms_articles ON "cms_articles";
+CREATE POLICY campus_isolation_cms_articles ON "cms_articles"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      campus_id IS NULL
+      OR current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "campus_facilities" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_campus_facilities ON "campus_facilities";
+CREATE POLICY campus_isolation_campus_facilities ON "campus_facilities"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "cantonment_compliance_logs" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_cantonment_compliance_logs ON "cantonment_compliance_logs";
+CREATE POLICY campus_isolation_cantonment_compliance_logs ON "cantonment_compliance_logs"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      campus_id IS NULL
+      OR current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 
 
 
