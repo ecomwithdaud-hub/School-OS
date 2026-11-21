@@ -31,6 +31,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
     Permission.CHAT_MODERATE,
+    Permission.GATE_PASS_CREATE,
+    Permission.GATE_PASS_VERIFY,
+    Permission.GATE_LOG_VIEW,
+    Permission.GATE_LOG_MANAGE,
+    Permission.SECURITY_ALERT_MANAGE,
     Permission.AUDIT_VIEW,
   ],
 
@@ -65,6 +70,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
     Permission.CHAT_MODERATE,
+    Permission.GATE_PASS_CREATE,
+    Permission.GATE_PASS_VERIFY,
+    Permission.GATE_LOG_VIEW,
+    Permission.GATE_LOG_MANAGE,
+    Permission.SECURITY_ALERT_MANAGE,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -89,6 +99,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
     Permission.CHAT_MODERATE,
+    Permission.GATE_PASS_CREATE,
+    Permission.GATE_LOG_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -98,6 +110,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ANNOUNCEMENT_VIEW,
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
+    Permission.GATE_PASS_CREATE,
+    Permission.GATE_LOG_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -114,5 +128,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   [Role.GATE_GUARD]: [
     Permission.CAMPUS_VIEW,
     Permission.STUDENT_VIEW,
+    Permission.GATE_PASS_VERIFY,
+    Permission.GATE_LOG_VIEW,
+    Permission.GATE_LOG_MANAGE,
+    Permission.SECURITY_ALERT_MANAGE,
   ],
 };

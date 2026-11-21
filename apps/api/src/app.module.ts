@@ -11,6 +11,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { FinanceModule } from './modules/finance/finance.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { GateModule } from './modules/gate/gate.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -29,6 +30,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     FinanceModule,
     AnnouncementsModule,
     ChatModule,
+    GateModule,
   ],
   providers: [
     PrismaService,

@@ -125,7 +125,7 @@ export default function HomePage() {
               Phase 2: Operations & Engagement Modules
             </h3>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Sprint 6 Active
+              Sprints 6 & 7 Active
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -139,6 +139,19 @@ export default function HomePage() {
               <div className="text-sm font-bold text-slate-900 mt-1">Zero-WhatsApp Chat</div>
               <p className="text-xs text-slate-500 mt-1">
                 Moderated class channels, teachers-only mode & office hours.
+              </p>
+            </Link>
+
+            <Link
+              href="/gate"
+              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 7
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Gate & Pickup Security</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Digital pickup QR passes, visitor logging & identity verification.
               </p>
             </Link>
           </div>

@@ -50,6 +50,13 @@ export enum Permission {
   CHAT_MESSAGE_SEND = 'chat_message:send',
   CHAT_MODERATE = 'chat:moderate',
 
+  // Gate Security & Visitor Operations
+  GATE_PASS_CREATE = 'gate_pass:create',
+  GATE_PASS_VERIFY = 'gate_pass:verify',
+  GATE_LOG_VIEW = 'gate_log:view',
+  GATE_LOG_MANAGE = 'gate_log:manage',
+  SECURITY_ALERT_MANAGE = 'security_alert:manage',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

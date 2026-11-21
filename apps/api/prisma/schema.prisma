@@ -28,6 +28,7 @@ model School {
   journalEntries   JournalEntry[]
   auditLogs        AuditLog[]
   chatRooms        ChatRoom[]
+  gatePasses       GatePass[]
 
   @@map("schools")
 }
@@ -52,6 +53,9 @@ model Campus {
   staffProfiles    StaffProfile[]
   challans         Challan[]
   chatRooms        ChatRoom[]
+  gatePasses       GatePass[]
+  gateLogs         GateLog[]
+  securityAlerts   SecurityAlert[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -113,6 +117,9 @@ model User {
   chatParticipants ChatParticipant[]
   chatMessages     ChatMessage[]
   messageReports   MessageReport[]   @relation("UserReports")
+  verifiedGatePasses GatePass[]      @relation("VerifiedPasses")
+  loggedGateLogs     GateLog[]       @relation("LoggedGateLogs")
+  securityAlerts     SecurityAlert[] @relation("LoggedSecurityAlerts")
 
   @@unique([schoolId, phone])
   @@map("users")
@@ -211,6 +218,7 @@ model Family {
   students          Student[]
   authorizedPickups AuthorizedPickup[]
   challans          Challan[]
+  gatePasses        GatePass[]
 
   @@map("families")
 }
@@ -273,6 +281,8 @@ model Student {
   studentGuardians StudentGuardian[]
   enrollments      Enrollment[]
   challans         Challan[]
+  gatePasses       GatePass[]
+  gateLogs         GateLog[]
 
   @@unique([schoolId, admissionNo])
   @@index([familyId])
@@ -307,6 +317,7 @@ model AuthorizedPickup {
   createdAt      DateTime  @default(now()) @map("created_at")
 
   family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  gatePasses GatePass[]
 
   @@map("authorized_pickups")
 }
@@ -816,4 +827,109 @@ model MessageReport {
   reportedByUser User        @relation("UserReports", fields: [reportedByUserId], references: [id], onDelete: Cascade)
 
   @@map("message_reports")
+}
+
+// ==========================================
+// 11. CAMPUS GATE SECURITY & VISITOR PASSES
+// ==========================================
+
+enum GatePassType {
+  DISMISSAL_PICKUP
+  EARLY_LEAVE
+  VISITOR
+}
+
+enum GatePassStatus {
+  ACTIVE
+  USED
+  EXPIRED
+  REVOKED
+}
+
+enum SecurityAlertType {
+  MISMATCH_PICKUP
+  EXPIRED_PASS
+  UNAUTHORIZED_ENTRY
+  REPEATED_FAILED_SCANS
+}
+
+enum AlertResolutionStatus {
+  PENDING
+  INVESTIGATED
+  RESOLVED
+}
+
+model GatePass {
+  id                 String         @id @default(uuid()) @db.Uuid
+  schoolId           String         @map("school_id") @db.Uuid
+  campusId           String         @map("campus_id") @db.Uuid
+  studentId          String?        @map("student_id") @db.Uuid
+  familyId           String?        @map("family_id") @db.Uuid
+  authorizedPickupId String?        @map("authorized_pickup_id") @db.Uuid
+  passType           GatePassType   @default(DISMISSAL_PICKUP) @map("pass_type")
+  status             GatePassStatus @default(ACTIVE)
+  passCode           String         @unique @map("pass_code") @db.VarChar(100)
+  reason             String?        @db.Text
+  validFrom          DateTime       @default(now()) @map("valid_from")
+  validUntil         DateTime       @map("valid_until")
+  usedAt             DateTime?      @map("used_at")
+  verifiedByUserId   String?        @map("verified_by_user_id") @db.Uuid
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  school           School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus           Campus            @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  student          Student?          @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  family           Family?           @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  authorizedPickup AuthorizedPickup? @relation(fields: [authorizedPickupId], references: [id], onDelete: SetNull)
+  verifiedByUser   User?             @relation("VerifiedPasses", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  gateLogs         GateLog[]
+
+  @@index([campusId, status, validUntil])
+  @@map("gate_passes")
+}
+
+model GateLog {
+  id             String    @id @default(uuid()) @db.Uuid
+  schoolId       String    @map("school_id") @db.Uuid
+  campusId       String    @map("campus_id") @db.Uuid
+  visitorName    String    @map("visitor_name") @db.VarChar(150)
+  cnic           String?   @db.VarChar(50)
+  phone          String?   @db.VarChar(20)
+  purpose        String    @db.VarChar(255)
+  timeIn         DateTime  @default(now()) @map("time_in")
+  timeOut        DateTime? @map("time_out")
+  vehicleNo      String?   @map("vehicle_no") @db.VarChar(50)
+  studentId      String?   @map("student_id") @db.Uuid
+  passId         String?   @map("pass_id") @db.Uuid
+  loggedByUserId String    @map("logged_by_user_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  campus       Campus    @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  student      Student?  @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  pass         GatePass? @relation(fields: [passId], references: [id], onDelete: SetNull)
+  loggedByUser User      @relation("LoggedGateLogs", fields: [loggedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([campusId, timeIn])
+  @@map("gate_logs")
+}
+
+model SecurityAlert {
+  id               String                @id @default(uuid()) @db.Uuid
+  schoolId         String                @map("school_id") @db.Uuid
+  campusId         String                @map("campus_id") @db.Uuid
+  alertType        SecurityAlertType     @map("alert_type")
+  details          String                @db.Text
+  status           AlertResolutionStatus @default(PENDING)
+  loggedByUserId   String                @map("logged_by_user_id") @db.Uuid
+  resolvedByUserId String?               @map("resolved_by_user_id") @db.Uuid
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+
+  campus       Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  loggedByUser User   @relation("LoggedSecurityAlerts", fields: [loggedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([campusId, status, createdAt])
+  @@map("security_alerts")
 }

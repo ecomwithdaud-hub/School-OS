@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -70,6 +70,18 @@ export default function App() {
       time: '11:15 AM',
     },
   ]);
+
+  // Gate Security state
+  const [passInput, setPassInput] = useState('');
+  const [scannedPass, setScannedPass] = useState<{
+    code: string;
+    studentName: string;
+    admissionNo: string;
+    gradeSection: string;
+    pickupName: string;
+    relation: string;
+    cnic: string;
+  } | null>(null);
 
   const toggleStatus = (id: string) => {
     setRoster((prev) =>
@@ -134,6 +146,55 @@ export default function App() {
     setChatInput('');
   };
 
+  const handleLookupPass = () => {
+    if (!passInput.trim()) {
+      // Load sample
+      setScannedPass({
+        code: 'LCPHS-GP-98A1B2',
+        studentName: 'Zain Ali Tariq',
+        admissionNo: 'LCPHS-B-101',
+        gradeSection: 'Grade 9 - A',
+        pickupName: 'Tariq Ali',
+        relation: 'Father',
+        cnic: '35201-1234567-1',
+      });
+      return;
+    }
+
+    if (passInput.trim().toUpperCase().includes('98A1B2')) {
+      setScannedPass({
+        code: 'LCPHS-GP-98A1B2',
+        studentName: 'Zain Ali Tariq',
+        admissionNo: 'LCPHS-B-101',
+        gradeSection: 'Grade 9 - A',
+        pickupName: 'Tariq Ali',
+        relation: 'Father',
+        cnic: '35201-1234567-1',
+      });
+    } else {
+      Alert.alert('Scan Result', `Pass code "${passInput}" not found or expired.`);
+      setScannedPass(null);
+    }
+  };
+
+  const handleGrantGateEntry = () => {
+    Alert.alert(
+      'Entry Verified',
+      `✓ Pass marked as USED. Entry granted for ${scannedPass?.pickupName} to pick up ${scannedPass?.studentName}. Gate movement logged.`
+    );
+    setScannedPass(null);
+    setPassInput('');
+  };
+
+  const handleRejectGateEntry = () => {
+    Alert.alert(
+      'Security Alert Raised',
+      `✕ Pass REVOKED. Mismatch security alert dispatched to Campus Admin. Child not released.`
+    );
+    setScannedPass(null);
+    setPassInput('');
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Top Bar & Connection Status */}
@@ -154,10 +215,13 @@ export default function App() {
 
       {/* Role Selector */}
       <View style={styles.roleContainer}>
-        {[Role.TEACHER, Role.PARENT, Role.CAMPUS_ADMIN].map((r) => (
+        {[Role.TEACHER, Role.PARENT, Role.CAMPUS_ADMIN, Role.GATE_GUARD].map((r) => (
           <TouchableOpacity
             key={r}
-            onPress={() => setActiveRole(r)}
+            onPress={() => {
+              setActiveRole(r);
+              if (r === Role.GATE_GUARD) setActiveTab('GATE');
+            }}
             style={[styles.roleTab, activeRole === r && styles.activeRoleTab]}
           >
             <Text style={[styles.roleTabText, activeRole === r && styles.activeRoleTabText]}>
@@ -167,7 +231,7 @@ export default function App() {
         ))}
       </View>
 
-      {/* Workspace Tabs: Attendance vs Native Chat */}
+      {/* Workspace Tabs: Attendance vs Native Chat vs Gate */}
       <View style={styles.workspaceTabBar}>
         <TouchableOpacity
           onPress={() => setActiveTab('ATTENDANCE')}
@@ -179,7 +243,7 @@ export default function App() {
               activeTab === 'ATTENDANCE' && styles.activeWorkspaceTabText,
             ]}
           >
-            📋 30-Sec Attendance
+            📋 Roll Call
           </Text>
         </TouchableOpacity>
 
@@ -193,7 +257,21 @@ export default function App() {
               activeTab === 'CHAT' && styles.activeWorkspaceTabText,
             ]}
           >
-            💬 Class Chat (Zero-WhatsApp)
+            💬 Class Chat
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('GATE')}
+          style={[styles.workspaceTab, activeTab === 'GATE' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'GATE' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🛡️ Gate Security
           </Text>
         </TouchableOpacity>
       </View>
@@ -273,7 +351,7 @@ export default function App() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'CHAT' ? (
         /* Native Chat Screen */
         <View style={styles.chatContainer}>
           <View style={styles.chatHeader}>
@@ -347,6 +425,86 @@ export default function App() {
             )}
           </View>
         </View>
+      ) : (
+        /* Gate Security Screen */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Gate Mode: Scan / Verify Pass</Text>
+            <Text style={styles.sectionSubtitle}>
+              LCPHS Main Entrance • Verify guardian identity against student record
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <TextInput
+                style={[styles.textInput, { flex: 1 }]}
+                placeholder="Scan or enter code (e.g. LCPHS-GP-98A1B2)"
+                placeholderTextColor="#94a3b8"
+                value={passInput}
+                onChangeText={setPassInput}
+                autoCapitalize="characters"
+              />
+              <TouchableOpacity
+                style={styles.sendButton}
+                onPress={handleLookupPass}
+              >
+                <Text style={styles.sendButtonText}>Scan</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setPassInput('LCPHS-GP-98A1B2')}
+              style={{ marginTop: 8 }}
+            >
+              <Text style={{ fontSize: 11, color: '#4f46e5', fontWeight: '600' }}>
+                ⚡ Auto-fill sample pass: LCPHS-GP-98A1B2
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {scannedPass && (
+            <View style={[styles.sectionCard, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' }]}>
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#166534', marginBottom: 8 }}>
+                ✓ PASS VERIFICATION READY
+              </Text>
+
+              <View style={{ backgroundColor: '#ffffff', padding: 12, borderRadius: 10, marginBottom: 10 }}>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>STUDENT BEING PICKED UP</Text>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#0f172a', marginTop: 2 }}>
+                  {scannedPass.studentName}
+                </Text>
+                <Text style={{ fontSize: 12, color: '#475569' }}>
+                  Admission: {scannedPass.admissionNo} • {scannedPass.gradeSection}
+                </Text>
+              </View>
+
+              <View style={{ backgroundColor: '#ffffff', padding: 12, borderRadius: 10, marginBottom: 12 }}>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>AUTHORIZED PICKUP PERSON</Text>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#0f172a', marginTop: 2 }}>
+                  {scannedPass.pickupName} ({scannedPass.relation})
+                </Text>
+                <Text style={{ fontSize: 12, color: '#475569', fontFamily: 'monospace' }}>
+                  CNIC: {scannedPass.cnic}
+                </Text>
+              </View>
+
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={handleRejectGateEntry}
+                  style={{ flex: 1, backgroundColor: '#fee2e2', padding: 12, borderRadius: 10, alignItems: 'center' }}
+                >
+                  <Text style={{ color: '#991b1b', fontWeight: 'bold', fontSize: 12 }}>✕ Reject</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={handleGrantGateEntry}
+                  style={{ flex: 2, backgroundColor: '#16a34a', padding: 12, borderRadius: 10, alignItems: 'center' }}
+                >
+                  <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 12 }}>✓ Grant Entry</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        </ScrollView>
       )}
     </SafeAreaView>
   );
@@ -403,7 +561,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: '#ffffff',
-    gap: 8,
+    gap: 6,
     borderBottomWidth: 1,
     borderBottomColor: '#f1f5f9',
   },
@@ -418,7 +576,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary[600],
   },
   roleTabText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '600',
     color: '#475569',
   },
@@ -445,7 +603,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#e0e7ff',
   },
   workspaceTabText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     color: '#64748b',
   },
@@ -686,7 +844,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   textInput: {
-    flex: 1,
     backgroundColor: '#f1f5f9',
     paddingHorizontal: 12,
     paddingVertical: 10,
