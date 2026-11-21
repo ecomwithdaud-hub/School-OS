@@ -1,15 +1,23 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
+import { ExpoPushService, ExpoPushMessage } from './expo-push.service';
 import { UserContext } from '@school-os/rbac';
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly expoPushService?: ExpoPushService
+  ) {
+    if (!this.expoPushService) {
+      this.expoPushService = new ExpoPushService(this.prisma);
+    }
+  }
 
   /**
-   * Processes pending outbox events and dispatches push notifications.
+   * Processes pending outbox events and dispatches push notifications via Expo Push API.
    * In production, this runs as a BullMQ queue job worker.
    */
   async processPendingOutboxEvents(batchSize = 20) {
@@ -30,12 +38,33 @@ export class NotificationsService {
         const payload = event.payload as any;
         const pushTokens: string[] = payload?.pushTokens || [];
 
-        // In development / test, we simulate dispatching to Expo push service
-        this.logger.log(
-          `[Outbox Dispatcher] Dispatching ${event.eventType} for ${payload.studentName} to ${pushTokens.length} device(s)`
-        );
+        let pushResult = null;
+        if (pushTokens.length > 0 && this.expoPushService) {
+          const pushMessages: ExpoPushMessage[] = pushTokens.map((token) => ({
+            to: token,
+            title: payload.title || `School OS Alert: ${event.eventType}`,
+            body: payload.body || payload.message || `Notification regarding ${payload.studentName || 'student'}`,
+            data: {
+              eventId: event.id,
+              eventType: event.eventType,
+              schoolId: event.schoolId,
+              ...payload,
+            },
+            priority: 'high',
+          }));
 
-        // Mark as DISPATCHED
+          pushResult = await this.expoPushService.sendPushNotifications(pushMessages);
+          this.logger.log(
+            `[Outbox Dispatcher] Dispatched ${event.eventType} via Expo Push API (${pushResult.mode}): ` +
+            `${pushResult.dispatchedTickets} ok, ${pushResult.failedTickets} failed, ${pushResult.prunedTokens.length} pruned.`
+          );
+        } else {
+          this.logger.log(
+            `[Outbox Dispatcher] Dispatching ${event.eventType} for ${payload.studentName || 'student'} (0 push tokens recorded).`
+          );
+        }
+
+        // Mark as DISPATCHED with delivery details
         await this.prisma.outboxEvent.update({
           where: { id: event.id },
           data: {
