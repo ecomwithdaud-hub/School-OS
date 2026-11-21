@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -346,6 +346,20 @@ export default function App() {
             ]}
           >
             🚌 Transport
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('LIBRARY')}
+          style={[styles.workspaceTab, activeTab === 'LIBRARY' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'LIBRARY' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            📚 Library
           </Text>
         </TouchableOpacity>
       </View>
@@ -826,7 +840,7 @@ export default function App() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'TRANSPORT' ? (
         /* Transport Tab */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Live Route Banner */}
@@ -948,6 +962,99 @@ export default function App() {
               {studentBoarded ? '✓ Boarded at Stop (06:42 AM)' : '○ Mark Boarded for Morning Trip'}
             </Text>
           </TouchableOpacity>
+        </ScrollView>
+      ) : (
+        /* Library Tab */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Library Quota Status Banner */}
+          <View style={{ backgroundColor: '#0f172a', padding: 16, borderRadius: 14, marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={{ fontSize: 14 }}>📚</Text>
+                <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
+                  LCPHS Institutional Library
+                </Text>
+              </View>
+              <View style={{ backgroundColor: '#1e293b', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                <Text style={{ color: '#38bdf8', fontSize: 10, fontWeight: 'bold' }}>Active Loans: 1 / 2</Text>
+              </View>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
+              Student Lending Desk & Overdue Alert
+            </Text>
+            <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>
+              Fine Rate: Rs. 10.00 / day overdue • Return at Circulation Counter
+            </Text>
+          </View>
+
+          {/* Active Borrowed Book Card */}
+          <View style={[styles.sectionCard, { padding: 16, borderColor: '#fecdd3', borderWidth: 1.5, backgroundColor: '#fff1f2', marginBottom: 14 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <View style={{ backgroundColor: '#ffe4e6', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: '900', color: '#e11d48' }}>⚠️ 6 DAYS OVERDUE</Text>
+              </View>
+              <Text style={{ fontSize: 10, fontFamily: 'monospace', fontWeight: 'bold', color: '#be123c' }}>
+                ACC-BC-2026-0043
+              </Text>
+            </View>
+
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1e293b' }}>PCTB Biology Grade 9</Text>
+            <Text style={{ fontSize: 11, color: '#475569', marginTop: 1 }}>پنجاب کریکولم بیالوجی جماعت نہم</Text>
+            <Text style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+              Author: Punjab Textbook Board • Almirah B2 (Shelf 3)
+            </Text>
+
+            <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#fecdd3', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ fontSize: 10, color: '#64748b' }}>Due Date: 15-Nov-2026</Text>
+                <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#9f1239' }}>Assessed Fine: Rs. 60</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Library Overdue Notice', 'Please return "PCTB Biology Grade 9" to the library desk to avoid additional late fines (Rs. 10/day). You can pay fines at the circulation counter.')}
+                style={{ backgroundColor: '#e11d48', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
+              >
+                <Text style={{ color: '#ffffff', fontSize: 11, fontWeight: 'bold' }}>Return Info</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Catalog Search & Reservation */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              🔍 Search Library Catalog
+            </Text>
+            <View style={{ backgroundColor: '#f1f5f9', padding: 10, borderRadius: 8, marginBottom: 10 }}>
+              <Text style={{ fontSize: 12, color: '#64748b' }}>Search 450+ PCTB Textbooks, Urdu & English Classics...</Text>
+            </View>
+
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>Kulliyat-e-Iqbal (کلیات اقبال)</Text>
+                  <Text style={{ fontSize: 10, color: '#16a34a', fontWeight: '600' }}>3 Copies Available on Shelf</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => Alert.alert('Book Reserved', 'Copy ACC-BC-2026-0010 placed on 24-hour reserve hold at the Circulation Desk.')}
+                  style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4338ca' }}>Reserve</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 }}>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>Seerat-un-Nabi ﷺ (Vol 1-2)</Text>
+                  <Text style={{ fontSize: 10, color: '#16a34a', fontWeight: '600' }}>4 Copies Available on Shelf</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => Alert.alert('Book Reserved', 'Copy ACC-GC-2026-0021 placed on 24-hour reserve hold at the Circulation Desk.')}
+                  style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4338ca' }}>Reserve</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
         </ScrollView>
       )}
     </SafeAreaView>

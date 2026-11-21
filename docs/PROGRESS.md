@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 12 COMPLETE (Sprint 13 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 13 COMPLETE (Sprint 14 Ready)**
 
 ---
 
@@ -32,44 +32,50 @@
   - Over-The-Counter (OTC) cash desk with cash tendered/change calculator, printable cash receipt voucher (`CRV`), and balanced General Ledger journal entry (Debit `1010-CASH` vs Credit `1200-RECEIVABLES`).
   - Parent mobile receipt attachment simulator and Accounts Officer maker-checker verification queue.
 - **Sprint 12: School Transport, Fleet, Route Management & Conductor Trip Manifest:**
+  - Shared Types & RBAC (`TRANSPORT_MANAGER`, `DRIVER`, 6 permissions).
+  - Fleet registration, MVE fitness tracking, sequential stop network with zone-tiered fares, and seating capacity quotas.
+  - Digital student bus passes with QR code, and balanced GL journal posting for fuel/maintenance expenses (`5030-TRANSPORT-EXP` vs `1010-CASH`).
+  - 4-tab web portal transport hub and mobile transport workspace.
+- **Sprint 13: Library Management, Book Catalog & Circulation Desk:**
   - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
-    - Added `Role.TRANSPORT_MANAGER`, `Role.DRIVER`.
-    - Added permissions: `TRANSPORT_VIEW`, `TRANSPORT_MANAGE`, `ROUTE_MANAGE`, `VEHICLE_LOG_MANAGE`, `BUS_PASS_ISSUE`, `BUS_PASS_VIEW`.
-    - Domain DTOs: `VehicleDto`, `TransportRouteDto`, `RouteStopDto`, `StudentBusPassDto`, `VehicleExpenseDto`, `TripLogDto`, `MarkTripManifestDto`.
+    - Added `Role.LIBRARIAN`.
+    - Added permissions: `LIBRARY_VIEW`, `LIBRARY_MANAGE`, `BOOK_LEND`, `BOOK_RETURN`, `LIBRARY_FINE_MANAGE`.
+    - Mapped permissions to `PRINCIPAL`, `CAMPUS_ADMIN`, `LIBRARIAN`, `TEACHER`, `STUDENT`, `PARENT`.
+    - Domain types & DTOs: `BookTitleDto`, `BookCopyDto`, `BookLoanDto`, `BookFineReceiptDto`, `CreateBookTitleDto`, `AddBookCopyDto`, `IssueBookLoanDto`, `ReturnBookLoanDto`.
   - **Database & Prisma Schema (`apps/api/prisma`):**
-    - Added models: `Vehicle`, `TransportRoute`, `RouteStop`, `StudentTransportEnrollment`, `VehicleExpense`, `TransportTrip`.
-    - PostgreSQL Row-Level Security (RLS) policies on `vehicles`, `transport_routes`, `student_transport_enrollments`, and `vehicle_expenses`.
+    - Added models: `BookTitle`, `BookCopy`, `BookLoan`.
+    - Enums: `BookCategoryEnum` (PCTB_TEXTBOOK, URDU_LITERATURE, ENGLISH_LITERATURE, ISLAMIC_STUDIES, SCIENCE_REFERENCE, GENERAL_KNOWLEDGE), `BookCopyStatusEnum`, `BookLoanStatusEnum`, `BorrowerTypeEnum`.
+    - PostgreSQL Row-Level Security (RLS) policies on `book_titles` and `book_loans`.
   - **Backend API & Service (`@school-os/api`):**
-    - `TransportService`:
-      - Fleet registration and fitness expiry / MVE tracking.
-      - Sequential stop network definition with distance/zone-tiered monthly fares in integer Paisa (e.g. Zone 1: Rs. 2,500 = 250,000 Paisa).
-      - Strict vehicle seating capacity limit enforcement preventing over-allocation of bus passes.
-      - Digital student bus pass generator with QR verification payload and transactional outbox event.
-      - Balanced Double-Entry General Ledger journal posting for fuel and maintenance expenses: Debit `5030-TRANSPORT-EXP` == Credit `1010-CASH`.
-      - Driver/Conductor daily trip boarding manifest logging.
-    - `TransportController`: 8 REST endpoints guarded by JWT and RBAC.
-    - 8 unit tests in `transport.service.spec.ts` (84 total unit tests passing monorepo-wide).
-  - **Web Portal Transport Hub (`apps/web/src/app/transport/page.tsx`):**
+    - `LibraryService`:
+      - Catalog management with PCTB syllabus classification, DDC numbers, and shelf locations.
+      - Accession Barcode Registry (`ACC-BC-2026-XXXX` for Boys Campus, `ACC-GC-2026-XXXX` for Girls Campus) with Code-39 barcode strings.
+      - Circulation desk with borrower loan quota limits: Maximum 2 books for students (14 days), maximum 5 books for faculty (30 days).
+      - Overdue fine calculation at Rs. 10.00/day (1,000 integer Paisa/day).
+      - Balanced Double-Entry General Ledger journal posting for collected fines and replacement costs: Debit `1010-CASH` == Credit `4040-LIBRARY-FINES`.
+    - `LibraryController`: 6 REST endpoints guarded by JWT and RBAC.
+    - 8 unit tests in `library.service.spec.ts` (92 total unit tests passing monorepo-wide).
+  - **Web Portal Library Hub (`apps/web/src/app/library/page.tsx`):**
     - 4 operational tabs:
-      1. **🚌 Fleet & Vehicles Registry**: Vehicle cards (Isuzu 50-Seaters, Toyota Coasters, Hiace Vans), driver contact, fitness certificate countdown, and real-time seating capacity utilization bars.
-      2. **🗺️ Routes & Stop Network**: Interactive route timeline showing sequential stops (`RA Bazar`, `Saddar`, `Askari 10`, `Cavalry Ground`), AM/PM timings, and allocated student passengers.
-      3. **🎫 Student Bus Passes & Manifest**: Student transport registry, 1-click "Issue Bus Pass", daily morning pickup boarding check with live counters, and printable/digital Bus Pass card modal with QR code and Cantonment security seal.
-      4. **⛽ Fleet Fuel & Expense Ledger**: Odometer logs, fuel slips (liters, rate, total Paisa), and real-time double-entry posting to General Ledger (`5030-TRANSPORT-EXP` vs `1010-CASH`).
+      1. **📚 Catalog & Inventory**: Filter by Category / Grade / Search, stock availability badge, and "Add Book Title" modal.
+      2. **🔄 Circulation Desk**: Quick Checkout (Issue Loan) with borrower quota check and Quick Checkin (Return Loan) with overdue fine assessment.
+      3. **⏰ Active & Overdue Loans**: Loans registry with overdue countdown pills and fine amounts.
+      4. **🏷️ Accession Barcodes & Labels**: Printable Code-39 barcode labels for book covers.
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
-    - Added 8th workspace tab: `🚌 Transport` featuring live route progress card (`ROUTE-101: Morning Pickup in Progress`), assigned vehicle info (`LEA-26-8910`, Isuzu 50-Seater), driver/Ayah quick call buttons, digital Student Bus Pass card with QR code, and 1-tap boarding toggle.
+    - Added 9th workspace tab: `📚 Library` featuring borrower loan quota status (1/2), overdue warning card (`PCTB Biology Grade 9`, Due 15-Nov, Fine: Rs. 60), catalog search, and 1-tap book reservation.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 84 automated unit tests passing across `@school-os/api` (76 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 92 automated unit tests passing across `@school-os/api` (84 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 13: Library Management, Catalog & Book Lending)
-1. **Catalog & Barcode System:**
-   - PCTB syllabus textbooks, Urdu/English literature, reference books, accession numbers, and barcode tags.
-2. **Student & Faculty Book Lending Lifecycle:**
-   - Checkout, return, reservation, loan duration enforcement (e.g. 14 days), and daily late fine calculation in integer Paisa.
-3. **General Ledger Integration:**
-   - Damaged/lost book penalty posting and book replacement procurement entries.
+## Next Steps (Sprint 14: Campus Inventory, Assets & Procurement Management)
+1. **Asset Master & Campus Categorization:**
+   - Classrooms (desks, whiteboards, ceiling fans, PA speakers), IT Labs (Core i5/i7 PCs, UPS, projectors), Science Labs (microscopes, glassware, Bunsen burners), Sports Equipment.
+2. **Asset Tagging & QR Verification:**
+   - Unique asset codes (`LCPHS-BC-IT-0042`), room allocation, and condition audits.
+3. **Depreciation & Procurement General Ledger:**
+   - Fixed asset purchase entries (`1500-FURNITURE-EQUIPMENT` vs `1010-CASH`), annual straight-line depreciation expense posting (`5040-DEPRECIATION-EXP` vs `1590-ACCUM-DEPRECIATION`).
 
 ---
 

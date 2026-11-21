@@ -14,6 +14,7 @@ export enum Role {
   GATE_GUARD = 'GATE_GUARD',
   TRANSPORT_MANAGER = 'TRANSPORT_MANAGER',
   DRIVER = 'DRIVER',
+  LIBRARIAN = 'LIBRARIAN',
 }
 
 export enum Permission {
@@ -92,6 +93,13 @@ export enum Permission {
   VEHICLE_LOG_MANAGE = 'vehicle_log:manage',
   BUS_PASS_ISSUE = 'bus_pass:issue',
   BUS_PASS_VIEW = 'bus_pass:view',
+
+  // Library Management, Catalog & Circulation
+  LIBRARY_VIEW = 'library:view',
+  LIBRARY_MANAGE = 'library:manage',
+  BOOK_LEND = 'book:lend',
+  BOOK_RETURN = 'book:return',
+  LIBRARY_FINE_MANAGE = 'library_fine:manage',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

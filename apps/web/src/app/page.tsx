@@ -183,17 +183,17 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Phase 3 Academics, Finance Hardening & School Transport */}
+        {/* Phase 3 Academics, Finance Hardening, School Transport & Library */}
         <div className="mt-8 pt-6 border-t border-slate-100">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Phase 3: Academics, Verification & Fleet Scale (Active)
+              Phase 3: Academics, Verification, Fleet & Library Scale (Active)
             </h3>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Sprints 10–12 Production Hardened
+              Sprints 10–13 Production Hardened
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link
               href="/academics"
               className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
@@ -230,6 +230,19 @@ export default function HomePage() {
               <div className="text-sm font-bold text-slate-900 mt-1">School Transport & Fleet</div>
               <p className="text-xs text-slate-500 mt-1">
                 Fleet seating capacity enforcement, QR bus passes, stop networks & balanced fuel ledger.
+              </p>
+            </Link>
+
+            <Link
+              href="/library"
+              className="group p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-white hover:border-indigo-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 13
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Library & Book Lending</div>
+              <p className="text-xs text-slate-500 mt-1">
+                PCTB textbook catalog, accession barcodes, loan quotas & balanced late fine ledger.
               </p>
             </Link>
           </div>

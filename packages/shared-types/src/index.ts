@@ -9,3 +9,4 @@ export * from './hr';
 export * from './rules';
 export * from './academics';
 export * from './transport';
+export * from './library';

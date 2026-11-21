@@ -40,6 +40,8 @@ model School {
   vehicles         Vehicle[]
   transportRoutes  TransportRoute[]
   vehicleExpenses  VehicleExpense[]
+  bookTitles       BookTitle[]
+  bookLoans        BookLoan[]
 
   @@map("schools")
 }
@@ -74,6 +76,8 @@ model Campus {
   biseRegistrations BiseRegistration[]
   vehicles         Vehicle[]
   transportRoutes  TransportRoute[]
+  bookTitles       BookTitle[]
+  bookLoans        BookLoan[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -1473,4 +1477,112 @@ model TransportTrip {
 
   @@unique([routeId, tripDate, tripType])
   @@map("transport_trips")
+}
+
+// ==========================================
+// SPRINT 13: LIBRARY MANAGEMENT & CIRCULATION
+// ==========================================
+
+enum BookCategoryEnum {
+  PCTB_TEXTBOOK
+  ISLAMIC_LITERATURE
+  URDU_LITERATURE
+  ENGLISH_LITERATURE
+  SCIENCE_REFERENCE
+  GENERAL_KNOWLEDGE
+  CHILDRENS_STORY
+}
+
+enum BookCopyStatusEnum {
+  AVAILABLE
+  ISSUED
+  RESERVED
+  LOST
+  DAMAGED
+}
+
+enum BookLoanStatusEnum {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  LOST
+}
+
+enum BorrowerTypeEnum {
+  STUDENT
+  STAFF
+}
+
+model BookTitle {
+  id                String           @id @default(uuid()) @db.Uuid
+  schoolId          String           @map("school_id") @db.Uuid
+  campusId          String           @map("campus_id") @db.Uuid
+  title             String           @db.VarChar(200)
+  titleUrdu         String?          @map("title_urdu") @db.VarChar(200)
+  author            String           @db.VarChar(150)
+  publisher         String?          @db.VarChar(150)
+  edition           String?          @db.VarChar(50)
+  isbn              String?          @db.VarChar(50)
+  category          BookCategoryEnum @default(GENERAL_KNOWLEDGE)
+  classGrade        String?          @map("class_grade") @db.VarChar(50)
+  ddcNumber         String?          @map("ddc_number") @db.VarChar(50)
+  rackShelfLocation String           @map("rack_shelf_location") @db.VarChar(100)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  school School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  copies BookCopy[]
+  loans  BookLoan[]
+
+  @@index([schoolId, campusId])
+  @@index([category, classGrade])
+  @@map("book_titles")
+}
+
+model BookCopy {
+  id                    String             @id @default(uuid()) @db.Uuid
+  bookTitleId           String             @map("book_title_id") @db.Uuid
+  accessionNo           String             @unique @map("accession_no") @db.VarChar(50)
+  barcodeString         String             @map("barcode_string") @db.VarChar(100)
+  status                BookCopyStatusEnum @default(AVAILABLE)
+  procurementPricePaisa BigInt             @default(0) @map("procurement_price_paisa")
+  createdAt             DateTime           @default(now()) @map("created_at")
+
+  bookTitle BookTitle  @relation(fields: [bookTitleId], references: [id], onDelete: Cascade)
+  loans     BookLoan[]
+
+  @@index([bookTitleId, status])
+  @@map("book_copies")
+}
+
+model BookLoan {
+  id             String             @id @default(uuid()) @db.Uuid
+  schoolId       String             @map("school_id") @db.Uuid
+  campusId       String             @map("campus_id") @db.Uuid
+  loanNumber     String             @unique @map("loan_number") @db.VarChar(50)
+  bookTitleId    String             @map("book_title_id") @db.Uuid
+  bookCopyId     String             @map("book_copy_id") @db.Uuid
+  borrowerType   BorrowerTypeEnum   @map("borrower_type")
+  borrowerId     String             @map("borrower_id") @db.Uuid
+  issuedAt       DateTime           @default(now()) @map("issued_at")
+  dueDate        DateTime           @map("due_date") @db.Date
+  returnedAt     DateTime?          @map("returned_at")
+  status         BookLoanStatusEnum @default(ACTIVE)
+  overdueDays    Int                @default(0) @map("overdue_days")
+  finePaisa      BigInt             @default(0) @map("fine_paisa")
+  finePaid       Boolean            @default(false) @map("fine_paid")
+  journalEntryId String?            @map("journal_entry_id") @db.Uuid
+  notes          String?            @db.Text
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus    Campus    @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  bookTitle BookTitle @relation(fields: [bookTitleId], references: [id], onDelete: Cascade)
+  bookCopy  BookCopy  @relation(fields: [bookCopyId], references: [id], onDelete: Cascade)
+
+  @@index([borrowerId, status])
+  @@index([schoolId, status])
+  @@map("book_loans")
 }

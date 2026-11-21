@@ -62,6 +62,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.VEHICLE_LOG_MANAGE,
     Permission.BUS_PASS_ISSUE,
     Permission.BUS_PASS_VIEW,
+    Permission.LIBRARY_VIEW,
+    Permission.LIBRARY_MANAGE,
+    Permission.BOOK_LEND,
+    Permission.BOOK_RETURN,
+    Permission.LIBRARY_FINE_MANAGE,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -126,6 +131,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.VEHICLE_LOG_MANAGE,
     Permission.BUS_PASS_ISSUE,
     Permission.BUS_PASS_VIEW,
+    Permission.LIBRARY_VIEW,
+    Permission.LIBRARY_MANAGE,
+    Permission.BOOK_LEND,
+    Permission.BOOK_RETURN,
+    Permission.LIBRARY_FINE_MANAGE,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -161,6 +171,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.VEHICLE_LOG_MANAGE,
     Permission.BUS_PASS_ISSUE,
     Permission.BUS_PASS_VIEW,
+    Permission.LIBRARY_VIEW,
+    Permission.LIBRARY_MANAGE,
+    Permission.BOOK_LEND,
+    Permission.BOOK_RETURN,
+    Permission.LIBRARY_FINE_MANAGE,
   ],
 
   [Role.TEACHER]: [
@@ -179,6 +194,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PAYSLIP_VIEW,
     Permission.MARKS_ENTRY,
     Permission.REPORT_CARD_VIEW,
+    Permission.LIBRARY_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -193,6 +209,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_VIEW,
     Permission.TRANSPORT_VIEW,
     Permission.BUS_PASS_VIEW,
+    Permission.LIBRARY_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -203,6 +220,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_VIEW,
     Permission.TRANSPORT_VIEW,
     Permission.BUS_PASS_VIEW,
+    Permission.LIBRARY_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [
@@ -242,6 +260,22 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TRANSPORT_VIEW,
     Permission.BUS_PASS_VIEW,
     Permission.VEHICLE_LOG_MANAGE,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.LIBRARIAN]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.LIBRARY_VIEW,
+    Permission.LIBRARY_MANAGE,
+    Permission.BOOK_LEND,
+    Permission.BOOK_RETURN,
+    Permission.LIBRARY_FINE_MANAGE,
+    Permission.LEDGER_VIEW,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,

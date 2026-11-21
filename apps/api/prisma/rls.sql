@@ -279,3 +279,37 @@ CREATE POLICY tenant_isolation_vehicle_expenses ON "vehicle_expenses"
     school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
   );
 
+-- ==========================================
+-- SPRINT 13: LIBRARY MANAGEMENT & CIRCULATION RLS
+-- ==========================================
+
+ALTER TABLE "book_titles" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "book_loans" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_book_titles ON "book_titles";
+CREATE POLICY campus_isolation_book_titles ON "book_titles"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS campus_isolation_book_loans ON "book_loans";
+CREATE POLICY campus_isolation_book_loans ON "book_loans"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
