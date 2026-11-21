@@ -398,6 +398,86 @@ CREATE POLICY campus_isolation_substitution_records ON "substitution_records"
     )
   );
 
+-- ==========================================
+-- SPRINT 17: HOSTEL & BOARDING HOUSE RLS
+-- ==========================================
+
+ALTER TABLE "hostel_rooms" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_hostel_rooms ON "hostel_rooms";
+CREATE POLICY campus_isolation_hostel_rooms ON "hostel_rooms"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "bed_allocations" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_bed_allocations ON "bed_allocations";
+CREATE POLICY campus_isolation_bed_allocations ON "bed_allocations"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "boarding_attendances" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_boarding_attendances ON "boarding_attendances";
+CREATE POLICY campus_isolation_boarding_attendances ON "boarding_attendances"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "hostel_outpasses" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_hostel_outpasses ON "hostel_outpasses";
+CREATE POLICY campus_isolation_hostel_outpasses ON "hostel_outpasses"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "mess_menu_items" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_mess_menu_items ON "mess_menu_items";
+CREATE POLICY campus_isolation_mess_menu_items ON "mess_menu_items"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 
 
 

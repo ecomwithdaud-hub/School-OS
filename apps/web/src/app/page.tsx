@@ -284,6 +284,19 @@ export default function HomePage() {
                 8-period weekdays, Friday Jummah 5-period half-day schedule, zero teacher/room collisions & automated substitution desk.
               </p>
             </Link>
+
+            <Link
+              href="/hostel"
+              className="group p-4 rounded-xl border border-teal-200 bg-teal-50/40 hover:bg-white hover:border-teal-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-teal-600 group-hover:text-teal-700">
+                Sprint 17
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Hostel & Boarding House Management</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Dorm bed matrix, 3-checkpoint daily roll call, QR gate outpasses & balanced General Ledger mess billing engine.
+              </p>
+            </Link>
           </div>
         </div>
 

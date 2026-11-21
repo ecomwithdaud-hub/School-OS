@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 16 COMPLETE (Sprint 17 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 17 COMPLETE (Sprint 18 Ready)**
 
 ---
 
@@ -132,17 +132,56 @@
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
   - 114 automated unit tests passing across `@school-os/api` (104 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
+- **Sprint 17: Hostel & Boarding House Management Engine:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added `Role.HOSTEL_WARDEN`.
+    - Added permissions: `HOSTEL_VIEW`, `HOSTEL_MANAGE`, `BED_ALLOCATE`, `HOSTEL_ATTENDANCE_MARK`, `HOSTEL_OUTPASS_MANAGE`, `MESS_MANAGE`, `HOSTEL_FEE_POST`.
+    - Mapped permissions across `PRINCIPAL`, `VICE_PRINCIPAL`, `CAMPUS_ADMIN`, `ACCOUNTS_OFFICER`, `HOSTEL_WARDEN`, `GATE_GUARD`, `STUDENT`, `PARENT`.
+    - Domain types & DTOs: `HostelType`, `HostelRoomType`, `BedStatus`, `BoardingAttendanceType`, `BoardingAttendanceStatus`, `OutpassType`, `OutpassStatus`, `MealType`, `HostelRoomDto`, `BedAllocationDto`, `BoardingAttendanceRecordDto`, `HostelOutpassDto`, `MessMenuItemDto`, `CreateHostelRoomDto`, `AllocateBedDto`, `MarkBoardingAttendanceDto`, `CreateHostelOutpassDto`, `VerifyOutpassDto`, `GenerateMessBillDto`, `MessBillResultDto`.
+  - **Database & Prisma Schema (`apps/api/prisma`):**
+    - Added models: `HostelRoom`, `BedAllocation`, `BoardingAttendance`, `HostelOutpass`, `MessMenuItem`.
+    - Added enums: `HostelRoomTypeEnum`, `BedStatusEnum`, `BoardingAttendanceTypeEnum`, `BoardingAttendanceStatusEnum`, `OutpassTypeEnum`, `OutpassStatusEnum`, `MealTypeEnum`, and updated `RoleType` with `HOSTEL_WARDEN`.
+    - Unique composite constraint indexing: `unique_hostel_room_slot`, `unique_hostel_bed_label`, `unique_campus_mess_meal`.
+    - PostgreSQL Row-Level Security (RLS) campus isolation policies on all 5 hostel tables.
+  - **Backend API & Service (`@school-os/api`):**
+    - `HostelService`:
+      - Room and dorm registry with capacity enforcement (`occupiedBeds < totalBeds`).
+      - 3-Daily Checkpoint Boarding Roll Call: Morning PT (06:30 AM), Evening Supervised Prep Study (06:00 PM), and Night Curfew (10:00 PM) with Sick Bay tracking.
+      - Hostel Gate Outpass & Weekend Leave Engine with cryptographic QR payload (`LCPHS-OP-2026-XXXX`).
+      - Gate Guard departure and return verification with automated overdue return status tagging.
+      - **Balanced Double-Entry Mess Billing Invariant:** Monthly runner generating:
+        - **Debit:** `1200-RECEIVABLES` (Rs. 20,000 / boarder)
+        - **Credit:** `4030-MESS-REVENUE` (Rs. 12,000 / boarder)
+        - **Credit:** `4050-HOSTEL-REVENUE` (Rs. 8,000 / boarder)
+        - Strictly preserves $\sum \text{Debits} \equiv \sum \text{Credits}$.
+      - Mess ration procurement expense logger (Debit `5060-MESS-EXP` == Credit `1010-CASH`).
+      - 9 unit tests in `hostel.service.spec.ts` (113 API unit tests, 123 monorepo tests total).
+    - `HostelController`: 9 guarded REST endpoints.
+  - **Web Portal Hostel Hub (`apps/web/src/app/hostel/page.tsx`):**
+    - 4 operational tabs:
+      1. **🏢 Dorms & Bed Matrix**: Room cards with live bed occupancy, occupant student profiles, checkout actions, and "Allocate Bed" modal.
+      2. **📋 Daily Roll Call**: 3-checkpoint switcher (Morning PT, Evening Prep, Night Curfew), 1-tap status logger, and infirmary health notes.
+      3. **🎫 Gate Outpass & Leaves**: Weekend home pass desk, status tracking, and printable official Outpass Slip modal with QR code and warden signature block.
+      4. **🍽️ Mess Menu & Billing Ledger**: Official 7-day 3-meal menu, and 1-click monthly mess fee billing runner with live General Ledger balancing preview.
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 13th workspace tab: `🏢 Hostel` featuring active bed allocation card (`BED-JINNAH-R102-B1`), 3-checkpoint roll call verification, weekend home pass with instant QR code popup, and today's Cantonment mess menu preview.
+- **Quality Gates:**
+  - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
+  - 123 automated unit tests passing across `@school-os/api` (113 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+
 ---
 
-## Next Steps (Sprint 17: Hostel & Boarding House Management Engine)
-1. **Hostel Registry & Bed Allocation Matrix:**
-   - Hostels, wings, dorm rooms, bed capacities, and student check-in/room inventory.
-2. **Boarding Life & Daily Attendance:**
-   - Morning assembly roll call, evening prep study session attendance, and night curfew check.
-   - Weekend gate leave passes (`HOSTEL_OUTPASS`) with parent authorization and warden verification.
-3. **Mess Management & Balanced General Ledger Invariant:**
-   - Daily meal menus, mess attendance tracking, and monthly mess bill generation.
-   - Balanced General Ledger journal entry for mess billing and supplier procurement (Debit `1200-RECEIVABLES` vs Credit `4030-MESS-REVENUE` and Debit `5060-MESS-EXP` vs Credit `1010-CASH`).
+## Next Steps (Sprint 18: Alumni Network, Old Boys/Girls Association & Endowment Fund Engine)
+1. **Graduate Registry & Alumni Batch Directory:**
+   - Matric graduation year (Class of 2010–2026), stream (Science/Arts), roll numbers, professional directory, and alumni verification portal.
+2. **Document Issuance Engine:**
+   - Official matriculation transcripts, provisional school leaving certificates (SLC), and verified character certificates with cryptographic QR seals.
+3. **Endowment Fund & Alumni Donation Accounting Invariant:**
+   - Scholarship endowment fund drives (Need-based / Orphan student sponsorship).
+   - Balanced General Ledger journal entry for alumni contributions:
+     - Debit `1010-CASH` (or `1020-BANK-MEEZAN`)
+     - Credit `2040-ENDOWMENT-RESTRICTED-FUNDS` (or `4060-DONATION-REVENUE`)
+     - Strictly preserves $\sum \text{Debits} \equiv \sum \text{Credits}$.
 
 ---
 

@@ -18,6 +18,7 @@ export enum Role {
   LIBRARIAN = 'LIBRARIAN',
   ESTATE_MANAGER = 'ESTATE_MANAGER',
   ADMISSIONS_OFFICER = 'ADMISSIONS_OFFICER',
+  HOSTEL_WARDEN = 'HOSTEL_WARDEN',
 }
 
 export enum Permission {
@@ -128,6 +129,15 @@ export enum Permission {
   TIMETABLE_GENERATE = 'timetable:generate',
   SUBSTITUTION_ASSIGN = 'substitution:assign',
   SUBSTITUTION_VIEW = 'substitution:view',
+
+  // Hostel & Boarding House Management
+  HOSTEL_VIEW = 'hostel:view',
+  HOSTEL_MANAGE = 'hostel:manage',
+  BED_ALLOCATE = 'bed:allocate',
+  HOSTEL_ATTENDANCE_MARK = 'hostel_attendance:mark',
+  HOSTEL_OUTPASS_MANAGE = 'hostel_outpass:manage',
+  MESS_MANAGE = 'mess:manage',
+  HOSTEL_FEE_POST = 'hostel_fee:post',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

@@ -85,6 +85,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_GENERATE,
     Permission.SUBSTITUTION_ASSIGN,
     Permission.SUBSTITUTION_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_MANAGE,
+    Permission.BED_ALLOCATE,
+    Permission.HOSTEL_ATTENDANCE_MARK,
+    Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.MESS_MANAGE,
+    Permission.HOSTEL_FEE_POST,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -105,6 +112,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_GENERATE,
     Permission.SUBSTITUTION_ASSIGN,
     Permission.SUBSTITUTION_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_MANAGE,
+    Permission.BED_ALLOCATE,
+    Permission.HOSTEL_ATTENDANCE_MARK,
+    Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.MESS_MANAGE,
+    Permission.HOSTEL_FEE_POST,
   ],
 
   [Role.ACADEMIC_COORDINATOR]: [
@@ -197,6 +211,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_GENERATE,
     Permission.SUBSTITUTION_ASSIGN,
     Permission.SUBSTITUTION_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_MANAGE,
+    Permission.BED_ALLOCATE,
+    Permission.HOSTEL_ATTENDANCE_MARK,
+    Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.MESS_MANAGE,
+    Permission.HOSTEL_FEE_POST,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -255,6 +276,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_GENERATE,
     Permission.SUBSTITUTION_ASSIGN,
     Permission.SUBSTITUTION_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_MANAGE,
+    Permission.BED_ALLOCATE,
+    Permission.HOSTEL_ATTENDANCE_MARK,
+    Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.MESS_MANAGE,
+    Permission.HOSTEL_FEE_POST,
   ],
 
   [Role.TEACHER]: [
@@ -295,6 +323,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ADMISSION_APPLY,
     Permission.ADMISSION_VIEW,
     Permission.TIMETABLE_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_OUTPASS_MANAGE,
   ],
 
   [Role.STUDENT]: [
@@ -309,6 +339,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ADMISSION_APPLY,
     Permission.ADMISSION_VIEW,
     Permission.TIMETABLE_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_OUTPASS_MANAGE,
   ],
 
   [Role.SUPPORT_STAFF]: [
@@ -325,6 +357,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_LOG_VIEW,
     Permission.GATE_LOG_MANAGE,
     Permission.SECURITY_ALERT_MANAGE,
+    Permission.HOSTEL_OUTPASS_MANAGE,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,
@@ -401,6 +434,26 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHALLAN_PREVIEW,
     Permission.CHALLAN_MINT,
     Permission.LEDGER_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.HOSTEL_WARDEN]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.HOSTEL_VIEW,
+    Permission.HOSTEL_MANAGE,
+    Permission.BED_ALLOCATE,
+    Permission.HOSTEL_ATTENDANCE_MARK,
+    Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.MESS_MANAGE,
+    Permission.HOSTEL_FEE_POST,
+    Permission.GATE_PASS_CREATE,
+    Permission.GATE_PASS_VERIFY,
+    Permission.GATE_LOG_VIEW,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,

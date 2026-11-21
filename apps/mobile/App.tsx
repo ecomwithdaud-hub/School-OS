@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -402,6 +402,20 @@ export default function App() {
             ]}
           >
             📅 Timetable
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('HOSTEL')}
+          style={[styles.workspaceTab, activeTab === 'HOSTEL' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'HOSTEL' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🏢 Hostel
           </Text>
         </TouchableOpacity>
       </View>
@@ -1292,7 +1306,7 @@ export default function App() {
             </View>
           </View>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'TIMETABLE' ? (
         /* TIMETABLE TAB: Daily Master Class Schedule & Substitution */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header Banner */}
@@ -1400,6 +1414,112 @@ export default function App() {
             <Text style={{ fontSize: 10, color: '#b45309', marginTop: 3 }}>
               Sir Kamran Haider has been assigned as substitute for Grade 9-A Mathematics (Period 3) today due to approved faculty leave.
             </Text>
+          </View>
+        </ScrollView>
+      ) : (
+        /* HOSTEL TAB: Boarding House, Daily Checkpoints & Mess */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Header Banner */}
+          <View style={{ backgroundColor: '#0f766e', borderRadius: 14, padding: 16, marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: '#ccfbf1', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>JINNAH HALL • SENIOR WING</Text>
+              </View>
+              <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>BOARDER ACTIVE</Text>
+              </View>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
+              Room R-102 • Bed BED-JINNAH-R102-B1
+            </Text>
+            <Text style={{ color: '#99f6e4', fontSize: 11, marginTop: 2 }}>
+              Zain Ali (Grade 9-A) • Allotted since 20-Nov-2026
+            </Text>
+          </View>
+
+          {/* 3-Checkpoint Roll Call Status */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              📋 Today&apos;s Boarding Roll Call Status
+            </Text>
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>🌅 Morning PT & Turnout (06:30 AM)</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Verified by Physical Training Instructor</Text>
+                </View>
+                <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                  <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#166534' }}>✓ PRESENT</Text>
+                </View>
+              </View>
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>📖 Evening Prep Study (06:00 PM)</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Supervised Study Hall • Mathematics & Science</Text>
+                </View>
+                <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                  <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#166534' }}>✓ PRESENT</Text>
+                </View>
+              </View>
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 }}>
+                <View>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#1e293b' }}>🌙 Night Curfew (10:00 PM)</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Dormitory Lights Out & Chief Warden Headcount</Text>
+                </View>
+                <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                  <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>SCHEDULED</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Active Outpass Card */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14, borderColor: '#99f6e4', borderWidth: 1.5 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: '#ccfbf1', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>LCPHS-OP-2026-0042</Text>
+              </View>
+              <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>WEEKEND HOME PASS</Text>
+              </View>
+            </View>
+
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#0f172a', marginTop: 6 }}>
+              Weekend Home Leave (Cavalry Ground)
+            </Text>
+            <Text style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+              Escort: Muhammad Ali (Father) • Departure: Fri 03:00 PM
+            </Text>
+            <Text style={{ fontSize: 11, color: '#0f766e', fontWeight: 'bold', marginTop: 2 }}>
+              Expected Gate Return: Sunday 23-Nov @ 07:00 PM
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => Alert.alert('Gate Outpass QR', 'Pass Number: LCPHS-OP-2026-0042\nStudent: Zain Ali\nEscort: Muhammad Ali\nGate Guard: Scan at Gate 1')}
+              style={{ backgroundColor: '#0f766e', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 10 }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>[ ⛶ Show Digital Outpass QR ]</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Today's Mess Menu Card */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 8 }}>
+              🍽️ Today&apos;s Cantonment Mess Menu
+            </Text>
+            <View style={{ backgroundColor: '#f8fafc', padding: 10, borderRadius: 8, gap: 4 }}>
+              <Text style={{ fontSize: 11, color: '#334155' }}>
+                <Text style={{ fontWeight: 'bold' }}>Breakfast:</Text> Halwa Puri, Channay & Special Chai
+              </Text>
+              <Text style={{ fontSize: 11, color: '#334155', marginTop: 3 }}>
+                <Text style={{ fontWeight: 'bold' }}>Lunch:</Text> Daal Mash, Tandoori Roti & Fresh Salad
+              </Text>
+              <Text style={{ fontSize: 11, color: '#0f766e', fontWeight: 'bold', marginTop: 3 }}>
+                Dinner: Chicken Biryani with Mint Raita & Kheer
+              </Text>
+            </View>
           </View>
         </ScrollView>
       )}

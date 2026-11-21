@@ -13,3 +13,4 @@ export * from './library';
 export * from './inventory';
 export * from './admissions';
 export * from './timetable';
+export * from './hostel';

@@ -47,6 +47,11 @@ model School {
   admissionApplications AdmissionApplication[]
   timetableEntries      TimetableEntry[]
   substitutionRecords   SubstitutionRecord[]
+  hostelRooms           HostelRoom[]
+  bedAllocations        BedAllocation[]
+  boardingAttendances   BoardingAttendance[]
+  hostelOutpasses       HostelOutpass[]
+  messMenuItems         MessMenuItem[]
 
   @@map("schools")
 }
@@ -88,6 +93,11 @@ model Campus {
   admissionApplications AdmissionApplication[]
   timetableEntries      TimetableEntry[]
   substitutionRecords   SubstitutionRecord[]
+  hostelRooms           HostelRoom[]
+  bedAllocations        BedAllocation[]
+  boardingAttendances   BoardingAttendance[]
+  hostelOutpasses       HostelOutpass[]
+  messMenuItems         MessMenuItem[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -175,6 +185,7 @@ enum RoleType {
   LIBRARIAN
   ESTATE_MANAGER
   ADMISSIONS_OFFICER
+  HOSTEL_WARDEN
 }
 
 enum CampusScope {
@@ -1892,4 +1903,182 @@ model SubstitutionRecord {
   @@index([campusId, date])
   @@index([substituteTeacherId, date])
   @@map("substitution_records")
+}
+
+// ==========================================
+// 16. HOSTEL & BOARDING HOUSE MANAGEMENT
+// ==========================================
+
+enum HostelRoomTypeEnum {
+  DORMITORY_4BED
+  DORMITORY_6BED
+  CUBICLE_2BED
+  SINGLE_ROOM
+}
+
+enum BedStatusEnum {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum BoardingAttendanceTypeEnum {
+  MORNING_WAKEUP
+  EVENING_PREP
+  NIGHT_CURFEW
+}
+
+enum BoardingAttendanceStatusEnum {
+  PRESENT
+  ABSENT
+  ON_LEAVE
+  SICK_BAY
+}
+
+enum OutpassTypeEnum {
+  DAY_LEAVE
+  WEEKEND_HOME
+  MEDICAL_OUTPASS
+  EMERGENCY_LEAVE
+}
+
+enum OutpassStatusEnum {
+  REQUESTED
+  APPROVED
+  DEPARTED
+  RETURNED
+  OVERDUE
+  REJECTED
+}
+
+enum MealTypeEnum {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+model HostelRoom {
+  id          String             @id @default(uuid()) @db.Uuid
+  schoolId    String             @map("school_id") @db.Uuid
+  campusId    String             @map("campus_id") @db.Uuid
+  hostelName  String             @map("hostel_name") @db.VarChar(100)
+  wingName    String             @map("wing_name") @db.VarChar(100)
+  roomNumber  String             @map("room_number") @db.VarChar(50)
+  roomType    HostelRoomTypeEnum @default(DORMITORY_4BED) @map("room_type")
+  totalBeds   Int                @default(4) @map("total_beds")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus         Campus          @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  bedAllocations BedAllocation[]
+
+  @@unique([campusId, hostelName, roomNumber], map: "unique_hostel_room_slot")
+  @@index([schoolId, campusId])
+  @@map("hostel_rooms")
+}
+
+model BedAllocation {
+  id                    String        @id @default(uuid()) @db.Uuid
+  schoolId              String        @map("school_id") @db.Uuid
+  campusId              String        @map("campus_id") @db.Uuid
+  roomId                String        @map("room_id") @db.Uuid
+  bedLabel              String        @map("bed_label") @db.VarChar(100)
+  studentId             String        @map("student_id") @db.Uuid
+  studentName           String        @map("student_name") @db.VarChar(150)
+  admissionNumber       String        @map("admission_number") @db.VarChar(50)
+  gradeTier             String        @map("grade_tier") @db.VarChar(50)
+  checkInDate           DateTime      @map("check_in_date") @db.Date
+  checkOutDate          DateTime?     @map("check_out_date") @db.Date
+  status                BedStatusEnum @default(OCCUPIED)
+  monthlyHostelFeePaisa BigInt        @default(800000) @map("monthly_hostel_fee_paisa")
+  monthlyMessFeePaisa   BigInt        @default(1200000) @map("monthly_mess_fee_paisa")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  school School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus     @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  room   HostelRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([campusId, bedLabel], map: "unique_hostel_bed_label")
+  @@index([schoolId, campusId])
+  @@index([studentId, status])
+  @@map("bed_allocations")
+}
+
+model BoardingAttendance {
+  id           String                       @id @default(uuid()) @db.Uuid
+  schoolId     String                       @map("school_id") @db.Uuid
+  campusId     String                       @map("campus_id") @db.Uuid
+  date         DateTime                     @map("date") @db.Date
+  checkpoint   BoardingAttendanceTypeEnum
+  studentId    String                       @map("student_id") @db.Uuid
+  studentName  String                       @map("student_name") @db.VarChar(150)
+  roomNumber   String                       @map("room_number") @db.VarChar(50)
+  bedLabel     String                       @map("bed_label") @db.VarChar(100)
+  status       BoardingAttendanceStatusEnum @default(PRESENT)
+  remarks      String?                      @db.VarChar(255)
+  markedById   String                       @map("marked_by_id") @db.Uuid
+  markedByName String                       @map("marked_by_name") @db.VarChar(150)
+  createdAt    DateTime                     @default(now()) @map("created_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([campusId, date, checkpoint])
+  @@map("boarding_attendances")
+}
+
+model HostelOutpass {
+  id                   String            @id @default(uuid()) @db.Uuid
+  schoolId             String            @map("school_id") @db.Uuid
+  campusId             String            @map("campus_id") @db.Uuid
+  outpassNumber        String            @unique @map("outpass_number") @db.VarChar(50)
+  studentId            String            @map("student_id") @db.Uuid
+  studentName          String            @map("student_name") @db.VarChar(150)
+  roomNumber           String            @map("room_number") @db.VarChar(50)
+  outpassType          OutpassTypeEnum   @default(WEEKEND_HOME) @map("outpass_type")
+  departureTime        DateTime          @map("departure_time")
+  expectedReturnTime   DateTime          @map("expected_return_time")
+  actualReturnTime     DateTime?         @map("actual_return_time")
+  escortName           String            @map("escort_name") @db.VarChar(150)
+  escortCnic           String            @map("escort_cnic") @db.VarChar(50)
+  escortPhone          String            @map("escort_phone") @db.VarChar(20)
+  destinationAddress   String            @map("destination_address") @db.VarChar(255)
+  reason               String            @db.VarChar(255)
+  status               OutpassStatusEnum @default(APPROVED)
+  approvedById         String?           @map("approved_by_id") @db.Uuid
+  approvedByName       String?           @map("approved_by_name") @db.VarChar(150)
+  gateGuardDepartureId String?           @map("gate_guard_departure_id") @db.Uuid
+  gateGuardReturnId    String?           @map("gate_guard_return_id") @db.Uuid
+  qrPayload            String            @map("qr_payload") @db.VarChar(255)
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([studentId, status])
+  @@index([outpassNumber])
+  @@map("hostel_outpasses")
+}
+
+model MessMenuItem {
+  id             String        @id @default(uuid()) @db.Uuid
+  schoolId       String        @map("school_id") @db.Uuid
+  campusId       String        @map("campus_id") @db.Uuid
+  dayOfWeek      DayOfWeekEnum @map("day_of_week")
+  mealType       MealTypeEnum  @map("meal_type")
+  dishName       String        @map("dish_name") @db.VarChar(200)
+  nutritionNotes String?       @map("nutrition_notes") @db.VarChar(255)
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@unique([campusId, dayOfWeek, mealType], map: "unique_campus_mess_meal")
+  @@index([schoolId, campusId])
+  @@map("mess_menu_items")
 }
