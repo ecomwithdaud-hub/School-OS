@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -15,12 +16,15 @@ import { SubmitAttendanceDto } from './dto/submit-attendance.dto';
 import { OverrideAttendanceDto } from './dto/update-attendance.dto';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RbacGuard } from '../../common/guards/rbac.guard';
 import { Permission } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 import { CampusCode } from '@prisma/client';
 
 @ApiTags('Attendance & Absence Alerts')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RbacGuard)
 @Controller('attendance')
 export class AttendanceController {
   constructor(private readonly attendanceService: AttendanceService) {}

@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -15,12 +16,15 @@ import { PreviewFeeBatchDto, MintFeeBatchDto } from './dto/fee-batch.dto';
 import { SubmitPaymentReceiptDto, VerifyPaymentDto, CashDeskPaymentDto } from './dto/payment.dto';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RbacGuard } from '../../common/guards/rbac.guard';
 import { Permission } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 import { ChallanState, VerificationStatus } from '@prisma/client';
 
 @ApiTags('Finance, Challans & Double-Entry Ledger')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RbacGuard)
 @Controller('finance')
 export class FinanceController {
   constructor(private readonly financeService: FinanceService) {}

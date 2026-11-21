@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -14,12 +15,15 @@ import { CreateStudentDto } from './dto/create-student.dto';
 import { BulkImportStudentsDto } from './dto/import-student.dto';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RbacGuard } from '../../common/guards/rbac.guard';
 import { Permission } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 import { CampusCode, GradeTier } from '@prisma/client';
 
 @ApiTags('Students & Admissions')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RbacGuard)
 @Controller('students')
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}
