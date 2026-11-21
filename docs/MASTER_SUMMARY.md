@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary & Monorepo Foundation
 
-School OS was engineered from first principles as an institutional operating system tailored to the specific operational, regulatory, and financial realities of high-density private and semi-government educational institutions in Pakistan—specifically meeting all mandates of the **Cantonment Board Education Regulations**, the **Board of Intermediate and Secondary Education (BISE) Lahore**, and high-volume cash/digital Pakistani payment ecosystems (1Link, Easypaisa, JazzCash, OTC Bank Branches).
+School OS was engineered from first principles as an institutional operating system tailored to the specific operational, regulatory, and financial realities of high-density private and semi-government educational institutions in Pakistan—specifically meeting all mandates of the **Cantonment Board Education Regulations**, the **Board of Intermediate and Secondary Education (BISE) Lahore**, and high-volume cash/digital Pakistani payment workflows (Internal Reference Numbers, Easypaisa, JazzCash, OTC Bank Branches with manual verification).
 
 ### Monorepo Architecture
 Built as a high-performance **pnpm + Turborepo** monorepo:
@@ -63,7 +63,7 @@ Built as a high-performance **pnpm + Turborepo** monorepo:
   * **Integer Paisa Financial Invariant**: All monetary values are strictly computed in integer Paisa ($1\text{ PKR} = 100\text{ Paisa}$) to permanently eliminate floating-point rounding errors.
   * **Balanced Double-Entry General Ledger Engine**: Every financial transaction generates atomic Journal Entries where $\sum \text{Debits} \equiv \sum \text{Credits}$.
   * Ledger accounts established: `1010-CASH`, `1020-BANK`, `1200-RECEIVABLES`, `4010-TUITION-REVENUE`, `4020-ADMISSION-FEES`, `4030-LAB-FEES`, `4040-TRANSPORT-FEES`, `5010-SALARY-EXPENSE`.
-  * Multi-channel verification queue for cash office, 1Link, and bank transfers.
+  * Multi-channel verification queue for cash office, online reference transfers, and bank deposits.
 
 ### Sprint 5: One-Way Emergency Announcements, Disaster Recovery Runbook & MVP Hardening
 * **Commit:** `f0b4d13`
@@ -124,7 +124,7 @@ Built as a high-performance **pnpm + Turborepo** monorepo:
 * **Commit:** `e5524c8`
 * **Core Problem:** Pakistani banking convention requires a 3-part printed slip (School Copy, Bank Copy, Parent Copy); parents make mobile wallet transfers and need screenshot verification.
 * **Implementation:**
-  * **Auto-Generated 3-Part Fee Challan PDF Generator**: Renders standard bank-compliant 3-fold challans with 1Link 17-digit consumer numbers, due dates, late surcharges, and fee breakdown.
+  * **Auto-Generated 3-Part Fee Challan PDF Generator**: Renders standard bank-compliant 3-fold challans with unique Internal Reference Numbers, due dates, late surcharges, and fee breakdown, clearly marked for manual accounts verification.
   * **Parent Screenshot Verification Workflow**: Parents upload Easypaisa/JazzCash/Bank mobile transfer screenshots; accounts officers verify transaction IDs with a 1-click ledger reconciliation button.
   * **Over-the-Counter (OTC) Cash Collection Desk**: Instant receipt generation with counter clerk digital signatures and real-time cash drawer reconciliation.
 

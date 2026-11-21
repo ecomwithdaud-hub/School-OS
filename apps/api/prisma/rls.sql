@@ -671,6 +671,26 @@ BEGIN
 END
 $$;
 
+-- 5. Append-Only Audit Log Invariants
+-- The application role is granted SELECT and INSERT only. UPDATE and DELETE are strictly revoked.
+GRANT SELECT, INSERT ON "audit_logs" TO school_app;
+REVOKE UPDATE, DELETE ON "audit_logs" FROM school_app;
+
+-- Database-level trigger to guarantee append-only immutability across all database roles
+CREATE OR REPLACE FUNCTION enforce_audit_logs_append_only()
+RETURNS TRIGGER AS $$
+BEGIN
+  RAISE EXCEPTION 'audit_logs table is append-only: UPDATE and DELETE operations are strictly forbidden by security policy.';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_audit_logs_append_only ON "audit_logs";
+CREATE TRIGGER trg_audit_logs_append_only
+  BEFORE UPDATE OR DELETE ON "audit_logs"
+  FOR EACH ROW
+  EXECUTE FUNCTION enforce_audit_logs_append_only();
+
+
 
 
 

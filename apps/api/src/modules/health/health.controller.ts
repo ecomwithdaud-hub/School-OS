@@ -15,4 +15,15 @@ export class HealthController {
       timestamp: new Date().toISOString(),
     };
   }
+
+  @Get('dr')
+  @ApiOperation({ summary: 'Check disaster recovery verification status' })
+  @ApiResponse({ status: 200, description: 'Disaster recovery verification status' })
+  checkDr() {
+    return {
+      status: 'NOT_VERIFIED',
+      message: 'RESTORE NOT VERIFIED. A real physical restore has not been executed in this environment.',
+      timestamp: new Date().toISOString(),
+    };
+  }
 }
