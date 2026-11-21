@@ -46,6 +46,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PAYROLL_GENERATE,
     Permission.PAYROLL_APPROVE,
     Permission.PAYSLIP_VIEW,
+    Permission.FEE_RULE_COMPILE,
+    Permission.FEE_RULE_SIMULATE,
+    Permission.FEE_RULE_APPROVE,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -94,6 +97,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PAYROLL_GENERATE,
     Permission.PAYROLL_APPROVE,
     Permission.PAYSLIP_VIEW,
+    Permission.FEE_RULE_COMPILE,
+    Permission.FEE_RULE_SIMULATE,
+    Permission.FEE_RULE_APPROVE,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -113,6 +119,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.PAYROLL_GENERATE,
     Permission.PAYROLL_APPROVE,
     Permission.PAYSLIP_VIEW,
+    Permission.FEE_RULE_COMPILE,
+    Permission.FEE_RULE_SIMULATE,
+    Permission.FEE_RULE_APPROVE,
   ],
 
   [Role.TEACHER]: [

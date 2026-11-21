@@ -728,6 +728,7 @@ model FeeBatch {
   promptText      String?     @map("prompt_text") @db.Text
   parsedRulesJson Json?       @map("parsed_rules_json")
   previewJson     Json?       @map("preview_json")
+  rulesHash       String?     @map("rules_hash") @db.VarChar(64)
   status          BatchStatus @default(DRAFT)
   createdByUserId String      @map("created_by_user_id") @db.Uuid
   approvedByUserId String?    @map("approved_by_user_id") @db.Uuid

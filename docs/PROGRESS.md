@@ -1,7 +1,8 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 2: Engagement & Gate Operations — SPRINT 8 COMPLETE (Ready for Sprint 9: Natural Language Rule Builder & AI Fee Rules)**
+**PHASE 2 COMPLETE: Operations & Engagement (Sprints 6, 7, 8 & 9 100% Complete & Verified)**
+*Ready for Phase 3: Academics, BISE Matric Examination Engine, External Payment Gateways & Enterprise SaaS Multi-Tenancy.*
 
 ---
 
@@ -15,42 +16,44 @@
 - **Sprint 7: Campus Gate Security, Visitor Logging & Dismissal Passes:**
   - Short-lived cryptographic dismissal passes, single-use enforcement, authorized pickup photo & CNIC visual verification, gate guard terminal, and visitor logging.
 - **Sprint 8: Staff HR, Biometric Sync & Payroll:**
+  - Support staff & faculty registry (Ayahs, Guards, Sweepers, Canteen, Drivers, Labor, Teachers, Admins).
+  - Biometric sync pipeline (ZKTeco/Hikvision payload ingest) with late penalty calculation (>15 min grace).
+  - Salary advance (Peshgi) lifecycle with General Ledger disbursement entry (`1300-STAFF-ADVANCES` vs `1010-CASH`).
+  - Deterministic monthly payroll run: Gross $-$ Absent Deductions $-$ Late Penalties $-$ Peshgi Installments $=$ Net Salary in integer Paisa.
+  - Atomic Journal Entry on payroll approval: Debits `5010-SALARIES-EXP` == Credits (`2020-SALARIES-PAYABLE` + `1300-STAFF-ADVANCES`).
+- **Sprint 9: Natural Language Rule Builder & AI Fee Exceptions (Prompt-to-Rules):**
   - **Shared Types & RBAC:**
-    - Defined `StaffCategory` (`TEACHING`, `ADMIN`, `ACCOUNTS`, `AYAH`, `GUARD`, `SWEEPER`, `CANTEEN`, `DRIVER`, `LABOR`), `StaffContractType`, `StaffStatus`, `StaffAttendanceStatus`, `BiometricPunchType`, `SalaryAdvanceStatus`, `PayrollRunStatus`, `PaySlipStatus`, and `SalaryDisbursementMethod` in `@school-os/shared-types`.
-    - Added permissions `STAFF_VIEW`, `STAFF_MANAGE`, `BIOMETRIC_SYNC`, `STAFF_ATTENDANCE_VIEW`, `STAFF_ATTENDANCE_MANAGE`, `SALARY_ADVANCE_REQUEST`, `SALARY_ADVANCE_APPROVE`, `PAYROLL_GENERATE`, `PAYROLL_APPROVE`, `PAYSLIP_VIEW` in `@school-os/shared-types/roles.ts` and configured granular role matrices in `@school-os/rbac`.
-  - **Database Models & RLS:**
-    - Extended `StaffProfile` with employee code, designation, department, shift hours, contract type, CNIC, and biometric enrollment ID.
-    - Added `BiometricDevice`, `BiometricPunch`, `StaffAttendanceRecord`, `SalaryAdvance`, `PayrollRun`, and `PaySlip` models to Prisma schema.
-    - Updated PostgreSQL RLS policies in `apps/api/prisma/rls.sql` guaranteeing zero leakage between Boys and Girls campus staff rosters and payroll runs.
-  - **HR & Payroll Backend Engine (`@school-os/api`):**
-    - `HrService` supporting full staff lifecycle across academic and support staff (Ayahs, Guards, Sweepers, Canteen attendants).
-    - Biometric punch ingest pipeline with idempotent deduplication and automated late minutes calculation based on scheduled shift start + 15-minute grace period.
-    - Salary Advance (Peshgi) lifecycle: policy limit validation (max 3x base salary), installment recovery scheduling, and double-entry General Ledger disbursement (`1300-STAFF-ADVANCES` Debit, `1010-CASH` Credit).
-    - Deterministic monthly payroll engine: calculates gross, absent day deductions (daily rate = Base / 30), late penalty deductions (>=3 lates = 0.5 day deduction), and peshgi deductions in exact integer Paisa.
-    - Atomic Journal Entry posting on payroll approval: Debits `5010-SALARIES-EXP` == Credits (`2020-SALARIES-PAYABLE` + `1300-STAFF-ADVANCES` + expense deduction adjustments) with zero floating-point rounding drift.
-    - 9 automated test suites in `hr.service.spec.ts`.
-  - **Web Portal Staff HR & Payroll Dashboard (`apps/web/src/app/hr/page.tsx`):**
-    - 4-tab operational interface: Staff Directory with category filtering, Biometric Machine sync monitor, Salary Advance approval queue, and Deterministic Payroll run wizard.
-    - Printable confidential Pay Slip modal itemizing base salary and deductions in integer Paisa (`Rs.`).
-    - Portal navigation hub (`/`) updated to integrate `/hr`.
-  - **Mobile Employee Self-Service Workspace (`apps/mobile/App.tsx`):**
-    - 4-way tab navigation: `📋 Roll Call`, `💬 Class Chat`, `🛡️ Gate Security`, and `👥 Staff HR`.
-    - Real-time biometric punch-in status and 1-tap Peshgi advance request workflow.
+    - Defined `FeeRuleActionType`, `RulePredicateField`, `RulePredicateOperator`, `RuleCondition`, `FeeRuleAction`, `FeeRuleItem`, `CompiledRuleSet`, `RuleImpactBreakdown`, `SampleStudentImpact`, and `RuleSimulationResult` in `@school-os/shared-types`.
+    - Added permissions `FEE_RULE_COMPILE`, `FEE_RULE_SIMULATE`, `FEE_RULE_APPROVE` in `@school-os/shared-types/roles.ts` and assigned to `PRINCIPAL`, `CAMPUS_ADMIN`, and `ACCOUNTS_OFFICER` in `@school-os/rbac`.
+  - **Prisma Schema Update:**
+    - Added `rulesHash String? @map("rules_hash") @db.VarChar(64)` to `FeeBatch` model for cryptographic tamper-proofing.
+  - **Rule Engine & AST Backend (`@school-os/api`):**
+    - `RulesParserService`: Compiles natural language prompts (staff children concessions, multi-tier sibling discounts, early childhood lab waivers, matric science scholarships, campus concessions) into validated, prioritized AST rule sets with plain-text explanation.
+    - `RulesSimulationService`: Pure dry-run cohort simulation evaluating active students with chronological sibling ranks (`dateOfBirth` sorting), staff parentage detection, and grade tiers, projecting gross revenue, concessions, and net realization without minting challans.
+    - `RulesService`: Deterministic SHA-256 hash generation (`computeRulesHash`), tamper-proof batch locking on approval, and immutable state enforcement.
+    - `RulesController`: Guarded REST endpoints (`/rules/compile`, `/rules/simulate`, `/rules/batch/:id/approve`, `/rules/batch/:id`).
+    - 10 automated test suites in `rules.service.spec.ts`.
+  - **Web Portal Rule Builder Dashboard (`apps/web/src/app/rules/page.tsx`):**
+    - Responsive bilingual (English/Urdu) rule composer with institutional quick-load templates.
+    - Interactive AST rule tree inspector with priority badges and condition chips.
+    - Cohort simulation dashboard featuring revenue KPIs, rule-by-rule breakdown, and sample student impact table in integer Paisa (`Rs.`).
+    - Cryptographic approval seal panel with SHA-256 hash display.
+    - Navigation link added to homepage grid (`/`).
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 5th workspace tab: `🧠 Fee Rules` displaying active policy rules, dry-run realization summaries, and SHA-256 ledger seal verification for school administrators.
 - **Quality Gates:**
-  - Turborepo production build clean across all workspace projects (`pnpm run build`: 7/7 packages successful).
-  - 52 automated unit tests passing across `@school-os/api` (42 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - Turborepo production build clean across all 8 workspace projects (`pnpm run build`: 8/8 successful).
+  - 62 automated unit tests passing across `@school-os/api` (52 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 9 Roadmap: Natural Language Rule Builder & AI Fee Rules)
-1. **Rule Engine & Grammar Parser:**
-   - Define structured AST / schema for natural language billing rules (e.g. "Give 100% tuition concession to teacher children and 50% sibling discount to 3rd child").
-2. **AI Prompt-to-Rule Compiler:**
-   - LLM / deterministic parser converting administrator natural language prompts into executable fee batch rules.
-3. **Simulation & Dry-Run Preview:**
-   - Real-time impact preview on fee collection before minting challans.
-4. **Approval & Lock Invariant:**
-   - Guard fee rules against unauthorized tampering once batches are approved.
+## Next Steps (Phase 3 Roadmap: Academics, Matric BISE & SaaS Expansion)
+1. **Sprint 10: Academic Curriculum, Grading Schemes & Matric BISE Exam Engine:**
+   - Playgroup to Grade 8 continuous assessment, Grade 9-10 BISE Lahore Matric board exam tracking, marks entry, gazette parsing, roll number slip generator, and report card print engine.
+2. **Sprint 11: Multi-Channel Fee Payments & Digital Gateways:**
+   - 1Link 1Bill invoice slip generation, Kuickpay, Easypaisa, JazzCash, Meezan Bank OTC challans with automated reconciliation webhooks.
+3. **Sprint 12: SaaS Multi-Tenancy Hardening & Billing:**
+   - Multi-school onboarding, custom domain routing, SaaS subscription plans, and platform-wide monitoring.
 
 ---
 

@@ -13,6 +13,7 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
 import { ChatModule } from './modules/chat/chat.module';
 import { GateModule } from './modules/gate/gate.module';
 import { HrModule } from './modules/hr/hr.module';
+import { RulesModule } from './modules/rules/rules.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
@@ -33,6 +34,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     ChatModule,
     GateModule,
     HrModule,
+    RulesModule,
   ],
   providers: [
     PrismaService,

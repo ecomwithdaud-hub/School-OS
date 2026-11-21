@@ -69,6 +69,11 @@ export enum Permission {
   PAYROLL_APPROVE = 'payroll:approve',
   PAYSLIP_VIEW = 'payslip:view',
 
+  // Natural Language Rules & Fee Exceptions
+  FEE_RULE_COMPILE = 'fee_rule:compile',
+  FEE_RULE_SIMULATE = 'fee_rule:simulate',
+  FEE_RULE_APPROVE = 'fee_rule:approve',
+
   // Audit
   AUDIT_VIEW = 'audit:view',
 }

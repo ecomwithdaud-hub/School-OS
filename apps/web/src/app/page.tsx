@@ -122,10 +122,10 @@ export default function HomePage() {
         <div className="mt-8 pt-6 border-t border-slate-100">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              Phase 2: Operations & Engagement Modules
+              Phase 2: Operations & Engagement Modules (Complete)
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Sprints 6 & 7 Active
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Sprints 6–9 Hardened
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -165,6 +165,19 @@ export default function HomePage() {
               <div className="text-sm font-bold text-slate-900 mt-1">Staff HR & Payroll</div>
               <p className="text-xs text-slate-500 mt-1">
                 Ayahs, Guards, Sweepers registry, biometric sync & integer Paisa payroll ledger.
+              </p>
+            </Link>
+
+            <Link
+              href="/rules"
+              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 9
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">AI Fee Rules & Exceptions</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Natural language AST compiler, dry-run simulation & SHA-256 cryptographic lock.
               </p>
             </Link>
           </div>
