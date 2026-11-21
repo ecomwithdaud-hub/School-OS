@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 15 COMPLETE (Sprint 16 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 16 COMPLETE (Sprint 17 Ready)**
 
 ---
 
@@ -100,22 +100,49 @@
       4. **🎓 1-Click Enrollment & Challans**: Candidate enrollment with Student ID minting, 3-part Challan generation, and GL balancing preview.
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
     - Added 11th workspace tab: `🎓 Admissions` featuring active application status card, entrance roll slip quick preview (`ROLL-G9-0042`), merit rank badge (#1), admission offer acceptance, and linked sibling applications card.
+- **Sprint 16: Timetable & Master Class Scheduling Engine:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added `Role.ACADEMIC_COORDINATOR`.
+    - Added permissions: `TIMETABLE_VIEW`, `TIMETABLE_MANAGE`, `TIMETABLE_GENERATE`, `SUBSTITUTION_ASSIGN`, `SUBSTITUTION_VIEW`.
+    - Mapped permissions across `PRINCIPAL`, `VICE_PRINCIPAL`, `CAMPUS_ADMIN`, `ACADEMIC_COORDINATOR`, `TEACHER`, `STUDENT`, `PARENT`.
+    - Domain types & DTOs: `DayOfWeek`, `PeriodType`, `SubstitutionStatus`, `TimetableConflictType`, `PeriodSlotDto`, `TimetableEntryDto`, `SubstitutionRecordDto`, `ConflictCheckResult`, `CreateTimetableEntryDto`, `BulkScheduleTimetableDto`, `AssignSubstitutionDto`, `TeacherWorkloadSummaryDto`, `SectionDailyScheduleDto`.
+  - **Database & Prisma Schema (`apps/api/prisma`):**
+    - Added models: `TimetableEntry` and `SubstitutionRecord`.
+    - Enums: `DayOfWeekEnum`, `PeriodTypeEnum`, `SubstitutionStatusEnum`, and updated `RoleType` with `ACADEMIC_COORDINATOR`.
+    - Unique composite constraint indexing: `unique_timetable_teacher_slot`, `unique_timetable_room_slot`, `unique_timetable_section_slot`.
+    - PostgreSQL Row-Level Security (RLS) campus isolation policies on `timetable_entries` and `substitution_records`.
+  - **Backend API & Service (`@school-os/api`):**
+    - `TimetableService`:
+      - Standard 8-period weekday schedule (08:20 – 14:00) with 11:00 – 11:30 Recess break.
+      - **Friday Half-Day Invariant Engine:** Strict 5-period maximum (08:15 – 12:25) before Jummah prayer dismissal (`FRIDAY_LIMIT_EXCEEDED`).
+      - Hard conflict prevention engine detecting teacher collisions (`TEACHER_COLLISION`), classroom / laboratory double-bookings (`ROOM_COLLISION`), and section time clashes (`SECTION_COLLISION`).
+      - Automated science lab practical recognition (`PHY-901-P`, `CHM-901-P`, `BIO-901-P`).
+      - Algorithmic Teacher Substitution Suggester: Queries unbooked faculty during absent period, ranked by lowest weekly teaching load.
+      - 8 unit tests in `timetable.service.spec.ts` covering conflict detection, Friday restrictions, lab tagging, and substitution allocation (104 API unit tests, 114 monorepo tests total).
+    - `TimetableController`: 10 REST endpoints guarded by JWT and RBAC.
+  - **Web Portal Timetable Hub (`apps/web/src/app/timetable/page.tsx`):**
+    - 4 operational tabs:
+      1. **📅 Master Section Timetable**: Weekly period grid with Friday half-day highlight, lab badge tags, zero-collision verification badge, and period slot scheduler modal.
+      2. **👨‍🏫 Faculty Workload & Free Periods**: Progress bars against 32-period weekly teaching load quotas, subject specializations, and free period counts.
+      3. **🔬 Laboratories & Rooms**: Dedicated Physics Lab, Chemistry Lab, Biology Lab, and Computer Lab occupancy matrices ensuring 0 collisions.
+      4. **🔄 Teacher Substitution Desk**: Morning absenteeism tracking and 1-click substitute allocation modal.
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 12th workspace tab: `📅 Timetable` featuring today's daily schedule (Periods 1-8), current period indicator with countdown, Friday Jummah half-day alert banner, and active teacher substitution duty notification.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 106 automated unit tests passing across `@school-os/api` (96 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 114 automated unit tests passing across `@school-os/api` (104 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 16: Timetable & Master Class Scheduling Engine)
-1. **Curriculum Load & Period Structure:**
-   - 8 periods/day (Monday–Thursday & Saturday: 08:00–14:00; Friday half-day: 08:00–12:30 with Jummah prayer safeguards).
-   - Recess / Break timing and dedicated Friday prayer clearance.
-2. **Constraint Satisfaction & Conflict Prevention Engine:**
-   - Hard constraints: No teacher double-booking, no classroom/lab double-booking, subject weekly quota compliance (e.g., 6 periods Math/week, 4 periods Science practicals).
-   - Soft constraints: Fair distribution of difficult subjects (Math/Physics) in morning periods (Periods 1-3).
-3. **Master Timetable Grid & Teacher Substitution Queue:**
-   - Visual drag-and-drop or grid viewer by Section (e.g. 9-A Science), Room (Room 12, Chemistry Lab), or Teacher.
-   - 1-Click daily substitution generator for absent teachers with immediate notification dispatch.
+## Next Steps (Sprint 17: Hostel & Boarding House Management Engine)
+1. **Hostel Registry & Bed Allocation Matrix:**
+   - Hostels, wings, dorm rooms, bed capacities, and student check-in/room inventory.
+2. **Boarding Life & Daily Attendance:**
+   - Morning assembly roll call, evening prep study session attendance, and night curfew check.
+   - Weekend gate leave passes (`HOSTEL_OUTPASS`) with parent authorization and warden verification.
+3. **Mess Management & Balanced General Ledger Invariant:**
+   - Daily meal menus, mess attendance tracking, and monthly mess bill generation.
+   - Balanced General Ledger journal entry for mess billing and supplier procurement (Debit `1200-RECEIVABLES` vs Credit `4030-MESS-REVENUE` and Debit `5060-MESS-EXP` vs Credit `1010-CASH`).
 
 ---
 

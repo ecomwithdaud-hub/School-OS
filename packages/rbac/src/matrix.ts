@@ -80,6 +80,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ADMISSION_ASSESS,
     Permission.MERIT_LIST_GENERATE,
     Permission.ENROLLMENT_CONVERT,
+    Permission.TIMETABLE_VIEW,
+    Permission.TIMETABLE_MANAGE,
+    Permission.TIMETABLE_GENERATE,
+    Permission.SUBSTITUTION_ASSIGN,
+    Permission.SUBSTITUTION_VIEW,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -95,6 +100,31 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.CHAT_ROOM_VIEW,
     Permission.CHAT_MESSAGE_SEND,
     Permission.CHAT_MODERATE,
+    Permission.TIMETABLE_VIEW,
+    Permission.TIMETABLE_MANAGE,
+    Permission.TIMETABLE_GENERATE,
+    Permission.SUBSTITUTION_ASSIGN,
+    Permission.SUBSTITUTION_VIEW,
+  ],
+
+  [Role.ACADEMIC_COORDINATOR]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.TIMETABLE_VIEW,
+    Permission.TIMETABLE_MANAGE,
+    Permission.TIMETABLE_GENERATE,
+    Permission.SUBSTITUTION_ASSIGN,
+    Permission.SUBSTITUTION_VIEW,
+    Permission.CURRICULUM_MANAGE,
+    Permission.EXAM_TERM_MANAGE,
+    Permission.MARKS_ENTRY,
+    Permission.REPORT_CARD_VIEW,
+    Permission.REPORT_CARD_GENERATE,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
   ],
 
   [Role.CAMPUS_ADMIN]: [
@@ -162,6 +192,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ADMISSION_ASSESS,
     Permission.MERIT_LIST_GENERATE,
     Permission.ENROLLMENT_CONVERT,
+    Permission.TIMETABLE_VIEW,
+    Permission.TIMETABLE_MANAGE,
+    Permission.TIMETABLE_GENERATE,
+    Permission.SUBSTITUTION_ASSIGN,
+    Permission.SUBSTITUTION_VIEW,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -215,6 +250,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.ADMISSION_ASSESS,
     Permission.MERIT_LIST_GENERATE,
     Permission.ENROLLMENT_CONVERT,
+    Permission.TIMETABLE_VIEW,
+    Permission.TIMETABLE_MANAGE,
+    Permission.TIMETABLE_GENERATE,
+    Permission.SUBSTITUTION_ASSIGN,
+    Permission.SUBSTITUTION_VIEW,
   ],
 
   [Role.TEACHER]: [
@@ -235,6 +275,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.REPORT_CARD_VIEW,
     Permission.LIBRARY_VIEW,
     Permission.INVENTORY_VIEW,
+    Permission.TIMETABLE_VIEW,
+    Permission.SUBSTITUTION_VIEW,
   ],
 
   [Role.PARENT]: [
@@ -252,6 +294,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.LIBRARY_VIEW,
     Permission.ADMISSION_APPLY,
     Permission.ADMISSION_VIEW,
+    Permission.TIMETABLE_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -265,6 +308,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.LIBRARY_VIEW,
     Permission.ADMISSION_APPLY,
     Permission.ADMISSION_VIEW,
+    Permission.TIMETABLE_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [

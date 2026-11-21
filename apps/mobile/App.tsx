@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -388,6 +388,20 @@ export default function App() {
             ]}
           >
             🎓 Admissions
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('TIMETABLE')}
+          style={[styles.workspaceTab, activeTab === 'TIMETABLE' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'TIMETABLE' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            📅 Timetable
           </Text>
         </TouchableOpacity>
       </View>
@@ -1183,7 +1197,7 @@ export default function App() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'ADMISSIONS' ? (
         /* Admissions Tab */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Admissions Overview Banner */}
@@ -1276,6 +1290,116 @@ export default function App() {
                 Auto-tagged for Sibling Fee Concession • Elder Brother: Zain Ali
               </Text>
             </View>
+          </View>
+        </ScrollView>
+      ) : (
+        /* TIMETABLE TAB: Daily Master Class Schedule & Substitution */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Header Banner */}
+          <View style={{ backgroundColor: '#7c3aed', borderRadius: 14, padding: 16, marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: '#ede9fe', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#6d28d9' }}>GRADE 9-A (SCIENCE)</Text>
+              </View>
+              <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>0 CONFLICTS</Text>
+              </View>
+            </View>
+            <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
+              Today&apos;s Class Schedule (Monday)
+            </Text>
+            <Text style={{ color: '#ddd6fe', fontSize: 11, marginTop: 2 }}>
+              8 Periods • Recess: 11:00 AM – 11:30 AM • Dismissal: 02:00 PM
+            </Text>
+          </View>
+
+          {/* Friday Half-day Safeguard Card */}
+          <View style={[styles.sectionCard, { padding: 12, marginBottom: 14, backgroundColor: '#ecfdf5', borderColor: '#a7f3d0' }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 14 }}>🕌</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#065f46' }}>
+                  Friday Half-Day Invariant Active
+                </Text>
+                <Text style={{ fontSize: 10, color: '#047857', marginTop: 1 }}>
+                  5 Periods Only (08:15 – 12:25). Early release for Cantonment Jummah congregation.
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Current / Next Period Cards */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14, borderColor: '#c4b5fd', borderWidth: 1.5 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#7c3aed' }}>PERIOD 3 • NOW ACTIVE</Text>
+              <Text style={{ fontSize: 10, color: '#64748b' }}>09:40 – 10:20 AM</Text>
+            </View>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#0f172a', marginTop: 4 }}>
+              Physics Practical (Vernier Calipers)
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+              <View style={{ backgroundColor: '#cffafe', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0e7490' }}>🔬 Physics Lab</Text>
+              </View>
+              <View style={{ backgroundColor: '#f1f5f9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: '#334155' }}>Sir Asif Mehmood</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Full Schedule List */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 14 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 10 }}>
+              Full Day Period List
+            </Text>
+
+            {[
+              { p: 'P1 (08:20)', name: 'Mathematics (Algebra)', teacher: 'Sir Tariq Jamil', room: 'Room 12' },
+              { p: 'P2 (09:00)', name: 'English Language', teacher: 'Sir Imran Saeed', room: 'Room 12' },
+              { p: 'P3 (09:40)', name: 'Physics Practical', teacher: 'Sir Asif Mehmood', room: 'Physics Lab' },
+              { p: 'P4 (10:20)', name: 'Physics Practical (Cont.)', teacher: 'Sir Asif Mehmood', room: 'Physics Lab' },
+              { p: 'P5 (11:30)', name: 'Urdu Compulsory', teacher: 'Prof. Ghulam Murtaza', room: 'Room 12' },
+              { p: 'P6 (12:10)', name: 'Islamiat Compulsory', teacher: 'Qari Muhammad Saeed', room: 'Room 12' },
+              { p: 'P7 (12:50)', name: 'Chemistry Theory', teacher: 'Dr. Zulfiqar Ali', room: 'Room 12' },
+              { p: 'P8 (13:25)', name: 'Biology Theory', teacher: 'Madam Farzana Malik', room: 'Room 12' },
+            ].map((slot, idx) => (
+              <View
+                key={idx}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingVertical: 8,
+                  borderBottomWidth: idx < 7 ? 1 : 0,
+                  borderBottomColor: '#f1f5f9',
+                }}
+              >
+                <View>
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#1e293b' }}>
+                    {slot.p} — {slot.name}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#64748b', marginTop: 1 }}>
+                    {slot.teacher} • {slot.room}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => Alert.alert('Period Details', `${slot.name}\nTeacher: ${slot.teacher}\nRoom: ${slot.room}\nTime: ${slot.p}`)}
+                  style={{ backgroundColor: '#f8fafc', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
+                >
+                  <Text style={{ fontSize: 10, color: '#475569', fontWeight: 'bold' }}>Details</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+
+          {/* Active Substitution Alert */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40, backgroundColor: '#fffbeb', borderColor: '#fef3c7' }]}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#92400e' }}>
+              🔄 Teacher Substitution Notification
+            </Text>
+            <Text style={{ fontSize: 10, color: '#b45309', marginTop: 3 }}>
+              Sir Kamran Haider has been assigned as substitute for Grade 9-A Mathematics (Period 3) today due to approved faculty leave.
+            </Text>
           </View>
         </ScrollView>
       )}

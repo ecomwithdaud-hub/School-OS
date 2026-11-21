@@ -271,6 +271,19 @@ export default function HomePage() {
                 NADRA B-form intake, entrance test roll slips, merit ranking & 1-click admission challan generation.
               </p>
             </Link>
+
+            <Link
+              href="/timetable"
+              className="group p-4 rounded-xl border border-violet-200 bg-violet-50/40 hover:bg-white hover:border-violet-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-violet-600 group-hover:text-violet-700">
+                Sprint 16
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Timetable & Master Class Scheduling</div>
+              <p className="text-xs text-slate-500 mt-1">
+                8-period weekdays, Friday Jummah 5-period half-day schedule, zero teacher/room collisions & automated substitution desk.
+              </p>
+            </Link>
           </div>
         </div>
 

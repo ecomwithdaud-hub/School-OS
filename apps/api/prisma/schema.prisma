@@ -45,6 +45,8 @@ model School {
   assets           Asset[]
   assetAudits      AssetAudit[]
   admissionApplications AdmissionApplication[]
+  timetableEntries      TimetableEntry[]
+  substitutionRecords   SubstitutionRecord[]
 
   @@map("schools")
 }
@@ -84,6 +86,8 @@ model Campus {
   assets           Asset[]
   assetAudits      AssetAudit[]
   admissionApplications AdmissionApplication[]
+  timetableEntries      TimetableEntry[]
+  substitutionRecords   SubstitutionRecord[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -159,6 +163,7 @@ enum RoleType {
   PRINCIPAL
   VICE_PRINCIPAL
   CAMPUS_ADMIN
+  ACADEMIC_COORDINATOR
   ACCOUNTS_OFFICER
   TEACHER
   PARENT
@@ -1797,4 +1802,94 @@ model AdmissionApplication {
   @@index([fatherCnic])
   @@index([bFormNumber])
   @@map("admission_applications")
+}
+
+// ==========================================
+// 15. TIMETABLE, MASTER SCHEDULING & TEACHER SUBSTITUTION
+// ==========================================
+
+enum DayOfWeekEnum {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+enum PeriodTypeEnum {
+  REGULAR
+  LAB_PRACTICAL
+  RECESS
+  ASSEMBLY
+  PRAYER_BREAK
+}
+
+enum SubstitutionStatusEnum {
+  PENDING
+  ASSIGNED
+  COMPLETED
+  DECLINED
+}
+
+model TimetableEntry {
+  id           String         @id @default(uuid()) @db.Uuid
+  schoolId     String         @map("school_id") @db.Uuid
+  campusId     String         @map("campus_id") @db.Uuid
+  academicYear String         @map("academic_year") @db.VarChar(20) // "2026-2027"
+  sectionId    String         @map("section_id") @db.Uuid
+  sectionName  String         @map("section_name") @db.VarChar(50) // "Grade 9-A (Science)"
+  subjectCode  String         @map("subject_code") @db.VarChar(30) // "MTH-901", "PHY-901-P"
+  subjectName  String         @map("subject_name") @db.VarChar(100)
+  teacherId    String         @map("teacher_id") @db.Uuid
+  teacherName  String         @map("teacher_name") @db.VarChar(150)
+  roomId       String         @map("room_id") @db.Uuid
+  roomName     String         @map("room_name") @db.VarChar(100) // "Room 12", "Physics Lab"
+  dayOfWeek    DayOfWeekEnum  @map("day_of_week")
+  periodNumber Int            @map("period_number") // 1..8 (1..5 on Friday)
+  periodType   PeriodTypeEnum @default(REGULAR) @map("period_type")
+  isLabPeriod  Boolean        @default(false) @map("is_lab_period")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@unique([campusId, academicYear, dayOfWeek, periodNumber, teacherId], name: "unique_teacher_slot", map: "unique_timetable_teacher_slot")
+  @@unique([campusId, academicYear, dayOfWeek, periodNumber, roomId], name: "unique_room_slot", map: "unique_timetable_room_slot")
+  @@unique([campusId, academicYear, dayOfWeek, periodNumber, sectionId], name: "unique_section_slot", map: "unique_timetable_section_slot")
+  @@index([schoolId, campusId])
+  @@index([sectionId, dayOfWeek])
+  @@index([teacherId, dayOfWeek])
+  @@index([roomId, dayOfWeek])
+  @@map("timetable_entries")
+}
+
+model SubstitutionRecord {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  schoolId              String                 @map("school_id") @db.Uuid
+  campusId              String                 @map("campus_id") @db.Uuid
+  date                  DateTime               @map("date") @db.Date
+  periodNumber          Int                    @map("period_number")
+  dayOfWeek             DayOfWeekEnum          @map("day_of_week")
+  sectionId             String                 @map("section_id") @db.Uuid
+  sectionName           String                 @map("section_name") @db.VarChar(50)
+  subjectName           String                 @map("subject_name") @db.VarChar(100)
+  roomName              String                 @map("room_name") @db.VarChar(100)
+  absentTeacherId       String                 @map("absent_teacher_id") @db.Uuid
+  absentTeacherName     String                 @map("absent_teacher_name") @db.VarChar(150)
+  substituteTeacherId   String                 @map("substitute_teacher_id") @db.Uuid
+  substituteTeacherName String                 @map("substitute_teacher_name") @db.VarChar(150)
+  reason                String                 @db.VarChar(255)
+  status                SubstitutionStatusEnum @default(ASSIGNED)
+  notifiedAt            DateTime?              @map("notified_at")
+  createdAt             DateTime               @default(now()) @map("created_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([campusId, date])
+  @@index([substituteTeacherId, date])
+  @@map("substitution_records")
 }

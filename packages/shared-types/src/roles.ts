@@ -6,6 +6,7 @@ export enum Role {
   PRINCIPAL = 'PRINCIPAL',
   VICE_PRINCIPAL = 'VICE_PRINCIPAL',
   CAMPUS_ADMIN = 'CAMPUS_ADMIN',
+  ACADEMIC_COORDINATOR = 'ACADEMIC_COORDINATOR',
   ACCOUNTS_OFFICER = 'ACCOUNTS_OFFICER',
   TEACHER = 'TEACHER',
   PARENT = 'PARENT',
@@ -120,6 +121,13 @@ export enum Permission {
   ADMISSION_ASSESS = 'admission:assess',
   MERIT_LIST_GENERATE = 'merit_list:generate',
   ENROLLMENT_CONVERT = 'enrollment:convert',
+
+  // Timetable, Master Scheduling & Teacher Substitution
+  TIMETABLE_VIEW = 'timetable:view',
+  TIMETABLE_MANAGE = 'timetable:manage',
+  TIMETABLE_GENERATE = 'timetable:generate',
+  SUBSTITUTION_ASSIGN = 'substitution:assign',
+  SUBSTITUTION_VIEW = 'substitution:view',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

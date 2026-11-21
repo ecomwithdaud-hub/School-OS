@@ -364,6 +364,41 @@ CREATE POLICY campus_isolation_admission_applications ON "admission_applications
     )
   );
 
+-- ==========================================
+-- SPRINT 16: TIMETABLE & SUBSTITUTION RLS
+-- ==========================================
+
+ALTER TABLE "timetable_entries" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_timetable_entries ON "timetable_entries";
+CREATE POLICY campus_isolation_timetable_entries ON "timetable_entries"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "substitution_records" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_substitution_records ON "substitution_records";
+CREATE POLICY campus_isolation_substitution_records ON "substitution_records"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 
 
 
