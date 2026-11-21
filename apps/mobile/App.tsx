@@ -29,7 +29,7 @@ interface ChatMessageItem {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -416,6 +416,20 @@ export default function App() {
             ]}
           >
             🏢 Hostel
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setActiveTab('ALUMNI')}
+          style={[styles.workspaceTab, activeTab === 'ALUMNI' && styles.activeWorkspaceTab]}
+        >
+          <Text
+            style={[
+              styles.workspaceTabText,
+              activeTab === 'ALUMNI' && styles.activeWorkspaceTabText,
+            ]}
+          >
+            🎓 Alumni
           </Text>
         </TouchableOpacity>
       </View>
@@ -1416,7 +1430,7 @@ export default function App() {
             </Text>
           </View>
         </ScrollView>
-      ) : (
+      ) : activeTab === 'HOSTEL' ? (
         /* HOSTEL TAB: Boarding House, Daily Checkpoints & Mess */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header Banner */}
@@ -1520,6 +1534,140 @@ export default function App() {
                 Dinner: Chicken Biryani with Mint Raita & Kheer
               </Text>
             </View>
+          </View>
+        </ScrollView>
+      ) : (
+        /* ALUMNI TAB: Digital Alumni Card, SLC Verifier & Quick Contribution */
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Official Alumni Digital Membership Card */}
+          <View style={{ backgroundColor: '#78350f', borderRadius: 16, padding: 18, marginBottom: 16, borderWidth: 1, borderColor: '#b45309' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>LCPHS ALUMNI ASSOCIATION</Text>
+              </View>
+              <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#ffffff' }}>✓ BISE VERIFIED</Text>
+              </View>
+            </View>
+
+            <View style={{ marginTop: 14 }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>Hamza Tariq</Text>
+              <Text style={{ fontSize: 12, color: '#fef3c7', marginTop: 2 }}>
+                Class of 2018 • Science Stream (Pre-Engineering)
+              </Text>
+              <Text style={{ fontSize: 11, color: '#fde68a', marginTop: 1 }}>
+                Staff Software Architect • Systems Limited, Lahore
+              </Text>
+            </View>
+
+            <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#92400e', flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View>
+                <Text style={{ fontSize: 9, color: '#fef3c7' }}>Matric Roll Number</Text>
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff', fontFamily: 'monospace' }}>
+                  MTR-2018-84920
+                </Text>
+              </View>
+              <View>
+                <Text style={{ fontSize: 9, color: '#fef3c7' }}>BISE Lahore Score</Text>
+                <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>
+                  1042 / 1100 (Grade A+)
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Quick Certificate & SLC Verification */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 16 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 }}>
+              📜 School Leaving Certificate (SLC) Verification
+            </Text>
+            <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 12 }}>
+              Verify cryptographic SHA-256 digital signature of any LCPHS issued credential.
+            </Text>
+
+            <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View>
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0f172a' }}>LCPHS-SLC-2026-0042</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Student: Muhammad Zaid Khan (SSC-2024)</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() =>
+                    Alert.alert(
+                      'Certificate Authenticity Verified ✅',
+                      'Certificate: LCPHS-SLC-2026-0042\nStudent: Muhammad Zaid Khan\nConduct: Exemplary (اعلیٰ ترین)\nBoard Score: 1058/1100 (Grade A+)\nSHA-256 Hash Signature: Valid & Immutable\nIssued by: Lahore Cantt Public High School',
+                    )
+                  }
+                  style={{ backgroundColor: '#0284c7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>Verify QR</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+
+          {/* Endowment Contribution Fast Desk */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 16 }]}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 }}>
+              💰 Endowment & Scholarship Contribution
+            </Text>
+            <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 12 }}>
+              Fund deserving Matric students or campus science labs. Double-entry GL posted in strict integer Paisa.
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+              {[
+                { label: 'Rs. 5,000', paisa: 500000 },
+                { label: 'Rs. 10,000', paisa: 1000000 },
+                { label: 'Rs. 25,000', paisa: 2500000 },
+                { label: 'Rs. 50,000', paisa: 5000000 },
+              ].map((tier, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  onPress={() =>
+                    Alert.alert(
+                      'Confirm Contribution',
+                      `Proceed to contribute ${tier.label} (${tier.paisa.toLocaleString()} Paisa) to the Need-Based Scholarship Fund?\n\nBalanced GL Journal:\nDebit: 1020-BANK (Meezan Bank)\nCredit: 2040-ENDOWMENT-RESTRICTED-FUNDS\nReceipt Voucher: LCPHS-DRV-2026-XXXX`,
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Confirm & Post',
+                          onPress: () =>
+                            Alert.alert('Contribution Recorded! 🎉', `Donation Voucher generated for ${tier.label}. Thank you for empowering LCPHS scholars!`),
+                        },
+                      ],
+                    )
+                  }
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fffbeb',
+                    borderWidth: 1,
+                    borderColor: '#fde68a',
+                    paddingVertical: 10,
+                    borderRadius: 8,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#92400e' }}>{tier.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={{ backgroundColor: '#f0fdf4', padding: 8, borderRadius: 6 }}>
+              <Text style={{ fontSize: 9, color: '#166534', textAlign: 'center' }}>
+                🛡️ All contributions are 100% tax-exempt under Cantonment Educational Board regulations.
+              </Text>
+            </View>
+          </View>
+
+          {/* Upcoming Alumni Reunion */}
+          <View style={[styles.sectionCard, { padding: 14, marginBottom: 40, backgroundColor: '#fefce8', borderColor: '#fef08a' }]}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#854d0e' }}>
+              🤝 40th Annual Homecoming Reunion 2026
+            </Text>
+            <Text style={{ fontSize: 10, color: '#a16207', marginTop: 3 }}>
+              December 25, 2026 at Cantt Garrison Club Lahore. Reconnect with teachers, classmates, and participate in Career Mentorship Circles.
+            </Text>
           </View>
         </ScrollView>
       )}

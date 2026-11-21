@@ -19,6 +19,7 @@ export enum Role {
   ESTATE_MANAGER = 'ESTATE_MANAGER',
   ADMISSIONS_OFFICER = 'ADMISSIONS_OFFICER',
   HOSTEL_WARDEN = 'HOSTEL_WARDEN',
+  ALUMNI_OFFICER = 'ALUMNI_OFFICER',
 }
 
 export enum Permission {
@@ -138,6 +139,15 @@ export enum Permission {
   HOSTEL_OUTPASS_MANAGE = 'hostel_outpass:manage',
   MESS_MANAGE = 'mess:manage',
   HOSTEL_FEE_POST = 'hostel_fee:post',
+
+  // Alumni Network, Document Certification & Endowment Fund
+  ALUMNI_VIEW = 'alumni:view',
+  ALUMNI_MANAGE = 'alumni:manage',
+  CERTIFICATE_ISSUE = 'certificate:issue',
+  CERTIFICATE_VERIFY = 'certificate:verify',
+  ENDOWMENT_DONATE = 'endowment:donate',
+  ENDOWMENT_VIEW = 'endowment:view',
+  ENDOWMENT_POST = 'endowment:post',
 
   // Audit
   AUDIT_VIEW = 'audit:view',

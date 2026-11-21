@@ -477,6 +477,56 @@ CREATE POLICY campus_isolation_mess_menu_items ON "mess_menu_items"
     )
   );
 
+-- ==========================================
+-- SPRINT 18: ALUMNI, CERTIFICATES & ENDOWMENT RLS
+-- ==========================================
+
+ALTER TABLE "alumni_profiles" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_alumni_profiles ON "alumni_profiles";
+CREATE POLICY campus_isolation_alumni_profiles ON "alumni_profiles"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "issued_certificates" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_issued_certificates ON "issued_certificates";
+CREATE POLICY campus_isolation_issued_certificates ON "issued_certificates"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+ALTER TABLE "endowment_donations" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS campus_isolation_endowment_donations ON "endowment_donations";
+CREATE POLICY campus_isolation_endowment_donations ON "endowment_donations"
+  AS RESTRICTIVE
+  USING (
+    school_id = NULLIF(current_setting('app.school_id', true), '')::uuid
+    AND (
+      current_setting('app.campus_scope', true) = 'BOTH'
+      OR campus_id IN (
+        SELECT id FROM "campuses" WHERE code::text = current_setting('app.campus_scope', true)
+      )
+    )
+  );
+
+
 
 
 

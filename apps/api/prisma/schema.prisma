@@ -52,6 +52,9 @@ model School {
   boardingAttendances   BoardingAttendance[]
   hostelOutpasses       HostelOutpass[]
   messMenuItems         MessMenuItem[]
+  alumniProfiles        AlumniProfile[]
+  issuedCertificates    IssuedCertificate[]
+  endowmentDonations    EndowmentDonation[]
 
   @@map("schools")
 }
@@ -98,6 +101,9 @@ model Campus {
   boardingAttendances   BoardingAttendance[]
   hostelOutpasses       HostelOutpass[]
   messMenuItems         MessMenuItem[]
+  alumniProfiles        AlumniProfile[]
+  issuedCertificates    IssuedCertificate[]
+  endowmentDonations    EndowmentDonation[]
 
   @@unique([schoolId, code])
   @@map("campuses")
@@ -186,6 +192,7 @@ enum RoleType {
   ESTATE_MANAGER
   ADMISSIONS_OFFICER
   HOSTEL_WARDEN
+  ALUMNI_OFFICER
 }
 
 enum CampusScope {
@@ -2081,4 +2088,136 @@ model MessMenuItem {
   @@unique([campusId, dayOfWeek, mealType], map: "unique_campus_mess_meal")
   @@index([schoolId, campusId])
   @@map("mess_menu_items")
+}
+
+// ==========================================
+// 17. ALUMNI NETWORK, CERTIFICATES & ENDOWMENT FUND
+// ==========================================
+
+enum GraduationStreamEnum {
+  SCIENCE
+  COMP_SCI
+  ARTS
+}
+
+enum AlumniPrivacyEnum {
+  PUBLIC_DIRECTORY
+  CAMPUS_ONLY
+  HIDDEN
+}
+
+enum CertificateTypeEnum {
+  LEAVING_CERTIFICATE
+  CHARACTER_CERTIFICATE
+  PROVISIONAL_TRANSCRIPT
+}
+
+enum CertificateConductEnum {
+  EXEMPLARY
+  VERY_GOOD
+  GOOD
+  SATISFACTORY
+}
+
+enum EndowmentFundTypeEnum {
+  NEED_BASED_SCHOLARSHIP
+  CAMPUS_INFRASTRUCTURE
+  SPORTS_DEVELOPMENT
+  GENERAL_ENDOWMENT
+}
+
+enum DonationPaymentMethodEnum {
+  ONLINE_TRANSFER
+  CHEQUE
+  CASH
+  INTERNATIONAL_REMITTANCE
+}
+
+model AlumniProfile {
+  id                 String               @id @default(uuid()) @db.Uuid
+  schoolId           String               @map("school_id") @db.Uuid
+  campusId           String               @map("campus_id") @db.Uuid
+  studentId          String?              @map("student_id") @db.Uuid
+  fullName           String               @map("full_name") @db.VarChar(150)
+  matricRollNo       String               @map("matric_roll_no") @db.VarChar(50)
+  biseRegistrationNo String               @map("bise_registration_no") @db.VarChar(50)
+  graduationYear     Int                  @map("graduation_year")
+  graduationStream   GraduationStreamEnum @default(SCIENCE) @map("graduation_stream")
+  matricMarks        Int                  @map("matric_marks")
+  matricGrade        String               @map("matric_grade") @db.VarChar(10)
+  currentDesignation String               @map("current_designation") @db.VarChar(150)
+  organization       String               @db.VarChar(150)
+  city               String               @db.VarChar(100)
+  country            String               @default("Pakistan") @db.VarChar(100)
+  email              String               @db.VarChar(150)
+  phone              String               @db.VarChar(50)
+  privacy            AlumniPrivacyEnum    @default(PUBLIC_DIRECTORY)
+  isVerified         Boolean              @default(true) @map("is_verified")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+
+  school    School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus    Campus              @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  donations EndowmentDonation[]
+
+  @@unique([campusId, matricRollNo, graduationYear], map: "unique_alumni_matric_roll")
+  @@index([schoolId, campusId])
+  @@index([graduationYear, graduationStream])
+  @@map("alumni_profiles")
+}
+
+model IssuedCertificate {
+  id                String                 @id @default(uuid()) @db.Uuid
+  schoolId          String                 @map("school_id") @db.Uuid
+  campusId          String                 @map("campus_id") @db.Uuid
+  certificateNumber String                 @unique @map("certificate_number") @db.VarChar(50)
+  certificateType   CertificateTypeEnum    @map("certificate_type")
+  studentId         String                 @map("student_id") @db.Uuid
+  studentName       String                 @map("student_name") @db.VarChar(150)
+  fatherName        String                 @map("father_name") @db.VarChar(150)
+  admissionNumber   String                 @map("admission_number") @db.VarChar(50)
+  matricRollNo      String                 @map("matric_roll_no") @db.VarChar(50)
+  admissionDate     DateTime               @map("admission_date") @db.Date
+  leavingDate       DateTime               @map("leaving_date") @db.Date
+  leavingReason     String                 @map("leaving_reason") @db.VarChar(255)
+  conduct           CertificateConductEnum @default(EXEMPLARY)
+  biseLahoreMarks   String?                @map("bise_lahore_marks") @db.VarChar(100)
+  qrPayload         String                 @map("qr_payload") @db.VarChar(255)
+  issuedById        String                 @map("issued_by_id") @db.Uuid
+  issuedByName      String                 @map("issued_by_name") @db.VarChar(150)
+  issuedAt          DateTime               @default(now()) @map("issued_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, campusId])
+  @@index([studentId, certificateType])
+  @@map("issued_certificates")
+}
+
+model EndowmentDonation {
+  id                   String                    @id @default(uuid()) @db.Uuid
+  schoolId             String                    @map("school_id") @db.Uuid
+  campusId             String                    @map("campus_id") @db.Uuid
+  receiptNumber        String                    @unique @map("receipt_number") @db.VarChar(50)
+  donorName            String                    @map("donor_name") @db.VarChar(150)
+  donorAlumniId        String?                   @map("donor_alumni_id") @db.Uuid
+  donorEmail           String?                   @map("donor_email") @db.VarChar(150)
+  donorPhone           String?                   @map("donor_phone") @db.VarChar(50)
+  matricBatchYear      Int?                      @map("matric_batch_year")
+  fundType             EndowmentFundTypeEnum     @map("fund_type")
+  amountPaisa          BigInt                    @map("amount_paisa")
+  paymentMethod        DonationPaymentMethodEnum @map("payment_method")
+  transactionReference String                    @map("transaction_reference") @db.VarChar(100)
+  journalEntryId       String                    @map("journal_entry_id") @db.VarChar(50)
+  notes                String?                   @db.VarChar(255)
+  createdAt            DateTime                  @default(now()) @map("created_at")
+
+  school School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campus Campus         @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  alumni AlumniProfile? @relation(fields: [donorAlumniId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, campusId])
+  @@index([fundType, createdAt])
+  @@map("endowment_donations")
 }

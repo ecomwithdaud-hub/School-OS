@@ -297,6 +297,19 @@ export default function HomePage() {
                 Dorm bed matrix, 3-checkpoint daily roll call, QR gate outpasses & balanced General Ledger mess billing engine.
               </p>
             </Link>
+
+            <Link
+              href="/alumni"
+              className="group p-4 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-white hover:border-amber-400 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-amber-600 group-hover:text-amber-700">
+                Sprint 18
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Alumni Network & Endowment Fund</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Matric graduate registry, verified digital SLC & character certificates with QR hashes, and balanced endowment donation ledger.
+              </p>
+            </Link>
           </div>
         </div>
 

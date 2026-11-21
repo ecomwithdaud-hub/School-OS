@@ -1,7 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 17 COMPLETE (Sprint 18 Ready)**
+**PHASE 3: Academics & Enterprise Scale — SPRINT 18 COMPLETE (Sprint 19 Ready)**
 
 ---
 
@@ -165,23 +165,51 @@
       4. **🍽️ Mess Menu & Billing Ledger**: Official 7-day 3-meal menu, and 1-click monthly mess fee billing runner with live General Ledger balancing preview.
   - **Mobile Workspace (`apps/mobile/App.tsx`):**
     - Added 13th workspace tab: `🏢 Hostel` featuring active bed allocation card (`BED-JINNAH-R102-B1`), 3-checkpoint roll call verification, weekend home pass with instant QR code popup, and today's Cantonment mess menu preview.
+- **Sprint 18: Alumni Network, Old Boys/Girls Association & Endowment Fund Engine:**
+  - **Shared Types & RBAC (`@school-os/shared-types`, `@school-os/rbac`):**
+    - Added `Role.ALUMNI_OFFICER`.
+    - Added permissions: `ALUMNI_VIEW`, `ALUMNI_MANAGE`, `CERTIFICATE_ISSUE`, `CERTIFICATE_VERIFY`, `ENDOWMENT_DONATE`, `ENDOWMENT_VIEW`, `ENDOWMENT_POST`.
+    - Mapped permissions across `PRINCIPAL`, `VICE_PRINCIPAL`, `CAMPUS_ADMIN`, `ACCOUNTS_OFFICER`, `ALUMNI_OFFICER`, `STUDENT`, `PARENT`.
+  - **Database Schema & PostgreSQL RLS (`apps/api/prisma`):**
+    - `AlumniProfile`: Model for graduate matriculation batches (Class of 2010–2026), BISE Lahore registration & roll numbers, academic streams (Science, Comp Sci, Arts), current profession/organization, location, and privacy scope.
+    - `IssuedCertificate`: Model for official School Leaving Certificates (SLC), Character Certificates, and Transcripts with unique certificate sequence (`LCPHS-SLC-2026-XXXX`) and SHA-256 tamper-proof QR code payloads.
+    - `EndowmentDonation`: Model for alumni scholarship and campus development donations in strict integer Paisa ($1 \text{ PKR} = 100 \text{ Paisa}$) with double-entry General Ledger voucher linkages.
+    - Added RLS campus isolation policies in `apps/api/prisma/rls.sql` for all 3 models.
+  - **Backend API & Service Engine (`apps/api/src/modules/alumni`):**
+    - `AlumniService`:
+      - Graduate registration with duplicate matric roll + batch year conflict guard.
+      - Batch directory query engine with year, stream, and multi-field text search.
+      - Certificate issuance with cryptographic SHA-256 QR payload generation (`LCPHS-VERIFY:<cert>:<hash>`).
+      - Public certificate authenticity verification engine checking hash signature against database records.
+      - **Balanced Double-Entry Endowment Donation Engine:**
+        - **Debit:** `1010-CASH` (for OTC cash) or `1020-BANK` (for Online/Cheque/Wire)
+        - **Credit:** `2040-ENDOWMENT-RESTRICTED-FUNDS` (for Scholarships/Infra/Sports) or `4060-DONATION-REVENUE` (for General)
+        - Strictly preserves $\sum \text{Debits} \equiv \sum \text{Credits}$ in integer Paisa.
+      - 7 unit tests in `alumni.service.spec.ts` (120 API unit tests, 130 monorepo tests total).
+    - `AlumniController`: 9 guarded REST endpoints (with `@Public()` verification endpoint for employers and universities).
+  - **Web Portal Alumni Hub (`apps/web/src/app/alumni/page.tsx`):**
+    - 4 operational tabs:
+      1. **👥 Graduate Directory & Batches**: Search by name/roll/designation/city, batch filter (Class of 2010–2026), stream filter, verified graduate cards, and "Register Alumni" modal.
+      2. **📜 SLC & Certificate Desk**: Issued credentials registry, "Issue Certificate" modal, live public QR verification simulator, and printable official LCPHS School Leaving Certificate (SLC) template modal with school emblem, conduct remarks, and Principal seal.
+      3. **💰 Endowment & Scholarship Fund**: Metric cards (Rs. 8.45 Lakh total raised, 35 scholars funded, 100% GL balanced), contribution modal with integer Paisa input and debit/credit preview, and donation voucher table.
+      4. **🤝 Association & Mentorship**: 40th Annual Homecoming Reunion card, and career mentorship circles (Armed Forces ISSB, Medicine MDCAT, AI & Software, Data Analytics).
+  - **Mobile Workspace (`apps/mobile/App.tsx`):**
+    - Added 14th workspace tab: `🎓 Alumni` featuring official digital alumni membership card with BISE verified badge, 1-tap SLC QR verifier modal, fast endowment contribution desk (Rs. 5K, 10K, 25K, 50K) with balanced GL journal confirmation, and annual homecoming event notices.
 - **Quality Gates:**
   - All workspace packages build cleanly (`pnpm run build`: 8/8 packages clean).
-  - 123 automated unit tests passing across `@school-os/api` (113 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
+  - 130 automated unit tests passing across `@school-os/api` (120 tests), `@school-os/validation` (6 tests), and `@school-os/rbac` (4 tests).
 
 ---
 
-## Next Steps (Sprint 18: Alumni Network, Old Boys/Girls Association & Endowment Fund Engine)
-1. **Graduate Registry & Alumni Batch Directory:**
-   - Matric graduation year (Class of 2010–2026), stream (Science/Arts), roll numbers, professional directory, and alumni verification portal.
-2. **Document Issuance Engine:**
-   - Official matriculation transcripts, provisional school leaving certificates (SLC), and verified character certificates with cryptographic QR seals.
-3. **Endowment Fund & Alumni Donation Accounting Invariant:**
-   - Scholarship endowment fund drives (Need-based / Orphan student sponsorship).
-   - Balanced General Ledger journal entry for alumni contributions:
-     - Debit `1010-CASH` (or `1020-BANK-MEEZAN`)
-     - Credit `2040-ENDOWMENT-RESTRICTED-FUNDS` (or `4060-DONATION-REVENUE`)
-     - Strictly preserves $\sum \text{Debits} \equiv \sum \text{Credits}$.
+## Next Steps (Sprint 19: Parent-Teacher Meeting (PTM) Scheduler, Time-Slot Booking & Teacher Feedback Desk)
+1. **PTM Sessions & Time-Slot Matrix Engine:**
+   - Term PTM scheduling (Term 1 Midterm, Term 2 Final, Matric BISE Prep PTM).
+   - 10-15 minute non-overlapping appointment slots per subject teacher / class teacher.
+2. **Parent Booking & Sibling Coordination Desk:**
+   - Multi-child booking coordinator (prevents parents with multiple children from having conflicting booking slots).
+   - Instant confirmation SMS/push notification with appointment pass.
+3. **Teacher Confidential Feedback & Academic Progress Action Plans:**
+   - Teacher student evaluation notes, subject strengths, homework consistency rating, and parent discussion action items.
 
 ---
 

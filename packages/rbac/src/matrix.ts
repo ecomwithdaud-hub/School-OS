@@ -92,6 +92,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.HOSTEL_OUTPASS_MANAGE,
     Permission.MESS_MANAGE,
     Permission.HOSTEL_FEE_POST,
+    Permission.ALUMNI_VIEW,
+    Permission.ALUMNI_MANAGE,
+    Permission.CERTIFICATE_ISSUE,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
+    Permission.ENDOWMENT_POST,
   ],
 
   [Role.VICE_PRINCIPAL]: [
@@ -119,6 +126,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.HOSTEL_OUTPASS_MANAGE,
     Permission.MESS_MANAGE,
     Permission.HOSTEL_FEE_POST,
+    Permission.ALUMNI_VIEW,
+    Permission.ALUMNI_MANAGE,
+    Permission.CERTIFICATE_ISSUE,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
+    Permission.ENDOWMENT_POST,
   ],
 
   [Role.ACADEMIC_COORDINATOR]: [
@@ -218,6 +232,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.HOSTEL_OUTPASS_MANAGE,
     Permission.MESS_MANAGE,
     Permission.HOSTEL_FEE_POST,
+    Permission.ALUMNI_VIEW,
+    Permission.ALUMNI_MANAGE,
+    Permission.CERTIFICATE_ISSUE,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
+    Permission.ENDOWMENT_POST,
   ],
 
   [Role.ACCOUNTS_OFFICER]: [
@@ -283,6 +304,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.HOSTEL_OUTPASS_MANAGE,
     Permission.MESS_MANAGE,
     Permission.HOSTEL_FEE_POST,
+    Permission.ALUMNI_VIEW,
+    Permission.ALUMNI_MANAGE,
+    Permission.CERTIFICATE_ISSUE,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
+    Permission.ENDOWMENT_POST,
   ],
 
   [Role.TEACHER]: [
@@ -325,6 +353,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_VIEW,
     Permission.HOSTEL_VIEW,
     Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.ALUMNI_VIEW,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
   ],
 
   [Role.STUDENT]: [
@@ -341,6 +373,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.TIMETABLE_VIEW,
     Permission.HOSTEL_VIEW,
     Permission.HOSTEL_OUTPASS_MANAGE,
+    Permission.ALUMNI_VIEW,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
   ],
 
   [Role.SUPPORT_STAFF]: [
@@ -454,6 +490,24 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.GATE_PASS_CREATE,
     Permission.GATE_PASS_VERIFY,
     Permission.GATE_LOG_VIEW,
+    Permission.STAFF_ATTENDANCE_VIEW,
+    Permission.SALARY_ADVANCE_REQUEST,
+    Permission.PAYSLIP_VIEW,
+  ],
+
+  [Role.ALUMNI_OFFICER]: [
+    Permission.SCHOOL_VIEW,
+    Permission.CAMPUS_VIEW,
+    Permission.STUDENT_VIEW,
+    Permission.STAFF_VIEW,
+    Permission.ALUMNI_VIEW,
+    Permission.ALUMNI_MANAGE,
+    Permission.CERTIFICATE_ISSUE,
+    Permission.CERTIFICATE_VERIFY,
+    Permission.ENDOWMENT_DONATE,
+    Permission.ENDOWMENT_VIEW,
+    Permission.ENDOWMENT_POST,
+    Permission.LEDGER_VIEW,
     Permission.STAFF_ATTENDANCE_VIEW,
     Permission.SALARY_ADVANCE_REQUEST,
     Permission.PAYSLIP_VIEW,
