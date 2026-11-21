@@ -2,12 +2,13 @@ import Link from 'next/link';
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-slate-50">
+    <main className="flex min-h-screen flex-col items-center justify-center p-6 sm:p-12 bg-slate-50">
       <div className="max-w-4xl w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12">
+        {/* Top Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-8 border-b border-slate-100 gap-4">
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Phase 0 Foundation Active
+              Phase 1 MVP Active (Sprints 1–5 Hardened)
             </span>
             <h1 className="text-3xl font-bold text-slate-900 mt-2">School OS</h1>
             <p className="text-slate-600 mt-1">
@@ -22,6 +23,7 @@ export default function HomePage() {
           </Link>
         </div>
 
+        {/* Campuses Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
           <div className="border border-blue-100 bg-blue-50/40 rounded-xl p-6">
             <div className="flex items-center justify-between">
@@ -56,9 +58,70 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Operational Modules Navigation */}
+        <div className="mt-8 pt-6 border-t border-slate-100">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+            Phase 1 Core Operational Modules
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              href="/students"
+              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 2
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Students & Family</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Decoupled siblings, admissions & dry-run CSV bulk import.
+              </p>
+            </Link>
+
+            <Link
+              href="/attendance"
+              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 3
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Daily Attendance</div>
+              <p className="text-xs text-slate-500 mt-1">
+                30-sec roll call, 09:30 lock cutoff, push alert outbox.
+              </p>
+            </Link>
+
+            <Link
+              href="/finance"
+              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 4
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Finance & Ledger</div>
+              <p className="text-xs text-slate-500 mt-1">
+                Integer Paisa, sibling discounts, double-entry verification.
+              </p>
+            </Link>
+
+            <Link
+              href="/announcements"
+              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
+            >
+              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
+                Sprint 5
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-1">Announcements</div>
+              <p className="text-xs text-slate-500 mt-1">
+                School-wide and campus broadcasts with urgent outbox alerts.
+              </p>
+            </Link>
+          </div>
+        </div>
+
+        {/* Footer info */}
         <div className="mt-8 rounded-xl bg-slate-100/80 p-5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
-            <strong>Architecture Invariants:</strong> Strict PostgreSQL RLS, Integer Paisa Ledgers, Decoupled Family Sibling Links.
+            <strong>Architecture Invariants:</strong> Strict PostgreSQL RLS, Balanced Double-Entry Ledgers, Decoupled Family Sibling Links.
           </div>
           <span className="font-mono text-slate-500">API: /api/v1</span>
         </div>

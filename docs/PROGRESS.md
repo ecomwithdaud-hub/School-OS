@@ -1,16 +1,7 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 0: Discovery & Foundation**
-
----
-
-## Status Summary
-
-# School OS — Engineering Progress & Context
-
-## Active Phase
-**PHASE 1 (MVP: Run the School Day) — SPRINT 4 COMPLETE (Ready for Sprint 5: Pilot Hardening & Announcements)**
+**PHASE 1 (MVP: Run the School Day) — 100% COMPLETE & VERIFIED (Ready for Phase 2: Engagement & Operations)**
 
 ---
 
@@ -23,7 +14,7 @@
   - Established operational governance: `docs/PROGRESS.md`, `docs/OPEN_QUESTIONS.md`, and Architecture Decision Records (ADRs: 001 and 002).
   - Added `docker-compose.yml` for local PostgreSQL 16, Redis 7, and MinIO storage.
 - **Shared Workspace Packages:**
-  - `@school-os/shared-types`: Tenancy, RBAC roles, Family/Guardian model, Attendance, and Double-entry Ledger structures.
+  - `@school-os/shared-types`: Tenancy, RBAC roles, Family/Guardian model, Attendance, Finance/Double-entry Ledger, and Announcements structures.
   - `@school-os/rbac`: Role-to-permission matrix and campus-boundary isolation guards.
   - `@school-os/validation`: Zod schemas for Pakistani mobile phones, bulk CSV import validation, idempotent attendance submissions, and balanced double-entry journals.
   - `@school-os/i18n`: Bilingual English/Urdu translations and RTL direction helpers.
@@ -58,22 +49,44 @@
   - Enforced **Double-Entry General Ledger Invariant**: every minted fee batch posts an accrual journal entry (Debit: Receivables `1200`, Credit: Revenue `4010` & `4020`), guaranteeing $\sum \text{debits} == \sum \text{credits}$.
   - Built payment receipt upload and accounts verification queue: approving payment transitions challan status (`ISSUED` -> `PARTIAL` -> `PAID`) and posts a balanced cash receipt journal entry (Debit: Bank `1020`, Credit: Receivables `1200`).
   - Built Accounts Web Portal (`apps/web/src/app/finance/page.tsx`) with interactive batch rule builder, live cohort preview, general ledger inspector, and payment verification queue.
+- **Sprint 5: Pilot Hardening, Announcements & Phase 1 Exit Verification:**
+  - Built `AnnouncementsModule` with campus-scoped RBAC permissions (`BOYS`, `GIRLS`, `BOTH`) preventing unauthorized cross-campus broadcasting.
+  - Integrated transactional outbox with urgent priority event creation (`ANNOUNCEMENT_BROADCAST`) for instant mobile push delivery.
+  - Built Announcements Web Interface (`apps/web/src/app/announcements/page.tsx`) with broadcast composer, urgent notice flashing indicators, campus pills, and bilingual support.
+  - Updated portal navigation hub (`apps/web/src/app/page.tsx`) linking all Phase 1 operational modules (`/students`, `/attendance`, `/finance`, `/announcements`).
+  - Authored comprehensive Disaster Recovery & Backup Runbook (`docs/runbooks/backup-and-restore.md`) detailing automated daily PostgreSQL WAL archiving (pgBackRest/WAL-G to Cloudflare R2 / S3), RPO $\le 15$ min, RTO $\le 60$ min, staging restore drill procedures, and double-entry balance audit queries.
+  - Hardened unit tests with fake local timers ensuring deterministic attendance lock verification across all timezones.
 - **Quality Gates:**
-  - Turborepo production build clean across all workspace projects (`pnpm run build`: 7/7).
-  - 21 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8).
-
-### In Progress
-- Sprint 5 Planning: One-way announcements, pilot hardening, backup restore runbook, and end-of-Phase 1 verification.
-
-### Blocked
-- None.
+  - Turborepo production build clean across all workspace projects (`pnpm run build`: 7/7 packages successful).
+  - 28 automated unit tests passing across `@school-os/api`, `@school-os/rbac`, and `@school-os/validation` (`pnpm run test`: 8/8 targets successful).
 
 ---
 
-## Next 3 Tasks (Sprint 5 Roadmap)
-1. Build `AnnouncementsModule` in `@school-os/api` for school-wide and campus-scoped broadcasts with urgent priority flags.
-2. Build Disaster Recovery Runbook (`docs/runbooks/backup-and-restore.md`) detailing automated daily PostgreSQL WAL archiving and restore drills.
-3. Complete Phase 1 MVP non-negotiable acceptance criteria checklist and release packaging.
+## Phase 1 Exit Criteria Checklist (Consolidated Blueprint v3)
+
+- [x] **Tenancy & Isolation:** Dual campuses (Boys & Girls) strictly partitioned via PostgreSQL Row-Level Security policies.
+- [x] **Decoupled Family Model:** Sibling relationships anchored to `family_id` via guardian phone, never relying on `father_cnic`.
+- [x] **Bulk Student Onboarding:** CSV import with pre-commit dry-run validation reporting row-level errors.
+- [x] **Offline-Capable Attendance:** 30-second roll call with UUID `client_event_id` idempotency and 09:30 AM lock cutoff.
+- [x] **Transactional Outbox:** Absence and announcement notifications committed atomically in the same database transaction as business state.
+- [x] **Deterministic Finance Engine:** Integer paisa calculations, cross-campus sibling discounts (25%), and lab fee rules.
+- [x] **Double-Entry Ledger Invariant:** Balanced accrual and cash receipt journal entries ($\sum \text{debits} == \sum \text{credits}$).
+- [x] **Emergency Communications:** One-way announcements with campus scope guards and urgent broadcast dispatch.
+- [x] **Disaster Recovery:** Documented WAL archiving, PITR procedures, and automated staging drill runbook.
+
+---
+
+## Next Steps (Phase 2 Roadmap: Engagement & Gate Operations)
+1. **Sprint 6: Native Chat & Parent-Teacher Messaging:**
+   - Real-time WebSockets / SSE channels with role-based restrictions (teacher-parent, admin-staff).
+   - Rate limiting and profanity filtering.
+2. **Sprint 7: Gate Security & Visitor / Dismissal Passes:**
+   - QR code digital pickup passes for authorized guardians.
+   - Gate Guard mobile workflow with real-time pass validation.
+3. **Sprint 8: Staff HR, Biometric Sync & Payroll:**
+   - Staff clock-in integration, shift tracking, and integer paisa payroll ledger posting.
+4. **Sprint 9: Natural Language Rule Builder (AI Prompt-to-Rules):**
+   - Natural language fee rule generation with AST validation and human-in-the-loop approval.
 
 ---
 

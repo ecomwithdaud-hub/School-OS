@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AttendanceService } from './attendance.service';
 import { PrismaService } from '../../common/prisma.service';
 import { Role } from '@school-os/shared-types';
@@ -9,6 +9,9 @@ describe('AttendanceService (Sprint 3)', () => {
   let prismaMock: any;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 21, 8, 30, 0)); // 08:30 AM local time (before 09:30 AM lock cutoff)
+
     prismaMock = {
       section: {
         findUnique: vi.fn(),
@@ -126,5 +129,9 @@ describe('AttendanceService (Sprint 3)', () => {
         status: 'PENDING',
       }),
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 });
