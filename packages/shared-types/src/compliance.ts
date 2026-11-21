@@ -106,11 +106,12 @@ export interface GenerateComplianceReportDto {
 }
 
 export interface DisasterRecoveryStatusDto {
-  lastBackupTimestamp: string;
+  lastBackupTimestamp: string | null;
   rpoTargetMinutes: number;
   rtoTargetMinutes: number;
   coldStorageVerified: boolean;
   checksumVerified: boolean;
-  automatedDrDrillStatus: 'PASSED' | 'FAILED';
+  automatedDrDrillStatus: 'NOT_VERIFIED' | 'PASSED' | 'FAILED';
   verifiedAt: string;
+  message?: string;
 }

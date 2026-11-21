@@ -861,7 +861,7 @@ export default function App() {
             <View style={styles.sectionHeaderRow}>
               <View>
                 <Text style={styles.sectionTitle}>Fee Challan & Proof Upload</Text>
-                <Text style={styles.sectionSubtitle}>LCPHS Accounts • Meezan Bank Collection</Text>
+                <Text style={styles.sectionSubtitle}>School Accounts • Bank Collection (Demo Bank Ltd)</Text>
               </View>
               <View style={[styles.draftBadge, { backgroundColor: mobileFeePaid ? '#dcfce7' : '#fef3c7' }]}>
                 <Text style={[styles.draftText, { color: mobileFeePaid ? '#166534' : '#b45309' }]}>
@@ -870,7 +870,7 @@ export default function App() {
               </View>
             </View>
             <Text style={styles.helpText}>
-              Pay via Meezan Bank app, ATM, or campus cash counter and attach proof screenshot below.
+              Pay via demo bank transfer or cash deposit with your Internal Reference Number, and attach proof screenshot below. Payments are verified manually by accounts staff.
             </Text>
           </View>
 
@@ -885,7 +885,7 @@ export default function App() {
               <Text style={{ fontSize: 16, fontWeight: '900', color: '#0f172a' }}>Hamza Tariq (Grade 9-A)</Text>
               <Text style={{ fontSize: 12, color: '#64748b' }}>Father: Tariq Mehmood • Family: FAM-001</Text>
               <Text style={{ fontSize: 11, color: '#059669', marginTop: 4 }}>
-                Designated: Meezan Bank Ltd • Cantt Branch (A/C: 0101-0103948291)
+                Designated: DEMO BANK LTD (A/C: DEMO-0000-0000000000 • IBAN: PK00DEMO0000000000000000)
               </Text>
             </View>
 
@@ -895,7 +895,7 @@ export default function App() {
                 <Text style={{ fontSize: 20, fontWeight: '900', color: '#0f172a' }}>Rs. 6,500</Text>
               </View>
               <TouchableOpacity
-                onPress={() => Alert.alert('3-Part Printable Challan Form', 'Auto-generated standard 3-part bank challan:\n\n1. Bank Copy (بینک کاپی)\n2. School Accounts Copy (اسکول کاپی)\n3. Parent Copy (والدین کاپی)\n\nPayable at all Meezan Bank branches or via 1Link banking apps with integer paisa precision.')}
+                onPress={() => Alert.alert('3-Part Printable Challan Form', 'Auto-generated standard 3-part bank challan:\n\n1. Bank Copy (بینک کاپی)\n2. School Accounts Copy (اسکول کاپی)\n3. Parent Copy (والدین کاپی)\n\nPayable at designated branches using the Internal Reference Number with integer paisa precision. Payments are reconciled and verified manually by the accounts office.')}
                 style={{ backgroundColor: '#eef2ff', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#c7d2fe' }}
               >
                 <Text style={{ color: '#4338ca', fontWeight: 'bold', fontSize: 12 }}>🖨️ View 3-Part Form</Text>
@@ -914,7 +914,7 @@ export default function App() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={{ fontSize: 16 }}>📎</Text>
                 <View>
-                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#334155' }}>meezan_app_transfer_nov.png</Text>
+                  <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#334155' }}>bank_transfer_proof_demo.png</Text>
                   <Text style={{ fontSize: 10, color: '#64748b' }}>Ref: {mobileFeeRef} • 1.4 MB</Text>
                 </View>
               </View>
@@ -1327,7 +1327,7 @@ export default function App() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                onPress={() => Alert.alert('Admission Offer Accepted', 'Your seat in Grade 9 (Science) has been confirmed! Please deposit Challan CHL-2026-00882 at Meezan Bank.')}
+                onPress={() => Alert.alert('Admission Offer Accepted', 'Your seat in Grade 9 (Science) has been confirmed! Please deposit Challan CHL-2026-00882 using your Internal Reference Number at the designated demo bank.')}
                 style={{ flex: 1, backgroundColor: '#2563eb', padding: 10, borderRadius: 8, alignItems: 'center' }}
               >
                 <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>Accept Offer</Text>
@@ -1655,7 +1655,7 @@ export default function App() {
                   onPress={() =>
                     Alert.alert(
                       'Confirm Contribution',
-                      `Proceed to contribute ${tier.label} (${tier.paisa.toLocaleString()} Paisa) to the Need-Based Scholarship Fund?\n\nBalanced GL Journal:\nDebit: 1020-BANK (Meezan Bank)\nCredit: 2040-ENDOWMENT-RESTRICTED-FUNDS\nReceipt Voucher: LCPHS-DRV-2026-XXXX`,
+                      `Proceed to contribute ${tier.label} (${tier.paisa.toLocaleString()} Paisa) to the Need-Based Scholarship Fund?\n\nBalanced GL Journal:\nDebit: 1020-BANK (Demo Collection Bank)\nCredit: 2040-ENDOWMENT-RESTRICTED-FUNDS\nReceipt Voucher: DEMO-DRV-2026-XXXX`,
                       [
                         { text: 'Cancel', style: 'cancel' },
                         {
@@ -1850,6 +1850,25 @@ export default function App() {
       ) : (
         /* PORTAL & CANTONMENT COMPLIANCE TAB (Sprint 20) */
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Staging Demo Banner */}
+          <View
+            style={{
+              padding: 10,
+              backgroundColor: '#fef3c7',
+              borderColor: '#f59e0b',
+              borderWidth: 1,
+              borderRadius: 8,
+              marginBottom: 12,
+            }}
+          >
+            <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#92400e', textAlign: 'center' }}>
+              ⚠️ DEMO DATA - NOT VERIFIED
+            </Text>
+            <Text style={{ fontSize: 9, color: '#b45309', textAlign: 'center', marginTop: 2 }}>
+              Placeholder compliance data for staging verification only.
+            </Text>
+          </View>
+
           {/* Statutory Regulatory Pass */}
           <View
             style={[
@@ -1863,7 +1882,7 @@ export default function App() {
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#fbbf24', letterSpacing: 1 }}>
-                STATION HQ LAHORE CANTONMENT
+                DEMO STATION HQ (STAGING)
               </Text>
               <View style={{ backgroundColor: '#064e3b', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 }}>
                 <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#34d399' }}>✓ COMPLIANT</Text>
@@ -1981,8 +2000,8 @@ export default function App() {
               <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#0f172a' }}>
                 🔄 Automated DR & Backup Health
               </Text>
-              <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#15803d' }}>DRILL PASSED</Text>
+              <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 1, borderColor: '#fcd34d' }}>
+                <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#b45309' }}>DRILL: NOT VERIFIED</Text>
               </View>
             </View>
             <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 8 }}>

@@ -163,8 +163,8 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
 
       expect(doc.challanNo).toBe('CH-2026-11-B-101');
       expect(doc.copies).toEqual(['BANK_COPY', 'SCHOOL_COPY', 'PARENT_COPY']);
-      expect(doc.bankDetails.bankName).toContain('Meezan Bank');
-      expect(doc.bankDetails.branchName).toContain('Cantonment Branch');
+      expect(doc.bankDetails.bankName).toContain('DEMO BANK LTD');
+      expect(doc.bankDetails.branchName).toContain('Demo Cantonment Branch');
       expect(doc.studentDetails.studentName).toBe('Hamza Tariq');
       expect(doc.studentDetails.fatherName).toBe('Tariq Mehmood');
       expect(doc.studentDetails.familyCode).toBe('FAM-001');

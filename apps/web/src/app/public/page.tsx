@@ -168,6 +168,16 @@ export default function PublicSchoolPortalPage() {
       }`}
       dir={isUrdu ? 'rtl' : 'ltr'}
     >
+      {/* Prominent Staging Demo Banner */}
+      <div className="bg-amber-500 text-slate-950 px-6 py-2 text-xs font-bold flex items-center justify-center gap-2 border-b border-amber-600 shadow-inner text-center">
+        <span>⚠️</span>
+        <span>
+          {isUrdu
+            ? 'نمائشی ڈیٹا - غیر تصدیق شدہ: یہ پورٹل صرف اسٹیجنگ ٹیسٹنگ کے لیے ہے۔ تمام اعداد و شمار اور اعلانات ڈیمو ہیں۔'
+            : 'DEMO DATA - NOT VERIFIED: This public portal is operating in a staging test environment with placeholder demo data.'}
+        </span>
+      </div>
+
       {/* Top Banner / Cantonment Regulatory Seal */}
       <div className="bg-slate-900 text-slate-300 px-6 py-2.5 text-xs flex flex-wrap justify-between items-center border-b border-slate-800">
         <div className="flex items-center gap-3">

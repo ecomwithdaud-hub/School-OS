@@ -534,18 +534,17 @@ export class ComplianceService {
   // ==========================================
 
   async verifyDisasterRecovery(): Promise<DisasterRecoveryStatusDto> {
-    // Verify RPO (Recovery Point Objective <= 15 min) and RTO (Recovery Time Objective <= 60 min)
     const now = new Date();
-    const mockBackupTimestamp = new Date(now.getTime() - 8 * 60 * 1000); // 8 mins ago (< 15 min RPO)
-
+    // Return NOT_VERIFIED until a physical database restore drill is executed and measured in staging
     return {
-      lastBackupTimestamp: mockBackupTimestamp.toISOString(),
+      lastBackupTimestamp: null,
       rpoTargetMinutes: 15,
       rtoTargetMinutes: 60,
-      coldStorageVerified: true,
-      checksumVerified: true,
-      automatedDrDrillStatus: 'PASSED',
+      coldStorageVerified: false,
+      checksumVerified: false,
+      automatedDrDrillStatus: 'NOT_VERIFIED',
       verifiedAt: now.toISOString(),
+      message: 'RESTORE NOT VERIFIED. A real physical restore has not been executed in this environment.',
     };
   }
 }

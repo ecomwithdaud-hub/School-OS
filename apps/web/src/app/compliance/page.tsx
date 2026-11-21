@@ -56,7 +56,7 @@ export default function ComplianceDashboardPage() {
     buildingFitnessCertified: true,
     complianceStatus: 'COMPLIANT',
     digitalSealHash: '490df0e3857d118d360f7823e2003848bcfba51f67f2e1a3bc4728d1192e4ab0',
-    generatedBy: 'Station Inspector Col. Asif (HQ Lahore Cantt)',
+    generatedBy: 'Demo Station Inspector (Staging Audit)',
     generatedAt: '2026-11-20T10:15:00Z',
   };
 
@@ -76,6 +76,11 @@ export default function ComplianceDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Visible Staging Warning Banner */}
+      <div className="bg-amber-500 text-slate-950 px-6 py-3 font-extrabold text-xs sm:text-sm text-center tracking-wide shadow-md border-b border-amber-600">
+        ⚠️ DEMO DATA - NOT VERIFIED. All figures, inspection reports, and regulatory ratios shown here are placeholder demo values for staging testing.
+      </div>
+
       {/* Top Navigation */}
       <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-4">
@@ -305,7 +310,7 @@ export default function ComplianceDashboardPage() {
                     Rule 14(a): Student-Teacher Ratio (STR) Maintenance
                   </h4>
                   <p className="text-xs text-emerald-800">
-                    Mandated threshold: Maximum 30 students per full-time teaching faculty. Current LCPHS strength stands at 2,000 students supported by 80 active teaching staff across Boys and Girls campuses, achieving an STR of 25.0:1.
+                    Mandated threshold: Maximum 30 students per full-time teaching faculty. Demo tenant strength stands at 2,000 students supported by 80 active teaching staff across Boys and Girls campuses, achieving an STR of 25.0:1.
                   </p>
                 </div>
               </div>
@@ -317,7 +322,7 @@ export default function ComplianceDashboardPage() {
                     Rule 21(c): Mandatory 10% Fee Concession Quota for Armed Forces & Deserving Wards
                   </h4>
                   <p className="text-xs text-emerald-800">
-                    Statutory requirement: At least 10% of total enrolled students must be granted fee concessions. LCPHS currently awards 240 concessions (140 Armed Forces / Shuhada wards + 100 needy / orphan scholars), representing 12.0% of total enrollment.
+                    Statutory requirement: At least 10% of total enrolled students must be granted fee concessions. Demo tenant currently awards 240 concessions (140 Armed Forces / Shuhada wards + 100 needy / orphan scholars), representing 12.0% of total enrollment.
                   </p>
                 </div>
               </div>
@@ -364,8 +369,8 @@ export default function ComplianceDashboardPage() {
                   Continuous PostgreSQL WAL streaming and secondary offsite cold storage
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
-                DRILL HEALTH: PASSED
+              <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300">
+                DRILL HEALTH: NOT VERIFIED (RESTORE DRILL PENDING)
               </span>
             </div>
 
@@ -415,10 +420,10 @@ export default function ComplianceDashboardPage() {
             {/* Dossier Header */}
             <div className="text-center space-y-1 pb-4 border-b-2 border-slate-900">
               <div className="text-2xl font-bold tracking-widest text-slate-900">
-                STATION HEADQUARTERS LAHORE CANTONMENT
+                DEMO STATION HEADQUARTERS (STAGING TEST ENVIRONMENT)
               </div>
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                DIRECTORATE OF MILITARY LANDS & CANTONMENTS • EDUCATION INSPECTORATE
+                DEMO DIRECTORATE • EDUCATION INSPECTORATE (DEMO DATA)
               </div>
               <div className="text-sm font-extrabold text-slate-900 mt-2">
                 ANNUAL REGULATORY INSPECTION DOSSIER (SESSION {selectedReport.academicYear})
@@ -429,7 +434,7 @@ export default function ComplianceDashboardPage() {
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-slate-500">Institution:</span>{' '}
-                <strong className="text-slate-900">Lahore Cantt Public High School (LCPHS)</strong>
+                <strong className="text-slate-900">Demo Cantt High School (Staging Tenant)</strong>
               </div>
               <div>
                 <span className="text-slate-500">Dossier Reference:</span>{' '}

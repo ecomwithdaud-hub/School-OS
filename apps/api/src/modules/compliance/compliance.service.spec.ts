@@ -181,7 +181,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
   // ==========================================
   describe('Cantonment Board Annual Compliance Regulatory Engine', () => {
     it('INVARIANT: Should enforce STR <= 30:1 and Mandatory 10% fee concession quota with SHA-256 seal', async () => {
-      const report = await service.generateComplianceReport(mockSchoolId, 'Station Inspector Col. Asif', {
+      const report = await service.generateComplianceReport(mockSchoolId, 'Demo Station Inspector', {
         academicYear: '2026-2027',
         fireSafetyCertified: true,
         buildingFitnessCertified: true,
@@ -227,7 +227,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         true,
         ComplianceStatusEnum.COMPLIANT,
         '2026-11-20',
-        'Station Inspector Col. Asif',
+        'Demo Station Inspector',
       ].join('|');
       const expectedHash = crypto.createHash('sha256').update(expectedPayload).digest('hex');
       expect(report.digitalSealHash).toBe(expectedHash);
@@ -241,7 +241,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         .mockResolvedValueOnce(60) // Armed forces
         .mockResolvedValueOnce(40); // Needy
 
-      const report = await service.generateComplianceReport(mockSchoolId, 'Brigadier Tariq', {
+      const report = await service.generateComplianceReport(mockSchoolId, 'Demo Auditor B', {
         academicYear: '2026-2027',
         fireSafetyCertified: false,
         buildingFitnessCertified: true,
@@ -279,7 +279,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         buildingFitnessCertified: true,
         complianceStatus: ComplianceStatusEnum.COMPLIANT,
         digitalSealHash: '',
-        generatedBy: 'Auditor Maj. Imran',
+        generatedBy: 'Demo Auditor A',
       };
 
       // Compute valid hash
@@ -298,7 +298,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         true,
         ComplianceStatusEnum.COMPLIANT,
         '2026-11-20',
-        'Auditor Maj. Imran',
+        'Demo Auditor A',
       ].join('|');
       storedReport.digitalSealHash = crypto.createHash('sha256').update(payload).digest('hex');
 
@@ -322,14 +322,15 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
   // 4. DISASTER RECOVERY & BACKUP VALIDATION TESTS
   // ==========================================
   describe('Automated Disaster Recovery Runbook Validation', () => {
-    it('should confirm RPO <= 15 min and RTO <= 60 min with checksum verified status', async () => {
+    it('should return NOT_VERIFIED until physical restore drill has been run', async () => {
       const dr = await service.verifyDisasterRecovery();
 
       expect(dr.rpoTargetMinutes).toBe(15);
       expect(dr.rtoTargetMinutes).toBe(60);
-      expect(dr.coldStorageVerified).toBe(true);
-      expect(dr.checksumVerified).toBe(true);
-      expect(dr.automatedDrDrillStatus).toBe('PASSED');
+      expect(dr.coldStorageVerified).toBe(false);
+      expect(dr.checksumVerified).toBe(false);
+      expect(dr.automatedDrDrillStatus).toBe('NOT_VERIFIED');
+      expect(dr.lastBackupTimestamp).toBeNull();
       expect(new Date(dr.verifiedAt).getTime()).toBeGreaterThan(0);
     });
   });

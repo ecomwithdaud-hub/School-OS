@@ -1400,7 +1400,7 @@ export default function AlumniPage() {
                     onChange={(e) => setNewDonation({ ...newDonation, paymentMethod: e.target.value as any })}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
                   >
-                    <option value="ONLINE_TRANSFER">Online Bank Transfer (Meezan/HBL)</option>
+                    <option value="ONLINE_TRANSFER">Online Bank Transfer (Demo Bank)</option>
                     <option value="CHEQUE">Crossed Bank Cheque</option>
                     <option value="CASH">Cash Over-The-Counter (OTC)</option>
                     <option value="INTERNATIONAL_REMITTANCE">International Swift Wire</option>

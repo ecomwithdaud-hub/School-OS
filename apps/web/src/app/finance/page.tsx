@@ -158,7 +158,7 @@ export default function FinanceDashboardPage() {
       grade: 'Grade 9-A',
       amountPaisa: 650000,
       channel: 'BANK_TRANSFER' as const,
-      bankName: 'Meezan Bank Mobile App',
+      bankName: 'Demo Bank Mobile App',
       referenceNo: 'MBL-9928172648',
       submittedAt: 'Today, 09:15 AM',
       status: 'PENDING_VERIFY' as 'PENDING_VERIFY' | 'VERIFIED' | 'REJECTED',
@@ -212,7 +212,7 @@ export default function FinanceDashboardPage() {
       ref: 'PAYMENT:ZAIN-ALI',
       desc: 'Bank Transfer Settlement for Challan CH-2026-11-B-103',
       lines: [
-        { account: '1020 - Meezan Bank Collection A/C', debit: 650000, credit: 0 },
+        { account: '1020 - Demo Bank Collection A/C', debit: 650000, credit: 0 },
         { account: '1200 - Accounts Receivable', debit: 0, credit: 650000 },
       ],
       balanced: true,
@@ -276,7 +276,7 @@ export default function FinanceDashboardPage() {
         ref: `PAYMENT:${item.referenceNo.slice(0, 12)}`,
         desc: `Verified ${item.channel} Receipt for Challan ${item.challanNo} (${item.studentName})`,
         lines: [
-          { account: '1020 - Meezan Bank Collection A/C', debit: item.amountPaisa, credit: 0 },
+          { account: '1020 - Demo Bank Collection A/C', debit: item.amountPaisa, credit: 0 },
           { account: '1200 - Accounts Receivable', debit: 0, credit: item.amountPaisa },
         ],
         balanced: true,
@@ -314,7 +314,7 @@ export default function FinanceDashboardPage() {
       grade: 'Grade 9-A',
       amountPaisa: 650000,
       channel: parentUploadChannel,
-      bankName: parentUploadChannel === 'BANK_TRANSFER' ? 'Meezan Bank Ltd' : 'JazzCash / Mobilink',
+      bankName: parentUploadChannel === 'BANK_TRANSFER' ? 'DEMO BANK LTD' : 'JazzCash / Mobilink',
       referenceNo: parentUploadRef,
       submittedAt: 'Just now',
       status: 'PENDING_VERIFY' as const,
@@ -329,6 +329,14 @@ export default function FinanceDashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-6 sm:p-10 font-sans">
       <div className="max-w-7xl mx-auto">
+        {/* Prominent Staging Demo Banner */}
+        <div className="mb-6 bg-amber-500/10 border border-amber-500/30 text-amber-900 rounded-2xl p-3 flex items-center gap-3 text-xs font-semibold">
+          <span className="text-lg">⚠️</span>
+          <div>
+            <span className="font-bold">DEMO DATA - NOT VERIFIED:</span> All fee collections, challan numbers, and bank account parameters shown here are staging mockups. Challans use internal reference numbers; payments require manual verification by accounts staff.
+          </div>
+        </div>
+
         {/* Navigation & Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
           <div>
@@ -343,7 +351,7 @@ export default function FinanceDashboardPage() {
               Fee Challans, Cash Flow & Double-Entry Accounting
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Lahore Cantt Public High School • 3-Part Bank Challans, Campus OTC Cash Counter & Parent Receipt Verification Queue
+              Demo High School • 3-Part Bank Challans, Campus OTC Cash Counter & Parent Receipt Verification Queue
             </p>
           </div>
 
@@ -410,8 +418,8 @@ export default function FinanceDashboardPage() {
               </div>
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <span className="text-xs text-slate-500 font-medium">Designated Bank</span>
-                <p className="text-xl font-bold text-emerald-700 mt-1">Meezan Bank Ltd</p>
-                <span className="text-[11px] text-slate-500">Cantt Branch (A/C: 0101-0103948291)</span>
+                <p className="text-xl font-bold text-emerald-700 mt-1">DEMO BANK LTD</p>
+                <span className="text-[11px] text-slate-500">Demo Cantt Branch (A/C: DEMO-0000-0000000000)</span>
               </div>
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <span className="text-xs text-slate-500 font-medium">Gross Receivable</span>
@@ -433,7 +441,7 @@ export default function FinanceDashboardPage() {
                     Auto-Generated Student Fee Challans
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Standard 3-Part bank copy layout (Bank Copy • School Copy • Parent Copy) with Meezan Bank deposit account
+                    Standard 3-Part bank copy layout (Bank Copy • School Copy • Parent Copy) with Demo Bank deposit account
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -684,7 +692,7 @@ export default function FinanceDashboardPage() {
                   </span>
                   <h2 className="text-lg font-bold mt-1">Paid Fee Challan Screenshot Upload</h2>
                   <p className="text-xs text-indigo-200 mt-0.5">
-                    Parents who pay via Meezan Bank, HBL app, Easypaisa or 1Link ATM upload their confirmation screenshot here.
+                    Parents who pay via online bank transfer, mobile wallets, or OTC cash upload their confirmation screenshot here with their Internal Reference Number for manual verification.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -693,7 +701,7 @@ export default function FinanceDashboardPage() {
                     onChange={(e) => setParentUploadChannel(e.target.value as any)}
                     className="bg-indigo-950 border border-indigo-700 text-white rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none"
                   >
-                    <option value="BANK_TRANSFER">Meezan / Bank App Transfer</option>
+                    <option value="BANK_TRANSFER">Demo Bank App Transfer</option>
                     <option value="MOBILE_WALLET">Easypaisa / JazzCash</option>
                   </select>
                   <input
@@ -934,14 +942,14 @@ export default function FinanceDashboardPage() {
                           {copyTitle}
                         </span>
                         <h4 className="font-bold text-xs text-slate-900 mt-2">
-                          LAHORE CANTT PUBLIC HIGH SCHOOL
+                          DEMO CANTT HIGH SCHOOL (STAGING)
                         </h4>
                         <p className="text-[10px] text-slate-600 font-serif">
-                          لاہور کینٹ پبلک ہائی اسکول (کینٹ کیمپس)
+                          ڈیمو کینٹ ہائی اسکول (اسٹیجنگ کیمپس)
                         </p>
                         <p className="text-[9px] text-slate-400 mt-0.5">
-                          Meezan Bank Ltd • Cantt Branch (0214)<br />
-                          A/C: <span className="font-mono font-bold text-slate-700">0101-0103948291</span>
+                          DEMO BANK LTD • Demo Cantt Branch (0000)<br />
+                          A/C: <span className="font-mono font-bold text-slate-700">DEMO-0000-0000000000</span>
                         </p>
                       </div>
 
@@ -1143,14 +1151,14 @@ export default function FinanceDashboardPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Beneficiary:</span>
-                  <span>Lahore Cantt Public High School (Meezan Bank)</span>
+                  <span>Demo Cantt High School (Demo Bank Ltd)</span>
                 </div>
                 <div className="flex justify-between border-t border-slate-700 pt-2 text-sm font-bold">
                   <span className="text-slate-400">Amount Paid:</span>
                   <span className="text-emerald-400">{formatPKR(inspectProof.amountPaisa)}</span>
                 </div>
                 <div className="text-[10px] text-slate-400 text-right">
-                  Status: SUCCESSFUL • 1Link SWITCH
+                  Status: PENDING MANUAL VERIFICATION • INTERNAL REF
                 </div>
               </div>
 
