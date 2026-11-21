@@ -31,7 +31,7 @@ export class AcademicsService {
   ) {}
 
   /**
-   * Seeds default LCPHS institutional subjects if not already seeded.
+   * Seeds default institutional subjects if not already seeded.
    */
   async seedDefaultSubjects(user: UserContext) {
     const existing = await this.prisma.subject.count({
@@ -63,7 +63,7 @@ export class AcademicsService {
       created.push(s);
     }
 
-    return { message: 'Default LCPHS subjects seeded successfully', count: created.length };
+    return { message: 'Default subjects seeded successfully', count: created.length };
   }
 
   /**
@@ -507,7 +507,7 @@ export class AcademicsService {
       registrationNo: reg.registrationNo,
       candidateName: reg.student.fullName,
       fatherName: 'Guardian',
-      bFormNo: reg.student.bFormNo || '35201-XXXXXXX-X',
+      bFormNo: reg.student.bFormNo || '00000-XXXXXXX-X',
       dateOfBirth: reg.student.dateOfBirth.toISOString().split('T')[0],
       stream: reg.stream,
       biseBoard: reg.biseBoard as any,
@@ -567,7 +567,7 @@ export class AcademicsService {
     return {
       ...parseResult,
       schoolMatchedCount: matchedCount,
-      message: `Successfully ingested gazette: ${parseResult.totalEntriesParsed} parsed, ${matchedCount} matched in LCPHS records`,
+      message: `Successfully ingested gazette: ${parseResult.totalEntriesParsed} parsed, ${matchedCount} matched in institutional records`,
     };
   }
 }

@@ -16,13 +16,16 @@ describe('AlumniService', () => {
 
   const mockCampus = {
     id: 'campus-boys-1',
-    schoolId: 'school-lcphs-1',
+    schoolId: 'school-demo-1',
     code: 'BOYS',
-    name: 'Boys Campus (Saddar)',
+    name: 'DEMO CAMPUS BOYS',
   };
 
   beforeEach(() => {
     mockPrisma = {
+      schoolSettings: {
+        findUnique: vi.fn().mockResolvedValue({ schoolCode: 'DEMO' }),
+      },
       campus: {
         findUnique: vi.fn().mockResolvedValue(mockCampus),
       },
@@ -57,7 +60,7 @@ describe('AlumniService', () => {
   it('1. should register an alumni profile and reject duplicate matric roll in the same batch year', async () => {
     const profile = await service.createProfile({
       campusId: 'campus-boys-1',
-      fullName: 'Hamza Tariq',
+      fullName: 'Demo Alumnus 01',
       matricRollNo: 'MTR-2018-84920',
       biseRegistrationNo: 'BISE-LHR-2018-9941',
       graduationYear: 2018,
@@ -65,16 +68,16 @@ describe('AlumniService', () => {
       matricMarks: 1042,
       matricGrade: 'A+',
       currentDesignation: 'Senior Software Engineer',
-      organization: 'Systems Limited',
+      organization: 'Tech Enterprise',
       city: 'Lahore',
       country: 'Pakistan',
-      email: 'hamza.tariq@gmail.com',
-      phone: '+923001234567',
+      email: 'demo.alumnus@demo.test',
+      phone: '+923000000001',
       privacy: AlumniPrivacy.PUBLIC_DIRECTORY,
     });
 
     expect(profile.id).toBe('alumni-1');
-    expect(profile.fullName).toBe('Hamza Tariq');
+    expect(profile.fullName).toBe('Demo Alumnus 01');
     expect(profile.matricMarks).toBe(1042);
     expect(mockPrisma.alumniProfile.create).toHaveBeenCalledTimes(1);
 
@@ -83,7 +86,7 @@ describe('AlumniService', () => {
     await expect(
       service.createProfile({
         campusId: 'campus-boys-1',
-        fullName: 'Hamza Duplicate',
+        fullName: 'Demo Alumnus Duplicate',
         matricRollNo: 'MTR-2018-84920',
         biseRegistrationNo: 'BISE-LHR-2018-9941',
         graduationYear: 2018,
@@ -94,7 +97,7 @@ describe('AlumniService', () => {
         organization: 'Systems',
         city: 'Lahore',
         country: 'Pakistan',
-        email: 'hamza@test.com',
+        email: 'demo.dup@demo.test',
         phone: '+923000000000',
       }),
     ).rejects.toThrow(ConflictException);
@@ -104,34 +107,34 @@ describe('AlumniService', () => {
     mockPrisma.alumniProfile.findMany.mockResolvedValueOnce([
       {
         id: 'alumni-1',
-        fullName: 'Dr. Usman Ali',
+        fullName: 'Demo Alumnus 02',
         matricRollNo: 'MTR-2014-11029',
         graduationYear: 2014,
         graduationStream: GraduationStream.SCIENCE,
-        currentDesignation: 'Cardiologist',
-        organization: 'Punjab Institute of Cardiology',
+        currentDesignation: 'Professional',
+        organization: 'Demo Org',
       },
     ]);
 
     const results = await service.getProfiles('campus-boys-1', {
       graduationYear: 2014,
       graduationStream: GraduationStream.SCIENCE,
-      search: 'Usman',
+      search: 'Demo Alumnus',
     });
 
     expect(results).toHaveLength(1);
-    expect(results[0].fullName).toBe('Dr. Usman Ali');
+    expect(results[0].fullName).toBe('Demo Alumnus 02');
     expect(mockPrisma.alumniProfile.findMany).toHaveBeenCalledWith({
       where: {
         campusId: 'campus-boys-1',
         graduationYear: 2014,
         graduationStream: GraduationStream.SCIENCE,
         OR: [
-          { fullName: { contains: 'Usman', mode: 'insensitive' } },
-          { matricRollNo: { contains: 'Usman', mode: 'insensitive' } },
-          { organization: { contains: 'Usman', mode: 'insensitive' } },
-          { currentDesignation: { contains: 'Usman', mode: 'insensitive' } },
-          { city: { contains: 'Usman', mode: 'insensitive' } },
+          { fullName: { contains: 'Demo Alumnus', mode: 'insensitive' } },
+          { matricRollNo: { contains: 'Demo Alumnus', mode: 'insensitive' } },
+          { organization: { contains: 'Demo Alumnus', mode: 'insensitive' } },
+          { currentDesignation: { contains: 'Demo Alumnus', mode: 'insensitive' } },
+          { city: { contains: 'Demo Alumnus', mode: 'insensitive' } },
         ],
       },
       orderBy: [{ graduationYear: 'desc' }, { matricMarks: 'desc' }],
@@ -144,8 +147,8 @@ describe('AlumniService', () => {
         campusId: 'campus-boys-1',
         certificateType: CertificateType.LEAVING_CERTIFICATE,
         studentId: 'stud-2024-001',
-        studentName: 'Muhammad Zaid Khan',
-        fatherName: 'Tariq Khan',
+        studentName: 'Demo Student 01',
+        fatherName: 'Demo Father 01',
         admissionNumber: 'ADM-2014-049',
         matricRollNo: 'MTR-2024-55102',
         admissionDate: '2014-04-10',
@@ -158,37 +161,37 @@ describe('AlumniService', () => {
     );
 
     const year = new Date().getFullYear();
-    expect(cert.certificateNumber).toBe(`LCPHS-SLC-${year}-0042`);
-    expect(cert.studentName).toBe('Muhammad Zaid Khan');
-    expect(cert.qrPayload).toContain(`LCPHS-VERIFY:LCPHS-SLC-${year}-0042:`);
+    expect(cert.certificateNumber).toBe(`DEMO-SLC-${year}-0042`);
+    expect(cert.studentName).toBe('Demo Student 01');
+    expect(cert.qrPayload).toContain(`DEMO-VERIFY:DEMO-SLC-${year}-0042:`);
     expect(mockPrisma.issuedCertificate.create).toHaveBeenCalledTimes(1);
   });
 
   it('4. should verify authenticity and tamper-proof hash of an issued certificate', async () => {
     const year = new Date().getFullYear();
-    const certNum = `LCPHS-SLC-${year}-0042`;
+    const certNum = `DEMO-SLC-${year}-0042`;
 
     mockPrisma.issuedCertificate.findUnique.mockResolvedValueOnce({
       id: 'cert-1',
       certificateNumber: certNum,
       certificateType: CertificateType.LEAVING_CERTIFICATE,
       studentId: 'stud-2024-001',
-      studentName: 'Muhammad Zaid Khan',
-      fatherName: 'Tariq Khan',
+      studentName: 'Demo Student 01',
+      fatherName: 'Demo Guardian 01',
       admissionNumber: 'ADM-2014-049',
       matricRollNo: 'MTR-2024-55102',
       conduct: CertificateConduct.EXEMPLARY,
       leavingDate: new Date('2024-05-15T00:00:00.000Z'),
       issuedAt: new Date(),
       issuedByName: 'Vice Principal',
-      campus: { name: 'Boys Campus (Saddar)' },
+      campus: { name: 'DEMO CAMPUS BOYS' },
     });
 
     // Verification by cert number
     const result = await service.verifyCertificate(certNum);
     expect(result.verified).toBe(true);
-    expect(result.studentName).toBe('Muhammad Zaid Khan');
-    expect(result.campusName).toBe('Boys Campus (Saddar)');
+    expect(result.studentName).toBe('Demo Student 01');
+    expect(result.campusName).toBe('DEMO CAMPUS BOYS');
 
     // Missing cert verification
     mockPrisma.issuedCertificate.findUnique.mockResolvedValueOnce(null);
@@ -200,19 +203,19 @@ describe('AlumniService', () => {
   it('5. should record endowment donation with balanced double-entry general ledger voucher satisfying debits == credits in integer Paisa', async () => {
     const donation = await service.recordDonation({
       campusId: 'campus-boys-1',
-      donorName: 'Brigadier (R) Salman Farooq',
-      donorEmail: 'salman.farooq@cantt.gov.pk',
-      donorPhone: '+923214567890',
+      donorName: 'Demo Donor 01',
+      donorEmail: 'demo.donor@demo.test',
+      donorPhone: '+923000000001',
       matricBatchYear: 1995,
       fundType: EndowmentFundType.NEED_BASED_SCHOLARSHIP,
       amountPaisa: 50000000, // Rs. 500,000 (Five Lakh Rupees)
       paymentMethod: DonationPaymentMethod.ONLINE_TRANSFER,
-      transactionReference: 'MEZN-FT-20261121-884920',
+      transactionReference: 'DEMO-FT-20261121-884920',
       notes: 'Endowment for 5 deserving Matric science students tuition assistance',
     });
 
     const year = new Date().getFullYear();
-    expect(donation.receiptNumber).toBe(`LCPHS-DRV-${year}-0012`);
+    expect(donation.receiptNumber).toBe(`DEMO-DRV-${year}-0012`);
     expect(donation.amountPaisa).toBe(50000000);
     expect(donation.amountRupees).toBe(500000);
     expect(donation.isBalanced).toBe(true);

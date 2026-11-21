@@ -39,88 +39,88 @@ interface OutpassItem {
 const SAMPLE_ROOMS: RoomCard[] = [
   {
     id: 'r-101',
-    hostelName: 'Jinnah Hall (Senior Boys)',
+    hostelName: 'Demo Hall Boys',
     wingName: 'East Wing - 1st Floor',
     roomNumber: 'R-101',
     roomType: 'Dormitory (4-Bed)',
     totalBeds: 4,
     occupiedBeds: 3,
     beds: [
-      { bedLabel: 'BED-JINNAH-R101-B1', studentName: 'Ali Ahmed', admissionNumber: 'LCPHS-BC-2026-0042', grade: 'Grade 9-A', checkInDate: '2026-08-15', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R101-B2', studentName: 'Hamza Farooq', admissionNumber: 'LCPHS-BC-2026-0045', grade: 'Grade 9-A', checkInDate: '2026-08-15', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R101-B3', studentName: 'Daniyal Khan', admissionNumber: 'LCPHS-BC-2026-0048', grade: 'Grade 9-B', checkInDate: '2026-08-18', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R101-B4', isOccupied: false },
+      { bedLabel: 'BED-DEMO-R101-B1', studentName: 'Demo Student 01', admissionNumber: 'DEMO-BC-2026-0042', grade: 'Grade 9-A', checkInDate: '2026-08-15', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R101-B2', studentName: 'Demo Student 02', admissionNumber: 'DEMO-BC-2026-0045', grade: 'Grade 9-A', checkInDate: '2026-08-15', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R101-B3', studentName: 'Demo Student 03', admissionNumber: 'DEMO-BC-2026-0048', grade: 'Grade 9-B', checkInDate: '2026-08-18', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R101-B4', isOccupied: false },
     ],
   },
   {
     id: 'r-102',
-    hostelName: 'Jinnah Hall (Senior Boys)',
+    hostelName: 'Demo Hall Boys',
     wingName: 'East Wing - 1st Floor',
     roomNumber: 'R-102',
     roomType: 'Dormitory (4-Bed)',
     totalBeds: 4,
     occupiedBeds: 4,
     beds: [
-      { bedLabel: 'BED-JINNAH-R102-B1', studentName: 'Zain Ali', admissionNumber: 'LCPHS-BC-2026-0105', grade: 'Grade 9-A', checkInDate: '2026-11-20', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R102-B2', studentName: 'Usman Ghani', admissionNumber: 'LCPHS-BC-2026-0091', grade: 'Grade 10-A', checkInDate: '2026-08-15', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R102-B3', studentName: 'Saad Malik', admissionNumber: 'LCPHS-BC-2026-0093', grade: 'Grade 10-A', checkInDate: '2026-08-15', isOccupied: true },
-      { bedLabel: 'BED-JINNAH-R102-B4', studentName: 'Taimoor Shah', admissionNumber: 'LCPHS-BC-2026-0098', grade: 'Grade 10-B', checkInDate: '2026-09-01', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R102-B1', studentName: 'Demo Student 04', admissionNumber: 'DEMO-BC-2026-0105', grade: 'Grade 9-A', checkInDate: '2026-11-20', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R102-B2', studentName: 'Demo Student 05', admissionNumber: 'DEMO-BC-2026-0091', grade: 'Grade 10-A', checkInDate: '2026-08-15', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R102-B3', studentName: 'Demo Student 06', admissionNumber: 'DEMO-BC-2026-0093', grade: 'Grade 10-A', checkInDate: '2026-08-15', isOccupied: true },
+      { bedLabel: 'BED-DEMO-R102-B4', studentName: 'Demo Student 07', admissionNumber: 'DEMO-BC-2026-0098', grade: 'Grade 10-B', checkInDate: '2026-09-01', isOccupied: true },
     ],
   },
   {
     id: 'r-201',
-    hostelName: 'Iqbal Hall (Junior Boys)',
+    hostelName: 'Demo Junior Hall',
     wingName: 'North Wing - 2nd Floor',
     roomNumber: 'R-201',
     roomType: 'Dormitory (6-Bed)',
     totalBeds: 6,
     occupiedBeds: 5,
     beds: [
-      { bedLabel: 'BED-IQBAL-R201-B1', studentName: 'Bilal Tariq', admissionNumber: 'LCPHS-BC-2026-0112', grade: 'Grade 6-A', checkInDate: '2026-08-20', isOccupied: true },
-      { bedLabel: 'BED-IQBAL-R201-B2', studentName: 'Hassan Raza', admissionNumber: 'LCPHS-BC-2026-0115', grade: 'Grade 6-A', checkInDate: '2026-08-20', isOccupied: true },
-      { bedLabel: 'BED-IQBAL-R201-B3', studentName: 'Omer Farooq', admissionNumber: 'LCPHS-BC-2026-0118', grade: 'Grade 7-A', checkInDate: '2026-08-22', isOccupied: true },
-      { bedLabel: 'BED-IQBAL-R201-B4', studentName: 'Zubair Akram', admissionNumber: 'LCPHS-BC-2026-0120', grade: 'Grade 7-B', checkInDate: '2026-08-22', isOccupied: true },
-      { bedLabel: 'BED-IQBAL-R201-B5', studentName: 'Fahad Asif', admissionNumber: 'LCPHS-BC-2026-0124', grade: 'Grade 8-A', checkInDate: '2026-08-25', isOccupied: true },
-      { bedLabel: 'BED-IQBAL-R201-B6', isOccupied: false },
+      { bedLabel: 'BED-DEMO-JR-R201-B1', studentName: 'Demo Student 08', admissionNumber: 'DEMO-BC-2026-0112', grade: 'Grade 6-A', checkInDate: '2026-08-20', isOccupied: true },
+      { bedLabel: 'BED-DEMO-JR-R201-B2', studentName: 'Demo Student 09', admissionNumber: 'DEMO-BC-2026-0115', grade: 'Grade 6-A', checkInDate: '2026-08-20', isOccupied: true },
+      { bedLabel: 'BED-DEMO-JR-R201-B3', studentName: 'Demo Student 10', admissionNumber: 'DEMO-BC-2026-0118', grade: 'Grade 7-A', checkInDate: '2026-08-22', isOccupied: true },
+      { bedLabel: 'BED-DEMO-JR-R201-B4', studentName: 'Demo Student 11', admissionNumber: 'DEMO-BC-2026-0120', grade: 'Grade 7-B', checkInDate: '2026-08-22', isOccupied: true },
+      { bedLabel: 'BED-DEMO-JR-R201-B5', studentName: 'Demo Student 12', admissionNumber: 'DEMO-BC-2026-0124', grade: 'Grade 8-A', checkInDate: '2026-08-25', isOccupied: true },
+      { bedLabel: 'BED-DEMO-JR-R201-B6', isOccupied: false },
     ],
   },
 ];
 
 const SAMPLE_OUTPASSES: OutpassItem[] = [
   {
-    outpassNumber: 'LCPHS-OP-2026-0042',
-    studentName: 'Zain Ali',
-    roomNumber: 'R-102 (Jinnah Hall)',
+    outpassNumber: 'DEMO-OP-2026-0042',
+    studentName: 'Demo Student 04',
+    roomNumber: 'R-102 (Demo Hall Boys)',
     outpassType: 'WEEKEND_HOME',
     departureTime: 'Fri 21-Nov 03:00 PM',
     expectedReturnTime: 'Sun 23-Nov 07:00 PM',
-    escortName: 'Muhammad Ali (Father)',
-    escortCnic: '35201-1234567-1',
-    destination: 'House 42, St 5, Cavalry Ground, Lahore Cantt',
+    escortName: 'Demo Guardian 01 (Father)',
+    escortCnic: '00000-0000000-1',
+    destination: 'House 1, Street 1, Demo City',
     status: 'DEPARTED',
   },
   {
-    outpassNumber: 'LCPHS-OP-2026-0043',
-    studentName: 'Hamza Farooq',
-    roomNumber: 'R-101 (Jinnah Hall)',
+    outpassNumber: 'DEMO-OP-2026-0043',
+    studentName: 'Demo Student 02',
+    roomNumber: 'R-101 (Demo Hall Boys)',
     outpassType: 'MEDICAL_OUTPASS',
     departureTime: 'Sat 22-Nov 09:30 AM',
     expectedReturnTime: 'Sat 22-Nov 01:00 PM',
-    escortName: 'Dr. Farooq Ahmad (Uncle)',
-    escortCnic: '35201-8765432-1',
-    destination: 'Combined Military Hospital (CMH) Lahore Cantt',
+    escortName: 'Demo Escort 01 (Uncle)',
+    escortCnic: '00000-0000000-2',
+    destination: 'Demo Hospital',
     status: 'APPROVED',
   },
   {
-    outpassNumber: 'LCPHS-OP-2026-0040',
-    studentName: 'Daniyal Khan',
-    roomNumber: 'R-101 (Jinnah Hall)',
+    outpassNumber: 'DEMO-OP-2026-0040',
+    studentName: 'Demo Student 03',
+    roomNumber: 'R-101 (Demo Hall Boys)',
     outpassType: 'DAY_LEAVE',
     departureTime: 'Fri 21-Nov 02:00 PM',
     expectedReturnTime: 'Fri 21-Nov 06:00 PM',
-    escortName: 'Tariq Khan (Brother)',
-    escortCnic: '35201-9988776-3',
-    destination: 'Fortress Stadium, Lahore Cantt',
+    escortName: 'Demo Escort 02 (Brother)',
+    escortCnic: '00000-0000000-3',
+    destination: 'Demo Stadium',
     status: 'RETURNED',
   },
 ];
@@ -165,7 +165,7 @@ export default function HostelPage() {
                 Hostel & Boarding House Management Engine
               </h1>
               <p className="text-xs text-slate-500">
-                Lahore Cantt Public High School • Dorm Allocations, 3-Daily Roll Calls & Balanced Mess Ledger
+                DEMO SCHOOL • Dorm Allocations, 3-Daily Roll Calls & Balanced Mess Ledger
               </p>
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function HostelPage() {
                   selectedCampus === 'BOYS' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Boys Boarding (Jinnah/Iqbal Hall)
+                Boys Boarding (Demo Hall Boys)
               </button>
               <button
                 onClick={() => setSelectedCampus('GIRLS')}
@@ -186,7 +186,7 @@ export default function HostelPage() {
                   selectedCampus === 'GIRLS' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Girls Boarding (Fatima Hall)
+                Girls Boarding (Demo Hall Girls)
               </button>
             </div>
 
@@ -271,8 +271,8 @@ export default function HostelPage() {
               </div>
               <div className="bg-white p-4 rounded-xl border border-slate-200">
                 <span className="text-xs text-slate-500 font-medium">Chief Warden on Duty</span>
-                <p className="text-sm font-bold text-slate-800 mt-2">Major (R) Tariq Mahmood</p>
-                <span className="text-xs text-slate-500">Jinnah Hall Incharge</span>
+                <p className="text-sm font-bold text-slate-800 mt-2">Demo Warden 01</p>
+                <span className="text-xs text-slate-500">Demo Hall Boys Incharge</span>
               </div>
             </div>
 
@@ -401,7 +401,7 @@ export default function HostelPage() {
               <div className="p-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-slate-700 uppercase">
-                    Jinnah Hall (Senior Wing) — {selectedCheckpoint.replace('_', ' ')}
+                    Demo Hall Boys (Senior Wing) — {selectedCheckpoint.replace('_', ' ')}
                   </span>
                   <p className="text-[11px] text-slate-500 mt-0.5">Date: 21 November 2026 • Verified by Chief Warden</p>
                 </div>
@@ -427,11 +427,11 @@ export default function HostelPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {[
-                      { room: 'R-101', bed: 'B1', name: 'Ali Ahmed', adm: 'LCPHS-BC-2026-0042', grade: 'Grade 9-A', status: 'PRESENT' },
-                      { room: 'R-101', bed: 'B2', name: 'Hamza Farooq', adm: 'LCPHS-BC-2026-0045', grade: 'Grade 9-A', status: 'SICK_BAY', notes: 'Fever (101°F) - In Infirmary under CMO observation' },
-                      { room: 'R-101', bed: 'B3', name: 'Daniyal Khan', adm: 'LCPHS-BC-2026-0048', grade: 'Grade 9-B', status: 'PRESENT' },
-                      { room: 'R-102', bed: 'B1', name: 'Zain Ali', adm: 'LCPHS-BC-2026-0105', grade: 'Grade 9-A', status: 'ON_LEAVE', notes: 'Weekend Home Outpass (LCPHS-OP-2026-0042)' },
-                      { room: 'R-102', bed: 'B2', name: 'Usman Ghani', adm: 'LCPHS-BC-2026-0091', grade: 'Grade 10-A', status: 'PRESENT' },
+                      { room: 'R-101', bed: 'B1', name: 'Demo Student 01', adm: 'DEMO-BC-2026-0042', grade: 'Grade 9-A', status: 'PRESENT' },
+                      { room: 'R-101', bed: 'B2', name: 'Demo Student 02', adm: 'DEMO-BC-2026-0045', grade: 'Grade 9-A', status: 'SICK_BAY', notes: 'Fever (101°F) - In Infirmary under CMO observation' },
+                      { room: 'R-101', bed: 'B3', name: 'Demo Student 03', adm: 'DEMO-BC-2026-0048', grade: 'Grade 9-B', status: 'PRESENT' },
+                      { room: 'R-102', bed: 'B1', name: 'Demo Student 04', adm: 'DEMO-BC-2026-0105', grade: 'Grade 9-A', status: 'ON_LEAVE', notes: 'Weekend Home Outpass (DEMO-OP-2026-0042)' },
+                      { room: 'R-102', bed: 'B2', name: 'Demo Student 05', adm: 'DEMO-BC-2026-0091', grade: 'Grade 10-A', status: 'PRESENT' },
                     ].map((row, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/60">
                         <td className="p-3 font-mono font-bold text-slate-700">{row.room} • {row.bed}</td>
@@ -646,7 +646,7 @@ export default function HostelPage() {
             {/* Header */}
             <div className="text-center pb-3 border-b border-slate-200">
               <span className="text-xs font-bold tracking-widest text-teal-800 uppercase">
-                Lahore Cantt Public High School
+                DEMO SCHOOL
               </span>
               <h2 className="text-base font-bold text-slate-900 mt-0.5">OFFICIAL HOSTEL GATE OUTPASS</h2>
               <p className="text-[10px] text-slate-500 font-mono mt-0.5">{activeOutpassSlip.outpassNumber}</p>
@@ -689,7 +689,7 @@ export default function HostelPage() {
             <div className="flex flex-col items-center justify-center p-3 bg-white border border-slate-200 rounded-xl">
               <div className="w-24 h-24 bg-slate-900 flex items-center justify-center rounded-lg text-white font-mono text-[9px] text-center p-2">
                 [ QR SECURITY SEAL ]
-                LCPHS-OP-2026-0042
+                DEMO-OP-2026-0042
               </div>
               <span className="text-[10px] text-slate-400 mt-2 font-mono">Scan at Gate 1 Guard Post</span>
             </div>
@@ -803,16 +803,16 @@ export default function HostelPage() {
               <div>
                 <label className="font-semibold text-slate-700">Select Boarding Hostel & Room</label>
                 <select className="w-full mt-1 border border-slate-300 rounded-lg p-2 font-semibold">
-                  <option>Jinnah Hall • Room R-101 (1 Bed Available)</option>
-                  <option>Iqbal Hall • Room R-201 (1 Bed Available)</option>
+                  <option>Demo Hall Boys • Room R-101 (1 Bed Available)</option>
+                  <option>Demo Junior Hall • Room R-201 (1 Bed Available)</option>
                 </select>
               </div>
 
               <div>
                 <label className="font-semibold text-slate-700">Enrolled Student</label>
                 <select className="w-full mt-1 border border-slate-300 rounded-lg p-2">
-                  <option>LCPHS-BC-2026-0105 — Zain Ali (Grade 9-A Science)</option>
-                  <option>LCPHS-BC-2026-0108 — Haris Rauf (Grade 9-B)</option>
+                  <option>DEMO-BC-2026-0105 — Demo Student 04 (Grade 9-A Science)</option>
+                  <option>DEMO-BC-2026-0108 — Demo Student 13 (Grade 9-B)</option>
                 </select>
               </div>
 
@@ -821,7 +821,7 @@ export default function HostelPage() {
                   <label className="font-semibold text-slate-700">Bed Label</label>
                   <input
                     type="text"
-                    defaultValue="BED-JINNAH-R101-B4"
+                    defaultValue="BED-DEMO-R101-B4"
                     className="w-full mt-1 border border-slate-300 rounded-lg p-2 font-mono font-bold"
                   />
                 </div>
@@ -896,8 +896,8 @@ export default function HostelPage() {
               <div>
                 <label className="font-semibold text-slate-700">Boarder Student</label>
                 <select className="w-full mt-1 border border-slate-300 rounded-lg p-2 font-semibold">
-                  <option>Zain Ali (Grade 9-A • Room R-102 Jinnah Hall)</option>
-                  <option>Hamza Farooq (Grade 9-A • Room R-101 Jinnah Hall)</option>
+                  <option>Demo Student 04 (Grade 9-A • Room R-102 Demo Hall Boys)</option>
+                  <option>Demo Student 02 (Grade 9-A • Room R-101 Demo Hall Boys)</option>
                 </select>
               </div>
 
@@ -907,7 +907,7 @@ export default function HostelPage() {
                   <select className="w-full mt-1 border border-slate-300 rounded-lg p-2">
                     <option value="WEEKEND_HOME">Weekend Home Visit</option>
                     <option value="MEDICAL_OUTPASS">Medical / Hospital</option>
-                    <option value="DAY_LEAVE">Day Leave (Cantonment)</option>
+                    <option value="DAY_LEAVE">Day Leave (Local)</option>
                   </select>
                 </div>
                 <div>
@@ -934,8 +934,8 @@ export default function HostelPage() {
                   <label className="font-semibold text-slate-700">Authorized Escort Name</label>
                   <input
                     type="text"
-                    placeholder="e.g. Muhammad Ali (Father)"
-                    defaultValue="Muhammad Ali (Father)"
+                    placeholder="e.g. Demo Guardian 01 (Father)"
+                    defaultValue="Demo Guardian 01 (Father)"
                     className="w-full mt-1 border border-slate-300 rounded-lg p-2"
                   />
                 </div>
@@ -943,8 +943,8 @@ export default function HostelPage() {
                   <label className="font-semibold text-slate-700">Escort CNIC</label>
                   <input
                     type="text"
-                    placeholder="35201-XXXXXXX-X"
-                    defaultValue="35201-1234567-1"
+                    placeholder="00000-XXXXXXX-X"
+                    defaultValue="00000-0000000-1"
                     className="w-full mt-1 border border-slate-300 rounded-lg p-2 font-mono"
                   />
                 </div>
@@ -954,7 +954,7 @@ export default function HostelPage() {
                 <label className="font-semibold text-slate-700">Destination Address</label>
                 <input
                   type="text"
-                  defaultValue="House 42, St 5, Cavalry Ground, Lahore Cantt"
+                  defaultValue="House 1, Street 1, Demo City"
                   className="w-full mt-1 border border-slate-300 rounded-lg p-2"
                 />
               </div>

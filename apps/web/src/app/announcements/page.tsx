@@ -33,7 +33,7 @@ export default function AnnouncementsPage() {
       id: 'ann-1',
       title: 'Winter Smog Advisory & Timings Update / سموگ سے متعلق اوقات کار میں تبدیلی',
       content:
-        'In compliance with Punjab Education Department directives regarding winter smog, Lahore Cantt Public High School timings are updated to 08:30 AM - 01:30 PM effective Monday, Nov 24. Please ensure all students wear protective face masks.',
+        'In compliance with Punjab Education Department directives regarding winter smog, DEMO SCHOOL timings are updated to 08:30 AM - 01:30 PM effective Monday, Nov 24. Please ensure all students wear protective face masks.',
       campusScope: 'BOTH',
       isUrgent: true,
       authorName: 'Mian Tariq Mahmood',
@@ -139,7 +139,7 @@ export default function AnnouncementsPage() {
               School & Campus Announcements
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Official broadcast channel for Lahore Cantt Public High School (LCPHS)
+              Official broadcast channel for DEMO SCHOOL
             </p>
           </div>
 
@@ -276,7 +276,7 @@ export default function AnnouncementsPage() {
                   <span>Delivered to {item.reachCount?.toLocaleString() || 1000}+ guardian devices</span>
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  RLS Tenant ID: LCPHS
+                  RLS Tenant ID: DEMO SCHOOL
                 </div>
               </div>
             </div>

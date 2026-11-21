@@ -14,7 +14,7 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
 
   const mockCampus = {
     id: 'campus-boys-1',
-    schoolId: 'school-lcphs-1',
+    schoolId: 'school-demo-1',
     code: 'BOYS',
     name: 'Boys Campus (Saddar)',
   };
@@ -84,7 +84,7 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
   it('2. should generate 15-minute teacher meeting slots across the session window', async () => {
     mockPrisma.ptmSession.findFirst.mockResolvedValueOnce({
       id: 'sess-1',
-      schoolId: 'school-lcphs-1',
+      schoolId: 'school-demo-1',
       campusId: 'campus-boys-1',
       title: 'Term 1 Midterm PTM',
       startTime: '09:00',
@@ -96,12 +96,12 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       campusId: 'campus-boys-1',
       sessionId: 'sess-1',
       teacherId: 'teach-asif-1',
-      teacherName: 'Sir Asif Mehmood',
+      teacherName: 'Demo Teacher 01',
       subject: 'Physics',
     });
 
     expect(result.sessionId).toBe('sess-1');
-    expect(result.teacherName).toBe('Sir Asif Mehmood');
+    expect(result.teacherName).toBe('Demo Teacher 01');
     expect(result.slotsGenerated).toBe(8);
     expect(mockPrisma.ptmSlot.createMany).toHaveBeenCalledWith({
       data: expect.arrayContaining([
@@ -126,7 +126,7 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       id: 'slot-101',
       sessionId: 'sess-1',
       teacherId: 'teach-asif-1',
-      teacherName: 'Sir Asif Mehmood',
+      teacherName: 'Demo Teacher 01',
       startTime: '09:15',
       endTime: '09:30',
       slotLabel: '09:15 - 09:30',
@@ -136,15 +136,15 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
     const booked = await service.bookSlot({
       campusId: 'campus-boys-1',
       slotId: 'slot-101',
-      parentId: 'parent-tariq-1',
-      parentName: 'Tariq Mahmood',
+      parentId: 'parent-demo-1',
+      parentName: 'Demo Parent 01',
       studentId: 'stud-zaid-1',
-      studentName: 'Zaid Tariq',
+      studentName: 'Demo Student 01',
       meetingNotes: 'Discuss Matric Physics Practical performance',
     });
 
     expect(booked.status).toBe(PtmSlotStatus.BOOKED);
-    expect(booked.parentName).toBe('Tariq Mahmood');
+    expect(booked.parentName).toBe('Demo Parent 01');
     expect(mockPrisma.ptmSlot.update).toHaveBeenCalledTimes(1);
 
     // Collision Check: Parent attempts to book another teacher at the same 09:15 slot for another child
@@ -152,7 +152,7 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       id: 'slot-102',
       sessionId: 'sess-1',
       teacherId: 'teach-farhan-1',
-      teacherName: 'Sir Farhan Ali',
+      teacherName: 'Demo Teacher 02',
       startTime: '09:15',
       endTime: '09:30',
       slotLabel: '09:15 - 09:30',
@@ -161,8 +161,8 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
     // Overlap exists
     mockPrisma.ptmSlot.findFirst.mockResolvedValueOnce({
       id: 'slot-101',
-      teacherName: 'Sir Asif Mehmood',
-      studentName: 'Zaid Tariq',
+      teacherName: 'Demo Teacher 01',
+      studentName: 'Demo Student 01',
       startTime: '09:15',
       status: PtmSlotStatus.BOOKED,
     });
@@ -171,10 +171,10 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       service.bookSlot({
         campusId: 'campus-boys-1',
         slotId: 'slot-102',
-        parentId: 'parent-tariq-1',
-        parentName: 'Tariq Mahmood',
+        parentId: 'parent-demo-1',
+        parentName: 'Demo Parent 01',
         studentId: 'stud-bilal-2',
-        studentName: 'Bilal Tariq',
+        studentName: 'Demo Student 02',
       }),
     ).rejects.toThrow(ConflictException);
   });
@@ -184,7 +184,7 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       id: 'slot-101',
       campusId: 'campus-boys-1',
       slotLabel: '09:15 - 09:30',
-      teacherName: 'Sir Asif Mehmood',
+      teacherName: 'Demo Teacher 01',
       status: PtmSlotStatus.BOOKED,
     });
 
@@ -201,47 +201,47 @@ describe('PtmService (Sprint 19 Parent-Teacher Meeting Scheduler & Feedback Engi
       title: 'Term 1 Midterm PTM',
     });
 
-    // Slots for Child 1 (Physics teacher Sir Asif): 09:00, 09:15, 09:30
+    // Slots for Child 1 (Physics teacher Demo Teacher 01): 09:00, 09:15, 09:30
     mockPrisma.ptmSlot.findMany.mockResolvedValueOnce([
-      { id: 's-1', teacherName: 'Sir Asif', startTime: '09:00', endTime: '09:15', slotLabel: '09:00 - 09:15' },
-      { id: 's-2', teacherName: 'Sir Asif', startTime: '09:15', endTime: '09:30', slotLabel: '09:15 - 09:30' },
+      { id: 's-1', teacherName: 'Demo Teacher 01', startTime: '09:00', endTime: '09:15', slotLabel: '09:00 - 09:15' },
+      { id: 's-2', teacherName: 'Demo Teacher 01', startTime: '09:15', endTime: '09:30', slotLabel: '09:15 - 09:30' },
     ]);
 
-    // Slots for Child 2 (Mathematics teacher Sir Kamran): 09:00, 09:15, 09:30, 09:45
+    // Slots for Child 2 (Mathematics teacher Demo Teacher 03): 09:00, 09:15, 09:30, 09:45
     mockPrisma.ptmSlot.findMany.mockResolvedValueOnce([
-      { id: 's-3', teacherName: 'Sir Kamran', startTime: '09:00', endTime: '09:15', slotLabel: '09:00 - 09:15' },
-      { id: 's-4', teacherName: 'Sir Kamran', startTime: '09:15', endTime: '09:30', slotLabel: '09:15 - 09:30' },
-      { id: 's-5', teacherName: 'Sir Kamran', startTime: '09:30', endTime: '09:45', slotLabel: '09:30 - 09:45' },
+      { id: 's-3', teacherName: 'Demo Teacher 03', startTime: '09:00', endTime: '09:15', slotLabel: '09:00 - 09:15' },
+      { id: 's-4', teacherName: 'Demo Teacher 03', startTime: '09:15', endTime: '09:30', slotLabel: '09:15 - 09:30' },
+      { id: 's-5', teacherName: 'Demo Teacher 03', startTime: '09:30', endTime: '09:45', slotLabel: '09:30 - 09:45' },
     ]);
 
     const coordination = await service.coordinateSiblingSlots({
       campusId: 'campus-boys-1',
       sessionId: 'sess-1',
-      parentId: 'parent-tariq-1',
+      parentId: 'parent-demo-1',
       children: [
-        { studentId: 'stud-1', studentName: 'Zaid Tariq', teacherId: 'teach-asif-1' },
-        { studentId: 'stud-2', studentName: 'Bilal Tariq', teacherId: 'teach-kamran-2' },
+        { studentId: 'stud-1', studentName: 'Demo Student 01', teacherId: 'teach-asif-1' },
+        { studentId: 'stud-2', studentName: 'Demo Student 02', teacherId: 'teach-kamran-2' },
       ],
     });
 
     expect(coordination.isCoordinateSuccessful).toBe(true);
     expect(coordination.suggestedSchedule).toHaveLength(2);
-    // First slot: Sir Asif 09:00 - 09:15
+    // First slot: Demo Teacher 01 09:00 - 09:15
     expect(coordination.suggestedSchedule[0].slotLabel).toBe('09:00 - 09:15');
-    // Second slot must start at or after 09:15: Sir Kamran 09:15 - 09:30
+    // Second slot must start at or after 09:15: Demo Teacher 03 09:15 - 09:30
     expect(coordination.suggestedSchedule[1].slotLabel).toBe('09:15 - 09:30');
-    expect(coordination.suggestedSchedule[0].studentName).toBe('Zaid Tariq');
-    expect(coordination.suggestedSchedule[1].studentName).toBe('Bilal Tariq');
+    expect(coordination.suggestedSchedule[0].studentName).toBe('Demo Student 01');
+    expect(coordination.suggestedSchedule[1].studentName).toBe('Demo Student 02');
   });
 
   it('6. should record teacher confidential feedback, update ratings, and mark slot as COMPLETED', async () => {
     mockPrisma.ptmSlot.findFirst.mockResolvedValueOnce({
       id: 'slot-101',
       campusId: 'campus-boys-1',
-      schoolId: 'school-lcphs-1',
+      schoolId: 'school-demo-1',
       sessionId: 'sess-1',
-      studentName: 'Zaid Tariq',
-      teacherName: 'Sir Asif Mehmood',
+      studentName: 'Demo Student 01',
+      teacherName: 'Demo Teacher 01',
       status: PtmSlotStatus.BOOKED,
     });
 

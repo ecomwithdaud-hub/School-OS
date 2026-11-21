@@ -61,8 +61,39 @@ model School {
   cmsArticles           CmsArticle[]
   campusFacilities      CampusFacility[]
   cantonmentComplianceLogs CantonmentComplianceLog[]
+  settings              SchoolSettings?
 
   @@map("schools")
+}
+
+model SchoolSettings {
+  id                    String   @id @default(uuid()) @db.Uuid
+  schoolId              String   @unique @map("school_id") @db.Uuid
+  schoolName            String   @default("DEMO SCHOOL") @map("school_name") @db.VarChar(200)
+  schoolNameUrdu        String   @default("ڈیمو اسکول") @map("school_name_urdu") @db.VarChar(200)
+  schoolCode            String   @default("DEMO") @map("school_code") @db.VarChar(50)
+  address               String   @default("Plot 0, Demo Sector, Demo City") @db.VarChar(255)
+  bankName              String   @default("DEMO BANK LTD") @map("bank_name") @db.VarChar(100)
+  branchName            String   @default("Demo Branch (0000)") @map("branch_name") @db.VarChar(100)
+  accountTitle          String   @default("DEMO COLLECTION ACCOUNT") @map("account_title") @db.VarChar(150)
+  accountNumber         String   @default("DEMO-0000-0000000000") @map("account_number") @db.VarChar(50)
+  iban                  String   @default("PK00DEMO0000000000000000") @db.VarChar(50)
+  lateFeeFinePaisa      Int      @default(30000) @map("late_fee_fine_paisa")
+  statutoryStrThreshold Float    @default(30.0) @map("statutory_str_threshold")
+  concessionQuotaMinPct Float    @default(10.0) @map("concession_quota_min_pct")
+  inspectorTitle        String   @default("Demo Station Inspector") @map("inspector_title") @db.VarChar(100)
+  currency              String   @default("PKR") @db.VarChar(10)
+  timezone              String   @default("Asia/Karachi") @db.VarChar(50)
+  brandingConfig        Json?    @default("{}") @map("branding_config")
+  facilityNames         Json?    @default("[]") @map("facility_names")
+  routeNames            Json?    @default("[]") @map("route_names")
+  complianceTargetRatios Json?   @default("{}") @map("compliance_target_ratios")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("school_settings")
 }
 
 enum CampusCode {
@@ -1666,7 +1697,7 @@ model Asset {
   id                          String             @id @default(uuid()) @db.Uuid
   schoolId                    String             @map("school_id") @db.Uuid
   campusId                    String             @map("campus_id") @db.Uuid
-  assetTag                    String             @unique @map("asset_tag") @db.VarChar(50) // e.g. "LCPHS-BC-IT-0042"
+  assetTag                    String             @unique @map("asset_tag") @db.VarChar(50) // e.g. "DEMO-BC-IT-0042"
   name                        String             @db.VarChar(150)
   category                    AssetCategoryEnum  @default(CLASSROOM_FURNITURE)
   condition                   AssetConditionEnum @default(GOOD)

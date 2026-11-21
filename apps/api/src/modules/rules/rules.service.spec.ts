@@ -19,7 +19,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
 
   const mockUser: UserContext = {
     userId: 'u-admin-1',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'PRINCIPAL' as any,
@@ -136,7 +136,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
       const mockStudents = [
         {
           id: 's-1',
-          admissionNo: 'LCPHS-2026-001',
+          admissionNo: 'DEMO-2026-001',
           fullName: 'Ali Raza',
           familyId: 'fam-1',
           dateOfBirth: new Date('2012-01-01'),
@@ -167,7 +167,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
         },
         {
           id: 's-2',
-          admissionNo: 'LCPHS-2026-002',
+          admissionNo: 'DEMO-2026-002',
           fullName: 'Usman Raza',
           familyId: 'fam-1',
           dateOfBirth: new Date('2014-05-10'), // 2nd child!
@@ -233,7 +233,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
         },
       ];
 
-      const simResult = await simulation.simulate('sch-lcphs', rules);
+      const simResult = await simulation.simulate('sch-demo', rules);
 
       expect(simResult.totalStudentsEvaluated).toBe(2);
       expect(simResult.studentsAffected).toBe(2);
@@ -321,7 +321,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
 
       mockPrisma.feeBatch.findFirst.mockResolvedValue({
         id: 'batch-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         status: 'DRAFT',
         parsedRulesJson: mockRules,
       });
@@ -352,7 +352,7 @@ describe('Rules Module (Sprint 9 Natural Language Rules & Exceptions)', () => {
     it('should reject re-approving or modifying an already locked batch', async () => {
       mockPrisma.feeBatch.findFirst.mockResolvedValue({
         id: 'batch-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         status: 'APPROVED',
         rulesHash: 'already-locked-hash',
       });

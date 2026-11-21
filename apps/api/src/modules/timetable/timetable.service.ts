@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../../common/prisma.service';
 import {
   DayOfWeek,
   PeriodType,
@@ -442,7 +442,7 @@ export class TimetableService {
 
       candidateWorkloads.push({
         teacherId: staff.id,
-        teacherName: `${staff.firstName} ${staff.lastName}`,
+        teacherName: staff.fullName || `${(staff as any).firstName || ''} ${(staff as any).lastName || ''}`.trim() || 'Teacher',
         subjectSpecialization: staff.designation || 'General Faculty',
         totalWeeklyPeriods: assignedCount,
         maxWeeklyQuota: 32,

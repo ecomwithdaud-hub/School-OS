@@ -165,7 +165,7 @@ export class ComplianceController {
     @Body() dto: GenerateComplianceReportDto,
     @CurrentUser() user: UserContext,
   ) {
-    const auditorLabel = `${user.role} (ID: ${user.userId.slice(0, 8)})`;
+    const auditorLabel = `${user.roles[0]?.role || 'Staff'} (ID: ${user.userId.slice(0, 8)})`;
     return this.complianceService.generateComplianceReport(
       user.schoolId,
       auditorLabel,

@@ -11,7 +11,7 @@ describe('GateService (Sprint 7)', () => {
 
   const guardUser: UserContext = {
     userId: 'guard-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.GATE_GUARD,
@@ -23,7 +23,7 @@ describe('GateService (Sprint 7)', () => {
 
   const parentUser: UserContext = {
     userId: 'parent-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.PARENT,
@@ -34,7 +34,7 @@ describe('GateService (Sprint 7)', () => {
 
   const principalUser: UserContext = {
     userId: 'principal-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.PRINCIPAL,
@@ -86,7 +86,7 @@ describe('GateService (Sprint 7)', () => {
     it('allows a parent to create an early leave pass for their child', async () => {
       prismaMock.student.findUnique.mockResolvedValue({
         id: 'student-1',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         familyId: 'family-1',
         family: {
           guardians: [{ userId: 'parent-uuid-1' }],
@@ -100,7 +100,7 @@ describe('GateService (Sprint 7)', () => {
 
       const mockPass = {
         id: 'pass-1',
-        passCode: 'LCPHS-GP-A1B2C3D4',
+        passCode: 'DEMO-GP-A1B2C3D4',
         passType: 'EARLY_LEAVE',
         status: 'ACTIVE',
       };
@@ -113,14 +113,14 @@ describe('GateService (Sprint 7)', () => {
         validDurationMinutes: 45,
       });
 
-      expect(result.passCode).toBe('LCPHS-GP-A1B2C3D4');
+      expect(result.passCode).toBe('DEMO-GP-A1B2C3D4');
       expect(prismaMock.gatePass.create).toHaveBeenCalled();
     });
 
     it('rejects pass creation if parent is not a guardian of the student', async () => {
       prismaMock.student.findUnique.mockResolvedValue({
         id: 'student-2',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         familyId: 'family-2',
         family: {
           guardians: [{ userId: 'other-parent-uuid' }],
@@ -140,15 +140,15 @@ describe('GateService (Sprint 7)', () => {
   describe('verifyGatePass', () => {
     const validPass = {
       id: 'pass-valid-1',
-      schoolId: 'school-uuid-lcphs',
+      schoolId: 'school-uuid-demo',
       campusId: 'campus-boys-uuid',
       campus: { code: 'BOYS' },
       studentId: 'student-1',
-      student: { id: 'student-1', fullName: 'Zain Ali', admissionNo: 'LCPHS-101' },
-      authorizedPickup: { name: 'Tariq Ali', relation: 'Father', photoKey: 'photos/tariq.jpg' },
+      student: { id: 'student-1', fullName: 'Demo Student 01', admissionNo: 'DEMO-101' },
+      authorizedPickup: { name: 'Demo Guardian 01', relation: 'Guardian', photoKey: 'photos/demo_guardian.jpg' },
       passType: 'EARLY_LEAVE',
       status: 'ACTIVE',
-      passCode: 'LCPHS-GP-9999AAAA',
+      passCode: 'DEMO-GP-9999AAAA',
       validFrom: new Date(Date.now() - 60000),
       validUntil: new Date(Date.now() + 1800000), // 30 mins ahead
     };
@@ -163,7 +163,7 @@ describe('GateService (Sprint 7)', () => {
       prismaMock.gateLog.create.mockResolvedValue({ id: 'log-1' });
 
       const res = await service.verifyGatePass(guardUser, {
-        passCode: 'LCPHS-GP-9999AAAA',
+        passCode: 'DEMO-GP-9999AAAA',
         action: 'VERIFY',
       });
 
@@ -193,7 +193,7 @@ describe('GateService (Sprint 7)', () => {
 
       await expect(
         service.verifyGatePass(guardUser, {
-          passCode: 'LCPHS-GP-9999AAAA',
+          passCode: 'DEMO-GP-9999AAAA',
           action: 'VERIFY',
         })
       ).rejects.toThrow(BadRequestException);
@@ -216,7 +216,7 @@ describe('GateService (Sprint 7)', () => {
 
       await expect(
         service.verifyGatePass(guardUser, {
-          passCode: 'LCPHS-GP-9999AAAA',
+          passCode: 'DEMO-GP-9999AAAA',
           action: 'VERIFY',
         })
       ).rejects.toThrow(BadRequestException);
@@ -234,7 +234,7 @@ describe('GateService (Sprint 7)', () => {
       prismaMock.securityAlert.create.mockResolvedValue({});
 
       const res = await service.verifyGatePass(guardUser, {
-        passCode: 'LCPHS-GP-9999AAAA',
+        passCode: 'DEMO-GP-9999AAAA',
         action: 'REJECT',
         rejectionReason: 'Person presenting pass does not match authorized pickup photo',
       });
@@ -253,12 +253,12 @@ describe('GateService (Sprint 7)', () => {
     it('records visitor entry and subsequent exit', async () => {
       prismaMock.gateLog.create.mockResolvedValue({
         id: 'vlog-1',
-        visitorName: 'Mr. Asif (Contractor)',
+        visitorName: 'Demo Visitor 01 (Contractor)',
         timeIn: new Date(),
       });
       prismaMock.gateLog.findUnique.mockResolvedValue({
         id: 'vlog-1',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
       });
       prismaMock.gateLog.update.mockResolvedValue({
         id: 'vlog-1',
@@ -266,7 +266,7 @@ describe('GateService (Sprint 7)', () => {
       });
 
       const entry = await service.logVisitorEntry(guardUser, {
-        visitorName: 'Mr. Asif (Contractor)',
+        visitorName: 'Demo Visitor 01 (Contractor)',
         purpose: 'Science Lab equipment maintenance',
       });
       expect(entry.id).toBe('vlog-1');

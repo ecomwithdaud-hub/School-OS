@@ -10,7 +10,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
 
   const mockUser: UserContext = {
     userId: 'u-admissions-1',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'ADMISSIONS_OFFICER' as any,
@@ -21,6 +21,9 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
 
   beforeEach(() => {
     mockPrisma = {
+      schoolSettings: {
+        findUnique: vi.fn().mockResolvedValue({ schoolCode: 'DEMO' }),
+      },
       campus: {
         findUnique: vi.fn(),
       },
@@ -98,18 +101,18 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         campusId: 'c-boys',
         academicSessionYear: '2026-2027',
         targetGrade: 'Grade 9 (Science)',
-        studentName: 'Zain Ali',
+        studentName: 'Demo Student 01',
         dateOfBirth: '2011-04-15',
         gender: 'MALE',
-        bFormNumber: '35201-9876543-1',
-        fatherName: 'Tariq Mehmood',
-        fatherCnic: '35201-1234567-1',
-        guardianPhone: '+923001234567',
-        homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
+        bFormNumber: '00000-0000000-1',
+        fatherName: 'Demo Guardian 01',
+        fatherCnic: '00000-0000000-2',
+        guardianPhone: '+923000000001',
+        homeAddress: 'House 0, Street 0, Demo Sector',
       });
 
       expect(res.applicationNumber).toBe('APP-2026-0042');
-      expect(res.studentName).toBe('Zain Ali');
+      expect(res.studentName).toBe('Demo Student 01');
       expect(res.status).toBe(AdmissionStatus.APPLIED);
       expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
     });
@@ -124,7 +127,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         studentGuardians: [
           {
             studentId: 'st-elder-sibling-1',
-            student: { fullName: 'Hamza Tariq (Grade 10)' },
+            student: { fullName: 'Demo Student 02 (Grade 10)' },
           },
         ],
       });
@@ -141,14 +144,14 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         campusId: 'c-boys',
         academicSessionYear: '2026-2027',
         targetGrade: 'Grade 6',
-        studentName: 'Bilal Tariq',
+        studentName: 'Demo Student 03',
         dateOfBirth: '2014-08-10',
         gender: 'MALE',
-        bFormNumber: '35201-5544332-1',
-        fatherName: 'Tariq Mehmood',
-        fatherCnic: '35201-1234567-1',
-        guardianPhone: '+923001234567',
-        homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
+        bFormNumber: '00000-0000000-3',
+        fatherName: 'Demo Guardian 01',
+        fatherCnic: '00000-0000000-2',
+        guardianPhone: '+923000000001',
+        homeAddress: 'House 0, Street 0, Demo Sector',
       });
 
       expect(res.quotaCategory).toBe(QuotaCategory.SIBLING_CONCESSION);
@@ -160,7 +163,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
     it('should schedule entrance test and mint candidate roll number', async () => {
       mockPrisma.admissionApplication.findUnique.mockResolvedValue({
         id: 'app-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         applicationNumber: 'APP-2026-0042',
         targetGrade: 'Grade 9 (Science)',
       });
@@ -169,11 +172,11 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         id: 'app-1',
         applicationNumber: 'APP-2026-0042',
         targetGrade: 'Grade 9 (Science)',
-        studentName: 'Zain Ali',
+        studentName: 'Demo Student 01',
         gender: 'MALE',
-        bFormNumber: '35201-9876543-1',
+        bFormNumber: '00000-0000000-2',
         fatherName: 'Tariq Mehmood',
-        fatherCnic: '35201-1234567-1',
+        fatherCnic: '00000-0000000-1',
         guardianPhone: '+923001234567',
         homeAddress: 'RA Bazar',
         quotaCategory: 'OPEN_MERIT',
@@ -194,20 +197,20 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
     it('should record subject marks and calculate total and percentage score', async () => {
       mockPrisma.admissionApplication.findUnique.mockResolvedValue({
         id: 'app-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         applicationNumber: 'APP-2026-0042',
       });
 
       mockPrisma.admissionApplication.update.mockImplementation((args: any) => ({
         id: 'app-1',
         applicationNumber: 'APP-2026-0042',
-        studentName: 'Zain Ali',
+        studentName: 'Demo Student 01',
         gender: 'MALE',
-        bFormNumber: '35201-9876543-1',
-        fatherName: 'Tariq Mehmood',
-        fatherCnic: '35201-1234567-1',
-        guardianPhone: '+923001234567',
-        homeAddress: 'RA Bazar',
+        bFormNumber: '00000-0000000-1',
+        fatherName: 'Demo Guardian 01',
+        fatherCnic: '00000-0000000-2',
+        guardianPhone: '+923000000001',
+        homeAddress: 'Demo Sector',
         quotaCategory: 'OPEN_MERIT',
         ...args.data,
         campus: { name: 'Boys Campus' },
@@ -234,9 +237,9 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         {
           id: 'app-top',
           applicationNumber: 'APP-2026-0001',
-          studentName: 'Ali Ahmed',
-          fatherName: 'Ahmed Bilal',
-          bFormNumber: '35201-1111111-1',
+          studentName: 'Demo Student 04',
+          fatherName: 'Demo Guardian 02',
+          bFormNumber: '00000-0000000-4',
           quotaCategory: 'OPEN_MERIT',
           totalScore: 94,
           percentageScore: 94,
@@ -245,9 +248,9 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         {
           id: 'app-second',
           applicationNumber: 'APP-2026-0002',
-          studentName: 'Hamza Farooq',
-          fatherName: 'Farooq Azam',
-          bFormNumber: '35201-2222222-1',
+          studentName: 'Demo Student 05',
+          fatherName: 'Demo Guardian 03',
+          bFormNumber: '00000-0000000-6',
           quotaCategory: 'OPEN_MERIT',
           totalScore: 88,
           percentageScore: 88,
@@ -278,19 +281,19 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
     it('should convert candidate to active student, generate 3-part Admission Challan, and post balanced GL entry', async () => {
       mockPrisma.admissionApplication.findUnique.mockResolvedValue({
         id: 'app-top',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'c-boys',
         applicationNumber: 'APP-2026-0001',
         academicSessionYear: '2026-2027',
         targetGrade: 'Grade 9 (Science)',
-        studentName: 'Ali Ahmed',
+        studentName: 'Demo Student 04',
         gender: 'MALE',
-        bFormNumber: '35201-1111111-1',
+        bFormNumber: '00000-0000000-4',
         dateOfBirth: new Date('2011-05-10'),
-        fatherName: 'Ahmed Bilal',
-        fatherCnic: '35201-1234567-9',
-        guardianPhone: '+923009988776',
-        guardianEmail: 'ahmed.bilal@gmail.com',
+        fatherName: 'Demo Guardian 02',
+        fatherCnic: '00000-0000000-5',
+        guardianPhone: '+923000000002',
+        guardianEmail: 'demo.guardian@demo.test',
         status: 'OFFERED',
         campus: { code: 'BOYS', name: 'Boys Campus' },
       });
@@ -303,8 +306,8 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
       mockPrisma.guardian.create.mockResolvedValue({ id: 'g-new-1' });
       mockPrisma.student.create.mockResolvedValue({
         id: 'st-new-1',
-        fullName: 'Ali Ahmed',
-        admissionNo: 'LCPHS-BC-2026-0105',
+        fullName: 'Demo Student 04',
+        admissionNo: 'DEMO-BC-2026-0105',
       });
       mockPrisma.guardian.findFirst.mockResolvedValue({ id: 'g-new-1' });
       mockPrisma.academicSession.findFirst.mockResolvedValue({ id: 'sess-1' });
@@ -325,7 +328,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         postAdmissionGl: true,
       });
 
-      expect(res.admissionNumber).toBe('LCPHS-BC-2026-0105');
+      expect(res.admissionNumber).toBe('DEMO-BC-2026-0105');
       expect(res.challanNumber).toBe('CHL-2026-00882');
       expect(res.totalAdmissionFeePaisa).toBe(3150000); // Rs. 31,500
       expect(res.journalEntryId).toBe('je-adm-entry');

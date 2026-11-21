@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../../common/prisma.service';
 import {
   BedStatus,
   BoardingAttendanceStatus,
@@ -277,7 +277,11 @@ export class HostelService {
     const count = await this.prisma.hostelOutpass.count({
       where: { campusId: dto.campusId },
     });
-    const outpassNumber = `LCPHS-OP-${year}-${String(count + 1).padStart(4, '0')}`;
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId: campus.schoolId },
+    });
+    const prefix = settings?.schoolCode || 'DEMO';
+    const outpassNumber = `${prefix}-OP-${year}-${String(count + 1).padStart(4, '0')}`;
 
     // Cryptographic QR payload
     const hash = createHash('sha256')
@@ -286,7 +290,7 @@ export class HostelService {
       .substring(0, 16)
       .toUpperCase();
 
-    const qrPayload = `LCPHS-HOSTEL-OUTPASS|${outpassNumber}|${dto.studentName}|${hash}`;
+    const qrPayload = `${prefix}-HOSTEL-OUTPASS|${outpassNumber}|${dto.studentName}|${hash}`;
 
     const outpass = await this.prisma.hostelOutpass.create({
       data: {

@@ -9,7 +9,7 @@ describe('RBAC & Campus Isolation Guards', () => {
   it('proves Boys Campus Teacher cannot access Girls Campus', () => {
     const teacherContext: UserContext = {
       userId: 'teacher-1',
-      schoolId: 'school-lcphs',
+      schoolId: 'school-demo',
       roles: [
         {
           role: Role.TEACHER,
@@ -26,7 +26,7 @@ describe('RBAC & Campus Isolation Guards', () => {
   it('allows Principal or Super Admin to access both campuses', () => {
     const principalContext: UserContext = {
       userId: 'principal-1',
-      schoolId: 'school-lcphs',
+      schoolId: 'school-demo',
       roles: [
         {
           role: Role.PRINCIPAL,
@@ -42,7 +42,7 @@ describe('RBAC & Campus Isolation Guards', () => {
   it('enforces least-privilege permissions on roles', () => {
     const teacherContext: UserContext = {
       userId: 'teacher-1',
-      schoolId: 'school-lcphs',
+      schoolId: 'school-demo',
       roles: [
         {
           role: Role.TEACHER,
@@ -61,7 +61,7 @@ describe('RBAC & Campus Isolation Guards', () => {
   it('allows Accounts Officer to manage fee structures and view ledger, but not mark attendance', () => {
     const accountsContext: UserContext = {
       userId: 'accounts-1',
-      schoolId: 'school-lcphs',
+      schoolId: 'school-demo',
       roles: [
         {
           role: Role.ACCOUNTS_OFFICER,

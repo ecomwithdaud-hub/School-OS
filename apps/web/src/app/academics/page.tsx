@@ -171,7 +171,7 @@ export default function AcademicsPage() {
   const [markRows, setMarkRows] = useState<StudentMarkRow[]>([
     {
       studentId: 's-1',
-      admissionNo: 'LCPHS-2026-0042',
+      admissionNo: 'DEMO-2026-0042',
       name: 'Muhammad Ahmad',
       theoryMarks: 52,
       practicalMarks: 13,
@@ -183,7 +183,7 @@ export default function AcademicsPage() {
     },
     {
       studentId: 's-2',
-      admissionNo: 'LCPHS-2026-0081',
+      admissionNo: 'DEMO-2026-0081',
       name: 'Ali Raza Chaudhry',
       theoryMarks: 48,
       practicalMarks: 14,
@@ -195,7 +195,7 @@ export default function AcademicsPage() {
     },
     {
       studentId: 's-3',
-      admissionNo: 'LCPHS-2026-0112',
+      admissionNo: 'DEMO-2026-0112',
       name: 'Usman Tariq',
       theoryMarks: 44,
       practicalMarks: 12,
@@ -207,7 +207,7 @@ export default function AcademicsPage() {
     },
     {
       studentId: 's-4',
-      admissionNo: 'LCPHS-2026-0195',
+      admissionNo: 'DEMO-2026-0195',
       name: 'Hamza Farooq',
       theoryMarks: 36,
       practicalMarks: 11,
@@ -219,7 +219,7 @@ export default function AcademicsPage() {
     },
     {
       studentId: 's-5',
-      admissionNo: 'LCPHS-2026-0240',
+      admissionNo: 'DEMO-2026-0240',
       name: 'Daniyal Khan',
       theoryMarks: 22,
       practicalMarks: 8,
@@ -239,7 +239,7 @@ export default function AcademicsPage() {
       registrationNo: '26-B-104928',
       candidateName: 'Muhammad Ahmad',
       fatherName: 'Tariq Mahmood',
-      bFormNo: '35201-4491028-1',
+      bFormNo: '00000-4491028-1',
       stream: 'Science (Biology)',
       centerCode: 'LHR-842',
       centerName: 'Govt College of Science, Wahdat Road, Lahore',
@@ -250,7 +250,7 @@ export default function AcademicsPage() {
       registrationNo: '26-B-104929',
       candidateName: 'Ali Raza Chaudhry',
       fatherName: 'Chaudhry Ghulam Rasool',
-      bFormNo: '35201-9876543-1',
+      bFormNo: '00000-0000000-2',
       stream: 'Science (Biology)',
       centerCode: 'LHR-842',
       centerName: 'Govt College of Science, Wahdat Road, Lahore',
@@ -261,7 +261,7 @@ export default function AcademicsPage() {
       registrationNo: '26-B-104930',
       candidateName: 'Usman Tariq',
       fatherName: 'Tariq Javed',
-      bFormNo: '35201-3810294-3',
+      bFormNo: '00000-3810294-3',
       stream: 'Science (Computer)',
       centerCode: 'LHR-845',
       centerName: 'Govt Islamia High School, Cantt, Lahore',
@@ -394,7 +394,7 @@ export default function AcademicsPage() {
             >
               {lang === 'en' ? 'اردو (Urdu)' : 'English'}
             </button>
-            <span className="text-xs text-slate-500 font-mono">LCPHS Cantonment</span>
+            <span className="text-xs text-slate-500 font-mono">DEMO SCHOOL</span>
           </div>
         </div>
       </header>
@@ -961,7 +961,7 @@ export default function AcademicsPage() {
               <div className="flex items-center justify-center gap-2">
                 <span className="text-xl">🏫</span>
                 <h3 className="text-xl font-black text-slate-900 tracking-wide uppercase">
-                  Lahore Cantt Public High School
+                  DEMO SCHOOL
                 </h3>
               </div>
               <div className="text-xs font-urdu font-semibold text-slate-600">
@@ -980,7 +980,7 @@ export default function AcademicsPage() {
               </div>
               <div>
                 <span className="text-slate-500">Admission No:</span>
-                <div className="font-mono font-bold text-slate-800">LCPHS-2026-0042</div>
+                <div className="font-mono font-bold text-slate-800">DEMO-2026-0042</div>
               </div>
               <div>
                 <span className="text-slate-500">Class & Section:</span>
@@ -1077,7 +1077,7 @@ export default function AcademicsPage() {
               </div>
               <div className="text-center sm:text-right space-y-1">
                 <div className="font-bold text-slate-900">Principal / Examination Controller</div>
-                <div className="text-[11px] text-slate-500 font-mono">Lahore Cantt Public High School</div>
+                <div className="text-[11px] text-slate-500 font-mono">DEMO SCHOOL</div>
                 <div className="text-[10px] text-emerald-600 font-semibold">🔒 Digitally Signed & Sealed</div>
               </div>
             </div>

@@ -7,7 +7,7 @@ import { PrismaService } from '../../common/prisma.service';
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env.JWT_ACCESS_SECRET || 'lcphs_dev_access_secret_super_secure_key',
+      secret: process.env.JWT_ACCESS_SECRET || 'demo_dev_access_secret_super_secure_key',
       signOptions: { expiresIn: '15m' },
     }),
   ],

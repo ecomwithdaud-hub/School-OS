@@ -98,16 +98,16 @@ export default function TransportPage() {
   const [vehicles, setVehicles] = useState<VehicleItem[]>([
     {
       id: 'veh-1',
-      registrationNo: 'LEA-26-8910',
+      registrationNo: 'DEMO-BUS-01',
       model: 'Isuzu NPR 50-Seater Heavy Bus',
       type: 'BUS',
       seatingCapacity: 50,
       allocatedStudentsCount: 47,
-      driverName: 'Muhammad Tariq',
-      driverPhone: '0300-4567890',
-      driverCnic: '35201-1234567-1',
-      conductorName: 'Kaneez Bibi (Ayah)',
-      conductorPhone: '0321-7654321',
+      driverName: 'Demo Driver 01',
+      driverPhone: '0300-0000001',
+      driverCnic: '00000-0000000-1',
+      conductorName: 'Demo Conductor 01',
+      conductorPhone: '0321-0000004',
       fitnessExpiry: '2026-12-15',
       odometerKm: 48620,
       status: 'ACTIVE',
@@ -115,16 +115,16 @@ export default function TransportPage() {
     },
     {
       id: 'veh-2',
-      registrationNo: 'LEC-26-3456',
+      registrationNo: 'DEMO-BUS-02',
       model: 'Toyota Coaster 29-Seater',
       type: 'COASTER',
       seatingCapacity: 29,
       allocatedStudentsCount: 26,
-      driverName: 'Rashid Mahmood',
-      driverPhone: '0301-8877665',
-      driverCnic: '35201-9988776-3',
-      conductorName: 'Shabbir Ahmad',
-      conductorPhone: '0302-3344556',
+      driverName: 'Demo Driver 02',
+      driverPhone: '0301-0000002',
+      driverCnic: '00000-0000000-2',
+      conductorName: 'Demo Conductor 02',
+      conductorPhone: '0302-0000005',
       fitnessExpiry: '2026-11-30',
       odometerKm: 31200,
       status: 'ACTIVE',
@@ -132,16 +132,16 @@ export default function TransportPage() {
     },
     {
       id: 'veh-3',
-      registrationNo: 'LEG-26-7812',
+      registrationNo: 'DEMO-BUS-03',
       model: 'Toyota Hiace Grand Cabin 15-Seater',
       type: 'VAN',
       seatingCapacity: 15,
       allocatedStudentsCount: 14,
-      driverName: 'Ghulam Abbas',
-      driverPhone: '0305-6543210',
-      driverCnic: '35202-5544332-1',
-      conductorName: 'Nasreen Akhtar (Ayah)',
-      conductorPhone: '0324-9988771',
+      driverName: 'Demo Driver 03',
+      driverPhone: '0305-0000003',
+      driverCnic: '00000-0000000-3',
+      conductorName: 'Demo Conductor 03',
+      conductorPhone: '0324-0000006',
       fitnessExpiry: '2027-03-20',
       odometerKm: 18450,
       status: 'ACTIVE',
@@ -154,21 +154,21 @@ export default function TransportPage() {
     {
       id: 'rt-101',
       routeCode: 'ROUTE-101',
-      routeName: 'Saddar Cantt — RA Bazar Express',
-      vehicleRegNo: 'LEA-26-8910',
+      routeName: 'Demo Route 01',
+      vehicleRegNo: 'DEMO-BUS-01',
       vehicleModel: 'Isuzu NPR 50-Seater',
       vehicleCapacity: 50,
       allocatedCount: 47,
-      driverName: 'Muhammad Tariq',
-      driverPhone: '0300-4567890',
+      driverName: 'Demo Driver 01',
+      driverPhone: '0300-0000001',
       campusName: 'Boys Campus',
       stops: [
         {
           id: 'st-1',
           stopOrder: 1,
-          stopName: 'RA Bazar Gate & Shell Pump',
-          stopNameUrdu: 'آر اے بازار گیٹ',
-          landmark: 'Shell Petrol Pump',
+          stopName: 'Demo Stop 01',
+          stopNameUrdu: 'ڈیمو اسٹاپ ۰۱',
+          landmark: 'Demo Fuel Station',
           morningPickupTime: '06:40 AM',
           afternoonDropoffTime: '02:25 PM',
           monthlyFarePaisa: 250000,
@@ -176,9 +176,9 @@ export default function TransportPage() {
         {
           id: 'st-2',
           stopOrder: 2,
-          stopName: 'Saddar Gol Chakkar',
-          stopNameUrdu: 'صدر گول چکر',
-          landmark: 'Askari Bank Roundabout',
+          stopName: 'Demo Stop 02',
+          stopNameUrdu: 'ڈیمو اسٹاپ ۰۲',
+          landmark: 'Demo Roundabout',
           morningPickupTime: '06:55 AM',
           afternoonDropoffTime: '02:10 PM',
           monthlyFarePaisa: 300000,
@@ -186,9 +186,9 @@ export default function TransportPage() {
         {
           id: 'st-3',
           stopOrder: 3,
-          stopName: 'Garrison Officers Mess Chowk',
-          stopNameUrdu: 'گاریسن آفیسرز میس',
-          landmark: 'Mall Road Crossing',
+          stopName: 'Demo Stop 03',
+          stopNameUrdu: 'ڈیمو اسٹاپ ۰۳',
+          landmark: 'Demo Square',
           morningPickupTime: '07:10 AM',
           afternoonDropoffTime: '01:55 PM',
           monthlyFarePaisa: 350000,
@@ -196,8 +196,8 @@ export default function TransportPage() {
         {
           id: 'st-4',
           stopOrder: 4,
-          stopName: 'LCPHS Boys Campus Nishat Colony',
-          stopNameUrdu: 'لاہور کینٹ پبلک سکول',
+          stopName: 'Demo Boys Campus Stop',
+          stopNameUrdu: 'ڈیمو سکول',
           landmark: 'Main Gate Arrival',
           morningPickupTime: '07:30 AM',
           afternoonDropoffTime: '01:35 PM',
@@ -208,21 +208,21 @@ export default function TransportPage() {
     {
       id: 'rt-102',
       routeCode: 'ROUTE-102',
-      routeName: 'Askari 10 — Cavalry Ground Ring',
-      vehicleRegNo: 'LEC-26-3456',
+      routeName: 'Demo Route 02',
+      vehicleRegNo: 'DEMO-BUS-02',
       vehicleModel: 'Toyota Coaster 29-Seater',
       vehicleCapacity: 29,
       allocatedCount: 26,
-      driverName: 'Rashid Mahmood',
-      driverPhone: '0301-8877665',
+      driverName: 'Demo Driver 02',
+      driverPhone: '0301-0000002',
       campusName: 'Girls Campus',
       stops: [
         {
           id: 'st-201',
           stopOrder: 1,
-          stopName: 'Askari 10 Sector A Commercial',
-          stopNameUrdu: 'عسکری 10 کمرشل',
-          landmark: 'Sector A Mosque',
+          stopName: 'Demo Stop 04',
+          stopNameUrdu: 'ڈیمو اسٹاپ ۰۴',
+          landmark: 'Demo Commercial Mosque',
           morningPickupTime: '06:45 AM',
           afternoonDropoffTime: '02:20 PM',
           monthlyFarePaisa: 350000,
@@ -230,9 +230,9 @@ export default function TransportPage() {
         {
           id: 'st-202',
           stopOrder: 2,
-          stopName: 'Cavalry Ground Market',
-          stopNameUrdu: 'کیولری گراؤنڈ مارکیٹ',
-          landmark: 'Shaheen Chemist',
+          stopName: 'Demo Stop 05',
+          stopNameUrdu: 'ڈیمو اسٹاپ ۰۵',
+          landmark: 'Demo Center',
           morningPickupTime: '07:05 AM',
           afternoonDropoffTime: '02:00 PM',
           monthlyFarePaisa: 400000,
@@ -240,8 +240,8 @@ export default function TransportPage() {
         {
           id: 'st-203',
           stopOrder: 3,
-          stopName: 'LCPHS Girls Campus Nishat Colony',
-          stopNameUrdu: 'لاہور کینٹ پبلک سکول (گرلز)',
+          stopName: 'Demo Girls Campus Stop',
+          stopNameUrdu: 'ڈیمو سکول گرلز',
           landmark: 'Gate 2 Arrival',
           morningPickupTime: '07:25 AM',
           afternoonDropoffTime: '01:40 PM',
@@ -255,70 +255,70 @@ export default function TransportPage() {
   const [busPasses, setBusPasses] = useState<BusPassItem[]>([
     {
       id: 'bp-1',
-      passNumber: 'BP-RT101-2026-001',
-      studentName: 'Ahmed Raza',
-      admissionNo: 'LCPHS-2026-001',
+      passNumber: 'BP-DEMO-001',
+      studentName: 'Demo Student 01',
+      admissionNo: 'DEMO-2026-001',
       familyCode: 'FAM-001',
       classGrade: 'Grade 10-A (Science)',
       campusName: 'Boys Campus',
       routeCode: 'ROUTE-101',
-      routeName: 'Saddar Cantt Express',
-      stopName: 'RA Bazar Gate & Shell Pump',
+      routeName: 'Demo Route 01',
+      stopName: 'Demo Stop 01',
       morningPickupTime: '06:40 AM',
       afternoonDropoffTime: '02:25 PM',
-      vehicleRegNo: 'LEA-26-8910',
-      driverName: 'Muhammad Tariq',
-      driverPhone: '0300-4567890',
-      conductorName: 'Kaneez Bibi (Ayah)',
+      vehicleRegNo: 'DEMO-BUS-01',
+      driverName: 'Demo Driver 01',
+      driverPhone: '0300-0000001',
+      conductorName: 'Demo Conductor 01',
       monthlyFarePKR: 'Rs. 2,500',
       validUntil: '2026-12-31',
-      emergencyContact: '0300-1122334 (Father)',
+      emergencyContact: '0300-0000007 (Father)',
       status: 'ACTIVE',
       boardedToday: true,
     },
     {
       id: 'bp-2',
-      passNumber: 'BP-RT101-2026-002',
-      studentName: 'Zainab Fatima',
-      admissionNo: 'LCPHS-2026-002',
+      passNumber: 'BP-DEMO-002',
+      studentName: 'Demo Student 02',
+      admissionNo: 'DEMO-2026-002',
       familyCode: 'FAM-002',
       classGrade: 'Grade 9-B (Computer)',
       campusName: 'Girls Campus',
       routeCode: 'ROUTE-102',
-      routeName: 'Askari 10 — Cavalry Ring',
-      stopName: 'Askari 10 Sector A Commercial',
+      routeName: 'Demo Route 02',
+      stopName: 'Demo Stop 04',
       morningPickupTime: '06:45 AM',
       afternoonDropoffTime: '02:20 PM',
-      vehicleRegNo: 'LEC-26-3456',
-      driverName: 'Rashid Mahmood',
-      driverPhone: '0301-8877665',
-      conductorName: 'Nasreen Akhtar (Ayah)',
+      vehicleRegNo: 'DEMO-BUS-02',
+      driverName: 'Demo Driver 02',
+      driverPhone: '0301-0000002',
+      conductorName: 'Demo Conductor 03',
       monthlyFarePKR: 'Rs. 3,500',
       validUntil: '2026-12-31',
-      emergencyContact: '0301-4455667 (Mother)',
+      emergencyContact: '0301-0000008 (Mother)',
       status: 'ACTIVE',
       boardedToday: true,
     },
     {
       id: 'bp-3',
-      passNumber: 'BP-RT101-2026-003',
-      studentName: 'Hamza Ali',
-      admissionNo: 'LCPHS-2026-003',
+      passNumber: 'BP-DEMO-003',
+      studentName: 'Demo Student 03',
+      admissionNo: 'DEMO-2026-003',
       familyCode: 'FAM-003',
       classGrade: 'Grade 10-A (Science)',
       campusName: 'Boys Campus',
       routeCode: 'ROUTE-101',
-      routeName: 'Saddar Cantt Express',
-      stopName: 'Saddar Gol Chakkar',
+      routeName: 'Demo Route 01',
+      stopName: 'Demo Stop 02',
       morningPickupTime: '06:55 AM',
       afternoonDropoffTime: '02:10 PM',
-      vehicleRegNo: 'LEA-26-8910',
-      driverName: 'Muhammad Tariq',
-      driverPhone: '0300-4567890',
-      conductorName: 'Kaneez Bibi (Ayah)',
+      vehicleRegNo: 'DEMO-BUS-01',
+      driverName: 'Demo Driver 01',
+      driverPhone: '0300-0000001',
+      conductorName: 'Demo Conductor 01',
       monthlyFarePKR: 'Rs. 3,000',
       validUntil: '2026-12-31',
-      emergencyContact: '0322-9988776 (Father)',
+      emergencyContact: '0322-0000009 (Father)',
       status: 'ACTIVE',
       boardedToday: false,
     },
@@ -328,21 +328,21 @@ export default function TransportPage() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>([
     {
       id: 'exp-1',
-      vehicleRegNo: 'LEA-26-8910',
+      vehicleRegNo: 'DEMO-BUS-01',
       expenseType: 'FUEL',
       amountPaisa: 1850000,
       amountPKR: 'Rs. 18,500',
       odometerKm: 48620,
       liters: 65,
-      receiptNo: 'PSO-SAD-9081',
+      receiptNo: 'DEMO-FUEL-01',
       date: '2026-11-20',
-      notes: 'Full diesel tank 65L at PSO Saddar Cantt Pump',
-      journalRef: 'FLEET-EXP:PSO-SAD-9081',
+      notes: 'Full diesel tank 65L at Demo Fuel Station',
+      journalRef: 'FLEET-EXP:DEMO-FUEL-01',
       isPosted: true,
     },
     {
       id: 'exp-2',
-      vehicleRegNo: 'LEC-26-3456',
+      vehicleRegNo: 'DEMO-BUS-02',
       expenseType: 'MAINTENANCE',
       amountPaisa: 1250000,
       amountPKR: 'Rs. 12,500',
@@ -355,14 +355,14 @@ export default function TransportPage() {
     },
     {
       id: 'exp-3',
-      vehicleRegNo: 'LEG-26-7812',
+      vehicleRegNo: 'DEMO-BUS-03',
       expenseType: 'FITNESS_FEE',
       amountPaisa: 320000,
       amountPKR: 'Rs. 3,200',
       odometerKm: 18450,
       receiptNo: 'FIT-PUNJAB-99',
       date: '2026-11-18',
-      notes: 'Motor Vehicle Examiner (MVE) Lahore Cantt Inspection Fee',
+      notes: 'Demo Vehicle Inspection Fee',
       journalRef: 'FLEET-EXP:FIT-PUNJAB-99',
       isPosted: true,
     },
@@ -388,12 +388,12 @@ export default function TransportPage() {
   const [issueContact, setIssueContact] = useState('');
 
   // Log expense modal state
-  const [expVehicle, setExpVehicle] = useState('LEA-26-8910');
+  const [expVehicle, setExpVehicle] = useState('DEMO-BUS-01');
   const [expType, setExpType] = useState<'FUEL' | 'MAINTENANCE' | 'TYRE' | 'FITNESS_FEE'>('FUEL');
   const [expAmountPKR, setExpAmountPKR] = useState(15000);
   const [expLiters, setExpLiters] = useState(55);
   const [expOdo, setExpOdo] = useState(48750);
-  const [expReceipt, setExpReceipt] = useState('PSO-OCT-7711');
+  const [expReceipt, setExpReceipt] = useState('DEMO-FUEL-02');
   const [expNotes, setExpNotes] = useState('Routine diesel refill');
 
   const handleRegisterVehicle = (e: React.FormEvent) => {
@@ -409,7 +409,7 @@ export default function TransportPage() {
       allocatedStudentsCount: 0,
       driverName: newDriverName || 'Designated Driver',
       driverPhone: newDriverPhone || '0300-0000000',
-      driverCnic: newDriverCnic || '35201-0000000-0',
+      driverCnic: newDriverCnic || '00000-0000000-0',
       conductorName: newConductor || undefined,
       fitnessExpiry: '2027-11-30',
       odometerKm: 5000,
@@ -446,13 +446,13 @@ export default function TransportPage() {
       stopName: issueStop,
       morningPickupTime: '06:50 AM',
       afternoonDropoffTime: '02:15 PM',
-      vehicleRegNo: selectedRouteObj?.vehicleRegNo || 'LEA-26-8910',
+      vehicleRegNo: selectedRouteObj?.vehicleRegNo || 'DEMO-BUS-01',
       driverName: selectedRouteObj?.driverName || 'Designated Driver',
-      driverPhone: selectedRouteObj?.driverPhone || '0300-1234567',
+      driverPhone: selectedRouteObj?.driverPhone || '0300-0000001',
       conductorName: 'Designated Ayah / Conductor',
       monthlyFarePKR: 'Rs. 3,000',
       validUntil: '2026-12-31',
-      emergencyContact: issueContact || '0300-1122334',
+      emergencyContact: issueContact || '0300-0000007',
       status: 'ACTIVE',
       boardedToday: false,
     };
@@ -528,7 +528,7 @@ export default function TransportPage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Lahore Cantt Public High School (LCPHS) • Isuzu 50-Seaters, Toyota Coasters & Hiace Fleet
+                DEMO SCHOOL • Isuzu 50-Seaters, Toyota Coasters & Hiace Fleet
               </p>
             </div>
           </div>
@@ -1091,7 +1091,7 @@ export default function TransportPage() {
       {selectedPass && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-            {/* Header with Cantt Emblem */}
+            {/* Header with School Emblem */}
             <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 text-white p-5 text-center relative">
               <button
                 onClick={() => setSelectedPass(null)}
@@ -1100,7 +1100,7 @@ export default function TransportPage() {
                 ✕
               </button>
               <div className="text-[11px] font-semibold tracking-wider text-indigo-200 uppercase">
-                Lahore Cantt Public High School (LCPHS)
+                DEMO SCHOOL
               </div>
               <h2 className="text-base font-bold mt-0.5">Official Student Transport Pass</h2>
               <div className="text-xs text-indigo-300 font-mono mt-0.5">{selectedPass.passNumber}</div>
@@ -1219,7 +1219,7 @@ export default function TransportPage() {
                 <label className="block font-semibold text-slate-700 mb-1">Registration #</label>
                 <input
                   type="text"
-                  placeholder="e.g. LEA-26-9900"
+                  placeholder="e.g. DEMO-BUS-04"
                   value={newRegNo}
                   onChange={(e) => setNewRegNo(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg uppercase font-mono"
@@ -1271,7 +1271,7 @@ export default function TransportPage() {
                   <label className="block font-semibold text-slate-700 mb-1">Driver Name</label>
                   <input
                     type="text"
-                    placeholder="Muhammad Tariq"
+                    placeholder="Demo Driver 01"
                     value={newDriverName}
                     onChange={(e) => setNewDriverName(e.target.value)}
                     className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
@@ -1282,7 +1282,7 @@ export default function TransportPage() {
                   <label className="block font-semibold text-slate-700 mb-1">Driver Phone</label>
                   <input
                     type="text"
-                    placeholder="0300-1234567"
+                    placeholder="0300-0000001"
                     value={newDriverPhone}
                     onChange={(e) => setNewDriverPhone(e.target.value)}
                     className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
@@ -1296,7 +1296,7 @@ export default function TransportPage() {
                   <label className="block font-semibold text-slate-700 mb-1">Driver CNIC</label>
                   <input
                     type="text"
-                    placeholder="35201-1234567-1"
+                    placeholder="00000-0000000-1"
                     value={newDriverCnic}
                     onChange={(e) => setNewDriverCnic(e.target.value)}
                     className="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono"
@@ -1307,7 +1307,7 @@ export default function TransportPage() {
                   <label className="block font-semibold text-slate-700 mb-1">Ayah / Attendant</label>
                   <input
                     type="text"
-                    placeholder="Kaneez Bibi"
+                    placeholder="Demo Conductor 01"
                     value={newConductor}
                     onChange={(e) => setNewConductor(e.target.value)}
                     className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
@@ -1322,8 +1322,8 @@ export default function TransportPage() {
                   onChange={(e) => setNewCampus(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 >
-                  <option value="Boys Campus">Boys Campus (Nishat Colony)</option>
-                  <option value="Girls Campus">Girls Campus (Nishat Colony)</option>
+                  <option value="Boys Campus">Boys Campus</option>
+                  <option value="Girls Campus">Girls Campus</option>
                 </select>
               </div>
 
@@ -1361,7 +1361,7 @@ export default function TransportPage() {
                 <label className="block font-semibold text-slate-700 mb-1">Student Full Name</label>
                 <input
                   type="text"
-                  placeholder="e.g. Usman Ali"
+                  placeholder="e.g. Demo Student 04"
                   value={issueStudentName}
                   onChange={(e) => setIssueStudentName(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
@@ -1374,7 +1374,7 @@ export default function TransportPage() {
                   <label className="block font-semibold text-slate-700 mb-1">Admission #</label>
                   <input
                     type="text"
-                    placeholder="LCPHS-2026-045"
+                    placeholder="DEMO-2026-045"
                     value={issueAdmNo}
                     onChange={(e) => setIssueAdmNo(e.target.value)}
                     className="w-full px-3 py-1.5 border border-slate-300 rounded-lg uppercase font-mono"
@@ -1418,10 +1418,10 @@ export default function TransportPage() {
                   onChange={(e) => setIssueStop(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 >
-                  <option value="RA Bazar Gate & Shell Pump">RA Bazar Gate & Shell Pump (Rs. 2,500)</option>
-                  <option value="Saddar Gol Chakkar">Saddar Gol Chakkar (Rs. 3,000)</option>
-                  <option value="Askari 10 Sector A Commercial">Askari 10 Sector A Commercial (Rs. 3,500)</option>
-                  <option value="Cavalry Ground Market">Cavalry Ground Market (Rs. 4,000)</option>
+                  <option value="Demo Stop 01">Demo Stop 01 (Rs. 2,500)</option>
+                  <option value="Demo Stop 02">Demo Stop 02 (Rs. 3,000)</option>
+                  <option value="Demo Stop 04">Demo Stop 04 (Rs. 3,500)</option>
+                  <option value="Demo Stop 05">Demo Stop 05 (Rs. 4,000)</option>
                 </select>
               </div>
 
@@ -1429,7 +1429,7 @@ export default function TransportPage() {
                 <label className="block font-semibold text-slate-700 mb-1">Emergency Guardian Contact</label>
                 <input
                   type="text"
-                  placeholder="0300-1234567 (Father)"
+                  placeholder="0300-0000007 (Father)"
                   value={issueContact}
                   onChange={(e) => setIssueContact(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
@@ -1553,7 +1553,7 @@ export default function TransportPage() {
                 <label className="block font-semibold text-slate-700 mb-1">Vendor / Slip Notes</label>
                 <input
                   type="text"
-                  placeholder="e.g. PSO Saddar Cantt Pump Slip"
+                  placeholder="e.g. Demo Fuel Pump Slip"
                   value={expNotes}
                   onChange={(e) => setExpNotes(e.target.value)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"

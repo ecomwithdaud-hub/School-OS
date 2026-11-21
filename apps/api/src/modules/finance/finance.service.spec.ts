@@ -57,7 +57,7 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
 
   const accountsUser: UserContext = {
     userId: 'acc-user-uuid',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.ACCOUNTS_OFFICER,
@@ -72,18 +72,18 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
         {
           id: 'student-boys-1',
           admissionNo: 'B-101',
-          fullName: 'Hamza Tariq',
+          fullName: 'Demo Student 01',
           dateOfBirth: new Date('2011-05-10'),
-          familyId: 'family-tariq-uuid',
+          familyId: 'family-demo-uuid',
           campusId: 'campus-boys-uuid',
           enrollment: { section: { gradeTier: 'G9' } },
         },
         {
           id: 'student-girls-2',
           admissionNo: 'G-102',
-          fullName: 'Fatima Tariq',
+          fullName: 'Demo Student 02',
           dateOfBirth: new Date('2013-08-20'),
-          familyId: 'family-tariq-uuid',
+          familyId: 'family-demo-uuid',
           campusId: 'campus-girls-uuid',
           enrollment: { section: { gradeTier: 'G7' } },
         },
@@ -135,11 +135,11 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
           student: {
             id: 'student-101',
             admissionNo: 'B-101',
-            fullName: 'Hamza Tariq',
+            fullName: 'Demo Student 01',
             family: {
               familyCode: 'FAM-001',
               guardians: [
-                { relation: 'FATHER', user: { fullName: 'Tariq Mehmood' } },
+                { relation: 'FATHER', user: { fullName: 'Demo Guardian 01' } },
               ],
             },
             enrollments: [
@@ -165,8 +165,8 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
       expect(doc.copies).toEqual(['BANK_COPY', 'SCHOOL_COPY', 'PARENT_COPY']);
       expect(doc.bankDetails.bankName).toContain('DEMO BANK LTD');
       expect(doc.bankDetails.branchName).toContain('Demo Cantonment Branch');
-      expect(doc.studentDetails.studentName).toBe('Hamza Tariq');
-      expect(doc.studentDetails.fatherName).toBe('Tariq Mehmood');
+      expect(doc.studentDetails.studentName).toBe('Demo Student 01');
+      expect(doc.studentDetails.fatherName).toBe('Demo Guardian 01');
       expect(doc.studentDetails.familyCode).toBe('FAM-001');
       expect(doc.payableBeforeDueDatePaisa).toBe(650000);
       expect(doc.payableAfterDueDatePaisa).toBe(680000); // 650000 + 30000 late fee
@@ -181,7 +181,7 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
     it('processes cash payment, marks challan PAID, and posts balanced cash journal entry', async () => {
       prismaMock.challan.findUnique.mockResolvedValue({
         id: 'challan-101',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         campusId: 'campus-boys-uuid',
         challanNo: 'CH-2026-11-B-101',
         totalAmountPaisa: BigInt(650000),
@@ -190,7 +190,7 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
         student: {
           id: 'student-101',
           admissionNo: 'B-101',
-          fullName: 'Hamza Tariq',
+          fullName: 'Demo Student 01',
           family: { familyCode: 'FAM-001' },
         },
         payments: [],
@@ -221,15 +221,15 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
       const voucher = await service.processCashDeskPayment(accountsUser, {
         challanId: 'challan-101',
         amountPaisa: 650000,
-        collectedByStaff: 'Tariq Cashier',
+        collectedByStaff: 'Demo Cashier 01',
         receiptNotes: 'Paid at window counter',
       });
 
       expect(voucher.challanNo).toBe('CH-2026-11-B-101');
-      expect(voucher.studentName).toBe('Hamza Tariq');
+      expect(voucher.studentName).toBe('Demo Student 01');
       expect(voucher.amountPaisa).toBe(650000);
       expect(voucher.amountInWords).toBe('Rupees Six Thousand Five Hundred Only');
-      expect(voucher.cashierName).toBe('Tariq Cashier');
+      expect(voucher.cashierName).toBe('Demo Cashier 01');
 
       // Verify Challan marked PAID
       expect(prismaMock.challan.update).toHaveBeenCalledWith({
@@ -241,14 +241,14 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
       expect(prismaMock.journalEntry.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            schoolId: 'school-uuid-lcphs',
+            schoolId: 'school-uuid-demo',
             lines: {
               create: [
                 {
                   accountId: 'acc-cash-1010',
                   debitPaisa: BigInt(650000),
                   creditPaisa: BigInt(0),
-                  memo: expect.stringContaining('Tariq Cashier'),
+                  memo: expect.stringContaining('Demo Cashier 01'),
                 },
                 {
                   accountId: 'acc-receivable-1200',
@@ -268,7 +268,7 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
     it('submits payment receipt proof and creates outbox notification', async () => {
       prismaMock.challan.findUnique.mockResolvedValue({
         id: 'challan-101',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         challanNo: 'CH-2026-11-B-101',
       });
 
@@ -310,7 +310,7 @@ describe('FinanceService & Challan Engine (Sprint 11)', () => {
         status: 'PENDING_VERIFY',
         challan: {
           id: 'challan-101',
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           campusId: 'campus-boys-uuid',
           challanNo: 'CH-2026-11-B-101',
           totalAmountPaisa: BigInt(650000),

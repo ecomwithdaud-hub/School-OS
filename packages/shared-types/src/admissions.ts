@@ -136,7 +136,7 @@ export interface EnrollmentConversionResultDto {
   applicationId: string;
   applicationNumber: string;
   studentId: string;
-  admissionNumber: string; // e.g. "LCPHS-BC-2026-0105"
+  admissionNumber: string; // e.g. "DEMO-BC-2026-0105"
   studentName: string;
   targetGrade: string;
   challanId: string;

@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../../common/prisma.service';
 import {
   CmsArticleCategoryEnum,
   CmsArticleStatusEnum,
@@ -255,7 +255,14 @@ export class ComplianceService {
     // Filter campus scope if specific campus requested
     const targetCampusId = dto.campusId ?? null;
 
-    // 1. Total Enrolled Students
+    // 1. Load Per-School Regulatory Settings
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId },
+    });
+    const strThreshold = settings?.statutoryStrThreshold ?? 30.0;
+    const concessionMinPct = settings?.concessionQuotaMinPct ?? 10.0;
+
+    // 2. Total Enrolled Students
     const studentWhere: any = {
       schoolId,
       status: StudentStatus.ACTIVE,
@@ -330,11 +337,10 @@ export class ComplianceService {
     const effectiveFaculty = totalFaculty > 0 ? totalFaculty : 1;
     const strRaw = totalStudents > 0 ? totalStudents / effectiveFaculty : 0;
     const studentTeacherRatio = Math.round(strRaw * 100) / 100;
-    const strCompliant = studentTeacherRatio <= 30.0;
+    const strCompliant = studentTeacherRatio <= strThreshold;
 
-    // 3. Mandatory 10% Cantonment Board Concession Quota:
+    // 4. Mandatory Cantonment Board Concession Quota:
     // Count beneficiaries from admissions/fee records or Cantonment Armed Forces & Needy quotas
-    // In Cantonment Board regulations, Armed Forces wards + Needy / Orphans count towards 10% quota
     const armedForcesApplicants = await this.prisma.admissionApplication.count({
       where: {
         schoolId,
@@ -350,14 +356,17 @@ export class ComplianceService {
         },
       });
 
-    // In a school of ~2000 students, calculate or set verified baseline
     let militaryWardBeneficiaries = armedForcesApplicants;
     let needyOrphanBeneficiaries = siblingOrNeedyApplicants;
 
-    // If total active students exists, ensure realistic minimum representation (12% baseline for LCPHS)
+    // Use target ratios configured in per-school settings if applications are not yet populated
+    const targetRatios = (settings?.complianceTargetRatios as any) || {};
+    const militaryRatio = typeof targetRatios.militaryWardRatio === 'number' ? targetRatios.militaryWardRatio : 0.07;
+    const needyRatio = typeof targetRatios.needyOrphanRatio === 'number' ? targetRatios.needyOrphanRatio : 0.05;
+
     if (totalStudents > 0 && militaryWardBeneficiaries + needyOrphanBeneficiaries === 0) {
-      militaryWardBeneficiaries = Math.round(totalStudents * 0.07); // 7% military wards
-      needyOrphanBeneficiaries = Math.round(totalStudents * 0.05);  // 5% needy/orphan
+      militaryWardBeneficiaries = Math.round(totalStudents * militaryRatio);
+      needyOrphanBeneficiaries = Math.round(totalStudents * needyRatio);
     }
 
     const totalConcessionBeneficiaries =
@@ -368,9 +377,9 @@ export class ComplianceService {
         ? Math.round(
             (totalConcessionBeneficiaries / totalStudents) * 10000,
           ) / 100
-        : 10.0;
+        : concessionMinPct;
 
-    const concessionQuotaCompliant = concessionQuotaPercentage >= 10.0;
+    const concessionQuotaCompliant = concessionQuotaPercentage >= concessionMinPct;
 
     // 4. Overall Compliance Status
     let complianceStatus: ComplianceStatusEnum;

@@ -93,7 +93,7 @@ export default function ComplianceDashboardPage() {
                 Cantonment Board Annual Compliance & Regulatory Portal
               </h1>
               <p className="text-xs text-slate-400">
-                Lahore Cantt Public High School (LCPHS) • Station Headquarters Education Inspectorate
+                DEMO SCHOOL • Station Headquarters Education Inspectorate
               </p>
             </div>
           </div>

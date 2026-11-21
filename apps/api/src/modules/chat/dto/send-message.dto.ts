@@ -8,6 +8,6 @@ export class SendMessageDto {
   @ApiProperty({ example: 'TEXT', enum: ['TEXT', 'IMAGE', 'DOCUMENT', 'SYSTEM_NOTICE'], default: 'TEXT' })
   messageType: MessageType = 'TEXT';
 
-  @ApiProperty({ example: 'https://storage.lcphs.edu.pk/files/lab-schedule.pdf', required: false })
+  @ApiProperty({ example: 'https://storage.demo.test/files/lab-schedule.pdf', required: false })
   mediaUrl?: string;
 }

@@ -141,8 +141,8 @@ export default function RulesBuilderPage() {
     sampleStudentImpacts: [
       {
         studentId: 's-101',
-        admissionNo: 'LCPHS-2026-0042',
-        fullName: 'Muhammad Ahmad',
+        admissionNo: 'DEMO-2026-0042',
+        fullName: 'Demo Student 01',
         gradeTier: 'G9',
         campusName: 'Boys Campus',
         originalAmountPaisa: 400000,
@@ -152,8 +152,8 @@ export default function RulesBuilderPage() {
       },
       {
         studentId: 's-102',
-        admissionNo: 'LCPHS-2026-0118',
-        fullName: 'Fatima Zahra',
+        admissionNo: 'DEMO-2026-0118',
+        fullName: 'Demo Student 02',
         gradeTier: 'G7',
         campusName: 'Girls Campus',
         originalAmountPaisa: 400000,
@@ -163,8 +163,8 @@ export default function RulesBuilderPage() {
       },
       {
         studentId: 's-103',
-        admissionNo: 'LCPHS-2026-0294',
-        fullName: 'Hassan Raza',
+        admissionNo: 'DEMO-2026-0294',
+        fullName: 'Demo Student 03',
         gradeTier: 'NURSERY',
         campusName: 'Boys Campus',
         originalAmountPaisa: 350000,
@@ -174,8 +174,8 @@ export default function RulesBuilderPage() {
       },
       {
         studentId: 's-104',
-        admissionNo: 'LCPHS-2026-0412',
-        fullName: 'Zainab Bibi',
+        admissionNo: 'DEMO-2026-0412',
+        fullName: 'Demo Student 04',
         gradeTier: 'G4',
         campusName: 'Girls Campus',
         originalAmountPaisa: 350000,
@@ -338,7 +338,7 @@ export default function RulesBuilderPage() {
             >
               {lang === 'en' ? 'اردو (Urdu)' : 'English'}
             </button>
-            <span className="text-xs text-slate-500 font-mono">LCPHS Cantonment</span>
+            <span className="text-xs text-slate-500 font-mono">DEMO SCHOOL</span>
           </div>
         </div>
       </header>
@@ -406,7 +406,7 @@ export default function RulesBuilderPage() {
                 }
                 className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition"
               >
-                🏫 Standard LCPHS Pack
+                🏫 Standard Rules Pack
               </button>
               <button
                 onClick={() =>
@@ -561,7 +561,7 @@ export default function RulesBuilderPage() {
                 </span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Simulates financial realization across Lahore Cantt High School cohorts before approval.
+                Simulates financial realization across cohorts before approval.
               </p>
             </div>
 

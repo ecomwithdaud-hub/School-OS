@@ -40,11 +40,11 @@ export default function App() {
 
   // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
-    { id: '1', rollNo: '01', name: 'Ahmad Raza', status: 'PRESENT' },
-    { id: '2', rollNo: '02', name: 'Bilal Tariq', status: 'PRESENT' },
-    { id: '3', rollNo: '03', name: 'Hamza Farooq', status: 'PRESENT' },
-    { id: '4', rollNo: '04', name: 'Daniyal Khan', status: 'PRESENT' },
-    { id: '5', rollNo: '05', name: 'Usman Ali', status: 'PRESENT' },
+    { id: '1', rollNo: '01', name: 'Demo Student 01', status: 'PRESENT' },
+    { id: '2', rollNo: '02', name: 'Demo Student 02', status: 'PRESENT' },
+    { id: '3', rollNo: '03', name: 'Demo Student 03', status: 'PRESENT' },
+    { id: '4', rollNo: '04', name: 'Demo Student 04', status: 'PRESENT' },
+    { id: '5', rollNo: '05', name: 'Demo Student 05', status: 'PRESENT' },
   ]);
 
   // Chat state
@@ -53,7 +53,7 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessageItem[]>([
     {
       id: 'm1',
-      sender: 'Mian Tariq (Class Teacher)',
+      sender: 'Demo Teacher 01',
       role: 'TEACHER',
       text: 'Assalam-o-Alaikum parents. Homework for Science & Math has been assigned for tomorrow.',
       time: '08:45 AM',
@@ -68,7 +68,7 @@ export default function App() {
     },
     {
       id: 'm3',
-      sender: 'Mian Tariq (Class Teacher)',
+      sender: 'Demo Teacher 01',
       role: 'TEACHER',
       text: 'Tomorrow is sports kit day for Grade 9. Please ensure standard uniform.',
       time: '11:15 AM',
@@ -137,9 +137,9 @@ export default function App() {
       id: `m-${Date.now()}`,
       sender:
         activeRole === Role.TEACHER
-          ? 'Mian Tariq (Teacher)'
+          ? 'Demo Teacher 01'
           : activeRole === Role.PARENT
-          ? 'Tariq Ali (Father of Zain)'
+          ? 'Demo Parent 01'
           : 'Campus Admin',
       role: activeRole === Role.TEACHER ? 'TEACHER' : 'PARENT',
       text: chatInput.trim(),
@@ -154,26 +154,26 @@ export default function App() {
     if (!passInput.trim()) {
       // Load sample
       setScannedPass({
-        code: 'LCPHS-GP-98A1B2',
-        studentName: 'Zain Ali Tariq',
-        admissionNo: 'LCPHS-B-101',
+        code: 'DEMO-GP-98A1B2',
+        studentName: 'Demo Student 01',
+        admissionNo: 'DEMO-B-101',
         gradeSection: 'Grade 9 - A',
-        pickupName: 'Tariq Ali',
+        pickupName: 'Demo Parent 01',
         relation: 'Father',
-        cnic: '35201-1234567-1',
+        cnic: '00000-0000000-1',
       });
       return;
     }
 
     if (passInput.trim().toUpperCase().includes('98A1B2')) {
       setScannedPass({
-        code: 'LCPHS-GP-98A1B2',
-        studentName: 'Zain Ali Tariq',
-        admissionNo: 'LCPHS-B-101',
+        code: 'DEMO-GP-98A1B2',
+        studentName: 'Demo Student 01',
+        admissionNo: 'DEMO-B-101',
         gradeSection: 'Grade 9 - A',
-        pickupName: 'Tariq Ali',
+        pickupName: 'Demo Parent 01',
         relation: 'Father',
-        cnic: '35201-1234567-1',
+        cnic: '00000-0000000-1',
       });
     } else {
       Alert.alert('Scan Result', `Pass code "${passInput}" not found or expired.`);
@@ -205,7 +205,7 @@ export default function App() {
       <View style={styles.topBar}>
         <View>
           <Text style={styles.appName}>School OS</Text>
-          <Text style={styles.subName}>LCPHS — Boys Campus</Text>
+          <Text style={styles.subName}>DEMO SCHOOL — Boys Campus</Text>
         </View>
         <TouchableOpacity
           onPress={() => setIsOffline(!isOffline)}
@@ -457,7 +457,7 @@ export default function App() {
               activeTab === 'COMPLIANCE' && styles.activeWorkspaceTabText,
             ]}
           >
-            🏛️ Portal & Cantt
+            🏛️ Portal & School
           </Text>
         </TouchableOpacity>
       </View>
@@ -617,13 +617,13 @@ export default function App() {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Gate Mode: Scan / Verify Pass</Text>
             <Text style={styles.sectionSubtitle}>
-              LCPHS Main Entrance • Verify guardian identity against student record
+              Main Entrance • Verify guardian identity against student record
             </Text>
 
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               <TextInput
                 style={[styles.textInput, { flex: 1 }]}
-                placeholder="Scan or enter code (e.g. LCPHS-GP-98A1B2)"
+                placeholder="Scan or enter code (e.g. DEMO-GP-98A1B2)"
                 placeholderTextColor="#94a3b8"
                 value={passInput}
                 onChangeText={setPassInput}
@@ -638,11 +638,11 @@ export default function App() {
             </View>
 
             <TouchableOpacity
-              onPress={() => setPassInput('LCPHS-GP-98A1B2')}
+              onPress={() => setPassInput('DEMO-GP-98A1B2')}
               style={{ marginTop: 8 }}
             >
               <Text style={{ fontSize: 11, color: '#4f46e5', fontWeight: '600' }}>
-                ⚡ Auto-fill sample pass: LCPHS-GP-98A1B2
+                ⚡ Auto-fill sample pass: DEMO-GP-98A1B2
               </Text>
             </TouchableOpacity>
           </View>
@@ -743,7 +743,7 @@ export default function App() {
             <View style={styles.sectionHeaderRow}>
               <View>
                 <Text style={styles.sectionTitle}>AI Fee Rules & Exceptions</Text>
-                <Text style={styles.sectionSubtitle}>LCPHS Institutional Policy Engine</Text>
+                <Text style={styles.sectionSubtitle}>Institutional Policy Engine</Text>
               </View>
               <View style={[styles.draftBadge, { backgroundColor: '#dcfce7' }]}>
                 <Text style={[styles.draftText, { color: '#166534' }]}>🔒 Sealed (SHA-256)</Text>
@@ -828,8 +828,8 @@ export default function App() {
             <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#64748b' }}>FIRST TERM RESULT 2026</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
               <View>
-                <Text style={{ fontSize: 18, fontWeight: '900', color: '#0f172a' }}>Muhammad Ahmad</Text>
-                <Text style={{ fontSize: 12, color: '#64748b' }}>Roll No: LCPHS-0042 • Section Rank: 1st</Text>
+                <Text style={{ fontSize: 18, fontWeight: '900', color: '#0f172a' }}>Demo Student 01</Text>
+                <Text style={{ fontSize: 12, color: '#64748b' }}>Roll No: DEMO-0042 • Section Rank: 1st</Text>
               </View>
               <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}>
                 <Text style={{ fontSize: 18, fontWeight: '900', color: '#166534' }}>A+ (88%)</Text>
@@ -882,8 +882,8 @@ export default function App() {
             </View>
 
             <View style={{ marginTop: 10, gap: 4 }}>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#0f172a' }}>Hamza Tariq (Grade 9-A)</Text>
-              <Text style={{ fontSize: 12, color: '#64748b' }}>Father: Tariq Mehmood • Family: FAM-001</Text>
+              <Text style={{ fontSize: 16, fontWeight: '900', color: '#0f172a' }}>Demo Student 01 (Grade 9-A)</Text>
+              <Text style={{ fontSize: 12, color: '#64748b' }}>Father: Demo Parent 01 • Family: FAM-001</Text>
               <Text style={{ fontSize: 11, color: '#059669', marginTop: 4 }}>
                 Designated: DEMO BANK LTD (A/C: DEMO-0000-0000000000 • IBAN: PK00DEMO0000000000000000)
               </Text>
@@ -951,10 +951,10 @@ export default function App() {
               <Text style={{ color: '#c7d2fe', fontSize: 11, fontFamily: 'monospace' }}>ROUTE-101</Text>
             </View>
             <Text style={{ color: '#ffffff', fontSize: 15, fontWeight: 'bold', marginTop: 4 }}>
-              Saddar Cantt — RA Bazar Express
+              Demo Route 01
             </Text>
             <Text style={{ color: '#e0e7ff', fontSize: 11, marginTop: 2 }}>
-              Vehicle: LEA-26-8910 (Isuzu 50-Seater) • Boys Campus
+              Vehicle: DEMO-BUS-01 (Isuzu 50-Seater) • Boys Campus
             </Text>
           </View>
 
@@ -965,11 +965,11 @@ export default function App() {
             </Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👨‍✈️ Driver: Muhammad Tariq</Text>
-                <Text style={{ fontSize: 11, color: '#64748b' }}>CNIC: 35201-1234567-1 • 0300-4567890</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👨‍✈️ Driver: Demo Driver 01</Text>
+                <Text style={{ fontSize: 11, color: '#64748b' }}>CNIC: 00000-0000000-1 • 0300-0000001</Text>
               </View>
               <TouchableOpacity
-                onPress={() => Alert.alert('Call Driver', 'Calling Muhammad Tariq at 0300-4567890...')}
+                onPress={() => Alert.alert('Call Driver', 'Calling Demo Driver 01 at 0300-0000001...')}
                 style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
               >
                 <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#4338ca' }}>📞 Call</Text>
@@ -977,7 +977,7 @@ export default function App() {
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8 }}>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👩‍💼 Ayah: Kaneez Bibi</Text>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1e293b' }}>👩‍💼 Ayah: Demo Conductor 01</Text>
                 <Text style={{ fontSize: 11, color: '#64748b' }}>On-board student attendant • Verified</Text>
               </View>
               <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
@@ -991,23 +991,23 @@ export default function App() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <View>
                 <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#7c3aed', textTransform: 'uppercase' }}>
-                  Lahore Cantt Public High School
+                  DEMO SCHOOL
                 </Text>
                 <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#4c1d95' }}>Digital Student Bus Pass</Text>
               </View>
               <View style={{ backgroundColor: '#ede9fe', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
                 <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#6d28d9', fontFamily: 'monospace' }}>
-                  BP-RT101-2026-001
+                  BP-DEMO-001
                 </Text>
               </View>
             </View>
 
             <View style={{ backgroundColor: '#ffffff', padding: 12, borderRadius: 10, marginBottom: 12 }}>
-              <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1e293b' }}>Ahmed Raza</Text>
-              <Text style={{ fontSize: 11, color: '#64748b' }}>Adm: LCPHS-2026-001 • Grade 10-A (Science)</Text>
+              <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1e293b' }}>Demo Student 01</Text>
+              <Text style={{ fontSize: 11, color: '#64748b' }}>Adm: DEMO-2026-001 • Grade 10-A (Science)</Text>
               <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#f1f5f9' }}>
                 <Text style={{ fontSize: 12, fontWeight: '600', color: '#334155' }}>
-                  📍 Stop: RA Bazar Gate & Shell Pump
+                  📍 Stop: Demo Stop 01
                 </Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
                   <Text style={{ fontSize: 11, color: '#b45309', fontWeight: 'bold' }}>🌅 Pickup: 06:40 AM</Text>
@@ -1070,7 +1070,7 @@ export default function App() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ fontSize: 14 }}>📚</Text>
                 <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
-                  LCPHS Institutional Library
+                  Institutional Library
                 </Text>
               </View>
               <View style={{ backgroundColor: '#1e293b', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
@@ -1163,7 +1163,7 @@ export default function App() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ fontSize: 14 }}>🏢</Text>
                 <Text style={{ color: '#6ee7b7', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
-                  LCPHS Campus Asset Hub
+                  Campus Asset Hub
                 </Text>
               </View>
               <View style={{ backgroundColor: '#047857', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
@@ -1184,7 +1184,7 @@ export default function App() {
               📷 Quick QR & Barcode Tag Scanner
             </Text>
             <TouchableOpacity
-              onPress={() => Alert.alert('Barcode Scanner Active', 'Point mobile camera at asset sticker (e.g. LCPHS-BC-IT-0042) to verify room custody.')}
+              onPress={() => Alert.alert('Barcode Scanner Active', 'Point mobile camera at asset sticker (e.g. DEMO-BC-IT-0042) to verify room custody.')}
               style={{ backgroundColor: '#f1f5f9', padding: 12, borderRadius: 10, alignItems: 'center', borderStyle: 'dashed', borderWidth: 1.5, borderColor: '#cbd5e1' }}
             >
               <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
@@ -1206,7 +1206,7 @@ export default function App() {
             <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#059669', fontFamily: 'monospace' }}>
-                  LCPHS-BC-IT-0001
+                  DEMO-BC-IT-0001
                 </Text>
                 <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                   <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#166534' }}>IN SERVICE</Text>
@@ -1226,7 +1226,7 @@ export default function App() {
             <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#059669', fontFamily: 'monospace' }}>
-                  LCPHS-BC-SCI-0001
+                  DEMO-BC-SCI-0001
                 </Text>
                 <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                   <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#166534' }}>IN SERVICE</Text>
@@ -1262,7 +1262,7 @@ export default function App() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ fontSize: 14 }}>🎓</Text>
                 <Text style={{ color: '#93c5fd', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>
-                  LCPHS Admissions 2026-2027
+                  Admissions 2026-2027
                 </Text>
               </View>
               <View style={{ backgroundColor: '#1d4ed8', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
@@ -1288,10 +1288,10 @@ export default function App() {
               </View>
             </View>
 
-            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1e293b' }}>Zain Ali</Text>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1e293b' }}>Demo Student 01</Text>
             <Text style={{ fontSize: 11, color: '#64748b' }}>Target: Grade 9 (Science) • Boys Campus</Text>
             <Text style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
-              NADRA B-Form: 35201-9876543-1 • Cantonment Resident Quota
+              NADRA B-Form: 00000-0000000-1 • Resident Quota
             </Text>
 
             {/* Merit & Score Details */}
@@ -1341,9 +1341,9 @@ export default function App() {
               🔗 Linked Sibling Applications
             </Text>
             <View style={{ backgroundColor: '#faf5ff', padding: 10, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: '#a855f7' }}>
-              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#581c87' }}>Bilal Tariq (Grade 6)</Text>
+              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#581c87' }}>Demo Student 02 (Grade 6)</Text>
               <Text style={{ fontSize: 10, color: '#7e22ce', marginTop: 2 }}>
-                Auto-tagged for Sibling Fee Concession • Elder Brother: Zain Ali
+                Auto-tagged for Sibling Fee Concession • Elder Brother: Demo Student 01
               </Text>
             </View>
           </View>
@@ -1398,7 +1398,7 @@ export default function App() {
                 <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0e7490' }}>🔬 Physics Lab</Text>
               </View>
               <View style={{ backgroundColor: '#f1f5f9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                <Text style={{ fontSize: 10, fontWeight: '600', color: '#334155' }}>Sir Asif Mehmood</Text>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: '#334155' }}>Demo Teacher 01</Text>
               </View>
             </View>
           </View>
@@ -1410,14 +1410,14 @@ export default function App() {
             </Text>
 
             {[
-              { p: 'P1 (08:20)', name: 'Mathematics (Algebra)', teacher: 'Sir Tariq Jamil', room: 'Room 12' },
-              { p: 'P2 (09:00)', name: 'English Language', teacher: 'Sir Imran Saeed', room: 'Room 12' },
-              { p: 'P3 (09:40)', name: 'Physics Practical', teacher: 'Sir Asif Mehmood', room: 'Physics Lab' },
-              { p: 'P4 (10:20)', name: 'Physics Practical (Cont.)', teacher: 'Sir Asif Mehmood', room: 'Physics Lab' },
-              { p: 'P5 (11:30)', name: 'Urdu Compulsory', teacher: 'Prof. Ghulam Murtaza', room: 'Room 12' },
-              { p: 'P6 (12:10)', name: 'Islamiat Compulsory', teacher: 'Qari Muhammad Saeed', room: 'Room 12' },
-              { p: 'P7 (12:50)', name: 'Chemistry Theory', teacher: 'Dr. Zulfiqar Ali', room: 'Room 12' },
-              { p: 'P8 (13:25)', name: 'Biology Theory', teacher: 'Madam Farzana Malik', room: 'Room 12' },
+              { p: 'P1 (08:20)', name: 'Mathematics (Algebra)', teacher: 'Demo Teacher 02', room: 'Room 12' },
+              { p: 'P2 (09:00)', name: 'English Language', teacher: 'Demo Teacher 04', room: 'Room 12' },
+              { p: 'P3 (09:40)', name: 'Physics Practical', teacher: 'Demo Teacher 01', room: 'Physics Lab' },
+              { p: 'P4 (10:20)', name: 'Physics Practical (Cont.)', teacher: 'Demo Teacher 01', room: 'Physics Lab' },
+              { p: 'P5 (11:30)', name: 'Urdu Compulsory', teacher: 'Demo Teacher 05', room: 'Room 12' },
+              { p: 'P6 (12:10)', name: 'Islamiat Compulsory', teacher: 'Demo Teacher 06', room: 'Room 12' },
+              { p: 'P7 (12:50)', name: 'Chemistry Theory', teacher: 'Demo Teacher 07', room: 'Room 12' },
+              { p: 'P8 (13:25)', name: 'Biology Theory', teacher: 'Demo Teacher 08', room: 'Room 12' },
             ].map((slot, idx) => (
               <View
                 key={idx}
@@ -1454,7 +1454,7 @@ export default function App() {
               🔄 Teacher Substitution Notification
             </Text>
             <Text style={{ fontSize: 10, color: '#b45309', marginTop: 3 }}>
-              Sir Kamran Haider has been assigned as substitute for Grade 9-A Mathematics (Period 3) today due to approved faculty leave.
+              Demo Teacher 03 has been assigned as substitute for Grade 9-A Mathematics (Period 3) today due to approved faculty leave.
             </Text>
           </View>
         </ScrollView>
@@ -1465,17 +1465,17 @@ export default function App() {
           <View style={{ backgroundColor: '#0f766e', borderRadius: 14, padding: 16, marginBottom: 16 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ backgroundColor: '#ccfbf1', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>JINNAH HALL • SENIOR WING</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>DEMO HALL BOYS • SENIOR WING</Text>
               </View>
               <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
                 <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#ffffff' }}>BOARDER ACTIVE</Text>
               </View>
             </View>
             <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginTop: 6 }}>
-              Room R-102 • Bed BED-JINNAH-R102-B1
+              Room R-102 • Bed BED-DEMO-R102-B1
             </Text>
             <Text style={{ color: '#99f6e4', fontSize: 11, marginTop: 2 }}>
-              Zain Ali (Grade 9-A) • Allotted since 20-Nov-2026
+              Demo Student 01 (Grade 9-A) • Allotted since 20-Nov-2026
             </Text>
           </View>
 
@@ -1521,7 +1521,7 @@ export default function App() {
           <View style={[styles.sectionCard, { padding: 14, marginBottom: 14, borderColor: '#99f6e4', borderWidth: 1.5 }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ backgroundColor: '#ccfbf1', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>LCPHS-OP-2026-0042</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#0f766e' }}>DEMO-OP-2026-0042</Text>
               </View>
               <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                 <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>WEEKEND HOME PASS</Text>
@@ -1529,17 +1529,17 @@ export default function App() {
             </View>
 
             <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#0f172a', marginTop: 6 }}>
-              Weekend Home Leave (Cavalry Ground)
+              Weekend Home Leave (Local)
             </Text>
             <Text style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-              Escort: Muhammad Ali (Father) • Departure: Fri 03:00 PM
+              Escort: Demo Guardian 01 (Father) • Departure: Fri 03:00 PM
             </Text>
             <Text style={{ fontSize: 11, color: '#0f766e', fontWeight: 'bold', marginTop: 2 }}>
               Expected Gate Return: Sunday 23-Nov @ 07:00 PM
             </Text>
 
             <TouchableOpacity
-              onPress={() => Alert.alert('Gate Outpass QR', 'Pass Number: LCPHS-OP-2026-0042\nStudent: Zain Ali\nEscort: Muhammad Ali\nGate Guard: Scan at Gate 1')}
+              onPress={() => Alert.alert('Gate Outpass QR', 'Pass Number: DEMO-OP-2026-0042\nStudent: Demo Student 01\nEscort: Demo Guardian 01\nGate Guard: Scan at Gate 1')}
               style={{ backgroundColor: '#0f766e', padding: 10, borderRadius: 8, alignItems: 'center', marginTop: 10 }}
             >
               <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#ffffff' }}>[ ⛶ Show Digital Outpass QR ]</Text>
@@ -1571,7 +1571,7 @@ export default function App() {
           <View style={{ backgroundColor: '#78350f', borderRadius: 16, padding: 18, marginBottom: 16, borderWidth: 1, borderColor: '#b45309' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>LCPHS ALUMNI ASSOCIATION</Text>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#92400e' }}>ALUMNI ASSOCIATION</Text>
               </View>
               <View style={{ backgroundColor: '#10b981', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
                 <Text style={{ fontSize: 9, fontWeight: 'bold', color: '#ffffff' }}>✓ BISE VERIFIED</Text>
@@ -1579,7 +1579,7 @@ export default function App() {
             </View>
 
             <View style={{ marginTop: 14 }}>
-              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>Hamza Tariq</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>Demo Student 01</Text>
               <Text style={{ fontSize: 12, color: '#fef3c7', marginTop: 2 }}>
                 Class of 2018 • Science Stream (Pre-Engineering)
               </Text>
@@ -1610,20 +1610,20 @@ export default function App() {
               📜 School Leaving Certificate (SLC) Verification
             </Text>
             <Text style={{ fontSize: 10, color: '#64748b', marginBottom: 12 }}>
-              Verify cryptographic SHA-256 digital signature of any LCPHS issued credential.
+              Verify cryptographic SHA-256 digital signature of any school-issued credential.
             </Text>
 
             <View style={{ backgroundColor: '#f8fafc', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#e2e8f0' }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View>
-                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0f172a' }}>LCPHS-SLC-2026-0042</Text>
-                  <Text style={{ fontSize: 10, color: '#64748b' }}>Student: Muhammad Zaid Khan (SSC-2024)</Text>
+                  <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#0f172a' }}>DEMO-SLC-2026-0042</Text>
+                  <Text style={{ fontSize: 10, color: '#64748b' }}>Student: Demo Student 01 (SSC-2024)</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
                       'Certificate Authenticity Verified ✅',
-                      'Certificate: LCPHS-SLC-2026-0042\nStudent: Muhammad Zaid Khan\nConduct: Exemplary (اعلیٰ ترین)\nBoard Score: 1058/1100 (Grade A+)\nSHA-256 Hash Signature: Valid & Immutable\nIssued by: Lahore Cantt Public High School',
+                      'Certificate: DEMO-SLC-2026-0042\nStudent: Demo Student 01\nConduct: Exemplary (اعلیٰ ترین)\nBoard Score: 1058/1100 (Grade A+)\nSHA-256 Hash Signature: Valid & Immutable\nIssued by: DEMO SCHOOL',
                     )
                   }
                   style={{ backgroundColor: '#0284c7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
@@ -1661,7 +1661,7 @@ export default function App() {
                         {
                           text: 'Confirm & Post',
                           onPress: () =>
-                            Alert.alert('Contribution Recorded! 🎉', `Donation Voucher generated for ${tier.label}. Thank you for empowering LCPHS scholars!`),
+                            Alert.alert('Contribution Recorded! 🎉', `Donation Voucher generated for ${tier.label}. Thank you for empowering scholars!`),
                         },
                       ],
                     )
@@ -1683,7 +1683,7 @@ export default function App() {
 
             <View style={{ backgroundColor: '#f0fdf4', padding: 8, borderRadius: 6 }}>
               <Text style={{ fontSize: 9, color: '#166534', textAlign: 'center' }}>
-                🛡️ All contributions are 100% tax-exempt under Cantonment Educational Board regulations.
+                🛡️ All contributions are 100% tax-exempt under Educational regulations.
               </Text>
             </View>
           </View>
@@ -1694,7 +1694,7 @@ export default function App() {
               🤝 40th Annual Homecoming Reunion 2026
             </Text>
             <Text style={{ fontSize: 10, color: '#a16207', marginTop: 3 }}>
-              December 25, 2026 at Cantt Garrison Club Lahore. Reconnect with teachers, classmates, and participate in Career Mentorship Circles.
+              December 25, 2026 at Demo Club. Reconnect with teachers, classmates, and participate in Career Mentorship Circles.
             </Text>
           </View>
         </ScrollView>
@@ -1715,10 +1715,10 @@ export default function App() {
             <View style={{ marginTop: 14 }}>
               <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>09:15 – 09:30 AM</Text>
               <Text style={{ fontSize: 12, color: '#cffafe', marginTop: 2 }}>
-                Sir Asif Mehmood • Physics Laboratory (Senior Wing)
+                Demo Teacher 01 • Physics Laboratory (Senior Wing)
               </Text>
               <Text style={{ fontSize: 11, color: '#a5f3fc', marginTop: 1 }}>
-                Student: Zaid Tariq (Grade 9-A) • Parent: Tariq Mahmood
+                Student: Demo Student 01 (Grade 9-A) • Parent: Demo Parent 01
               </Text>
             </View>
 
@@ -1733,7 +1733,7 @@ export default function App() {
                 onPress={() =>
                   Alert.alert(
                     'PTM Official Gate Pass 🎟️',
-                    'LCPHS Term 1 Midterm PTM 2026\n\nStudent: Zaid Tariq (Grade 9-A)\nParent: Tariq Mahmood\nTeacher: Sir Asif Mehmood (Physics)\nTime: 09:15 – 09:30 AM\nVenue: Physics Lab, 1st Floor Senior Wing\n\nPlease arrive 5 minutes early. Present this pass at Gate 1.',
+                    'DEMO SCHOOL Term 1 Midterm PTM 2026\n\nStudent: Demo Student 01 (Grade 9-A)\nParent: Demo Parent 01\nTeacher: Demo Teacher 01 (Physics)\nTime: 09:15 – 09:30 AM\nVenue: Physics Lab, 1st Floor Senior Wing\n\nPlease arrive 5 minutes early. Present this pass at Gate 1.',
                   )
                 }
                 style={{ backgroundColor: '#ffffff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
@@ -1751,14 +1751,14 @@ export default function App() {
                   ⚡ Multi-Child Sibling Coordinator
                 </Text>
                 <Text style={{ fontSize: 10, color: '#115e59', marginTop: 2 }}>
-                  Zaid Tariq (Grade 9) & Bilal Tariq (Grade 6)
+                  Demo Student 01 (Grade 9) & Demo Student 02 (Grade 6)
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() =>
                   Alert.alert(
                     'Sibling Schedule Coordinated! ⚡',
-                    'Zero-Overlap Contiguous Schedule:\n\n1. 09:15 - 09:30 AM: Sir Asif (Physics) for Zaid Tariq (Gr 9)\n2. 09:30 - 09:45 AM: Sir Kamran (Math) for Bilal Tariq (Gr 6)\n\nBoth meetings scheduled consecutively with zero idle wait time!',
+                    'Zero-Overlap Contiguous Schedule:\n\n1. 09:15 - 09:30 AM: Demo Teacher 01 (Physics) for Demo Student 01 (Gr 9)\n2. 09:30 - 09:45 AM: Demo Teacher 03 (Math) for Demo Student 02 (Gr 6)\n\nBoth meetings scheduled consecutively with zero idle wait time!',
                   )
                 }
                 style={{ backgroundColor: '#0d9488', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}

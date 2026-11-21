@@ -1056,7 +1056,7 @@ export default function FinanceDashboardPage() {
                   ✓ Official Cash Receipt Stamped
                 </span>
                 <h3 className="text-base font-bold text-slate-900 mt-2">
-                  Lahore Cantt Public High School
+                  DEMO SCHOOL
                 </h3>
                 <p className="text-xs text-slate-500">Over-The-Counter Cash Voucher (CRV)</p>
               </div>

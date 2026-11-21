@@ -40,14 +40,14 @@ export default function PublicSchoolPortalPage() {
     {
       id: 'art-1',
       slug: 'matric-board-results-2026-celebration',
-      titleEn: 'LCPHS Achieves 98.4% Pass Rate in BISE Lahore Matric Examinations',
-      titleUr: 'لاہور کینٹ پبلک ہائی اسکول کی میٹرک امتحانات میں 98.4 فیصد شاندار کامیابی',
-      excerptEn: 'Board of Intermediate and Secondary Education Lahore awards top positions to LCPHS science students.',
-      excerptUr: 'بورڈ آف انٹرمیڈیٹ اینڈ سیکنڈری ایجوکیشن لاہور میں اسکول کے طلبہ کی نمایاں پوزیشنز۔',
+      titleEn: 'DEMO SCHOOL Achieves 98.4% Pass Rate in Matric Examinations',
+      titleUr: 'ڈیمو اسکول کی میٹرک امتحانات میں 98.4 فیصد شاندار کامیابی',
+      excerptEn: 'Board of Intermediate and Secondary Education awards top positions to science students.',
+      excerptUr: 'بورڈ آف انٹرمیڈیٹ اینڈ سیکنڈری ایجوکیشن میں اسکول کے طلبہ کی نمایاں پوزیشنز۔',
       contentEn:
-        'Lahore Cantt Public High School (LCPHS) celebrates an extraordinary academic milestone as our Matriculation class of 2026 achieved an overall pass rate of 98.4% with 142 A+ grades across the Boys and Girls campuses. The Principal and Cantonment Board Education Director congratulated faculty and parents.',
+        'DEMO SCHOOL celebrates an extraordinary academic milestone as our Matriculation class of 2026 achieved an overall pass rate of 98.4% with 142 A+ grades across the Boys and Girls campuses. The Principal and Education Director congratulated faculty and parents.',
       contentUr:
-        'لاہور کینٹ پبلک ہائی اسکول نے سال 2026 کے میٹرک امتحانات میں 98.4 فیصد کامیابی اور 142 اے پلس گریڈز حاصل کر کے شاندار روایت برقرار رکھی۔ پرنسپل اور کنٹونمنٹ بورڈ ایجوکیشن ڈائریکٹر نے اساتذہ اور والدین کو مبارکباد پیش کی۔',
+        'ڈیمو اسکول نے سال 2026 کے میٹرک امتحانات میں 98.4 فیصد کامیابی اور 142 اے پلس گریڈز حاصل کر کے شاندار روایت برقرار رکھی۔ پرنسپل اور ایجوکیشن ڈائریکٹر نے اساتذہ اور والدین کو مبارکباد پیش کی۔',
       category: 'ACHIEVEMENT',
       isPinned: true,
       publishedAt: '2026-11-18',
@@ -59,12 +59,12 @@ export default function PublicSchoolPortalPage() {
       slug: 'admissions-open-spring-2027',
       titleEn: 'Admissions Open for Playgroup to Grade 9 (Session 2027-2028)',
       titleUr: 'پلے گروپ تا نہم کلاس داخلوں کا آغاز (تعلیمی سال 2027-2028)',
-      excerptEn: 'Online registration begins under Open Merit and Cantonment Board / Armed Forces Ward quotas.',
-      excerptUr: 'اوپن میرٹ اور کنٹونمنٹ بورڈ و مسلح افواج کے بچوں کے کوٹہ پر آن لائن رجسٹریشن کا آغاز۔',
+      excerptEn: 'Online registration begins under Open Merit and Concession quotas.',
+      excerptUr: 'اوپن میرٹ اور رعایت کوٹہ پر آن لائن رجسٹریشن کا آغاز۔',
       contentEn:
-        'Admissions are now officially open at LCPHS Boys Campus (Saddar) and Girls Campus (Sarwar Road). In compliance with Cantonment Board Education Regulations, 10% reserved concession seats are allocated for armed forces wards, orphans, and deserving merit scholars. Apply online through the Admissions desk.',
+        'Admissions are now officially open at DEMO SCHOOL Boys Campus and Girls Campus. In compliance with Education Regulations, 10% reserved concession seats are allocated for orphans and deserving merit scholars. Apply online through the Admissions desk.',
       contentUr:
-        'لاہور کینٹ پبلک ہائی اسکول بوائز کیمپس (صدر) اور گرلز کیمپس (سرور روڈ) میں داخلوں کا آغاز ہو چکا ہے۔ کنٹونمنٹ بورڈ ایجوکیشن رولز کے تحت 10 فیصد مخصوص نشستیں شہداء و فوجی اہلکاروں کے بچوں اور مستحق طلبہ کے لیے مختص ہیں۔',
+        'ڈیمو اسکول بوائز کیمپس اور گرلز کیمپس میں داخلوں کا آغاز ہو چکا ہے۔ ایجوکیشن رولز کے تحت 10 فیصد مخصوص نشستیں مستحق طلبہ کے لیے مختص ہیں۔',
       category: 'ADMISSION',
       isPinned: true,
       publishedAt: '2026-11-20',
@@ -74,14 +74,14 @@ export default function PublicSchoolPortalPage() {
     {
       id: 'art-3',
       slug: 'annual-sports-gala-ayub-stadium',
-      titleEn: 'Annual Sports Gala 2026 to be Hosted at Ayub Stadium Cantt',
-      titleUr: 'سالانہ سپورٹس گالا 2026 کا ایوب اسٹیڈیم لاہور کینٹ میں انعقاد',
+      titleEn: 'Annual Sports Gala 2026 to be Hosted at Demo Stadium',
+      titleUr: 'سالانہ سپورٹس گالا 2026 کا ڈیمو اسٹیڈیم میں انعقاد',
       excerptEn: 'Athletics, cricket, badminton, and gymnastics championships scheduled for next month.',
       excerptUr: 'ایتھلیٹکس، کرکٹ، بیڈمنٹن اور جمناسٹکس کے بین المدارس مقابلے آئندہ ماہ منعقد ہوں گے۔',
       contentEn:
-        'The LCPHS Annual Sports Championship will commence on December 12 at Ayub Stadium Lahore Cantt. Over 800 student-athletes from Grade 5 to Grade 10 Matric will compete for inter-house trophies. Parents and alumni are warmly invited.',
+        'The DEMO SCHOOL Annual Sports Championship will commence on December 12 at Demo Stadium. Over 800 student-athletes from Grade 5 to Grade 10 Matric will compete for inter-house trophies. Parents and alumni are warmly invited.',
       contentUr:
-        'لاہور کینٹ پبلک ہائی اسکول کا سالانہ کھیلوں کا مقابلہ 12 دسمبر کو ایوب اسٹیڈیم میں شروع ہوگا۔ پرائمری تا میٹرک کے 800 سے زائد طلبہ حصہ لیں گے۔ والدین اور سابق طلبہ کو شرکت کی دعوت دی جاتی ہے۔',
+        'ڈیمو اسکول کا سالانہ کھیلوں کا مقابلہ 12 دسمبر کو ڈیمو اسٹیڈیم میں شروع ہوگا۔ پرائمری تا میٹرک کے 800 سے زائد طلبہ حصہ لیں گے۔ والدین اور سابق طلبہ کو شرکت کی دعوت دی جاتی ہے۔',
       category: 'EVENT',
       isPinned: false,
       publishedAt: '2026-11-15',
@@ -182,12 +182,12 @@ export default function PublicSchoolPortalPage() {
       <div className="bg-slate-900 text-slate-300 px-6 py-2.5 text-xs flex flex-wrap justify-between items-center border-b border-slate-800">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 font-semibold border border-emerald-800">
-            ✓ {isUrdu ? 'کنٹونمنٹ بورڈ تسلیم شدہ' : 'Cantonment Board Recognized'}
+            ✓ {isUrdu ? 'تسلیم شدہ' : 'Recognized Institution'}
           </span>
           <span className="hidden sm:inline">
             {isUrdu
-              ? 'لاہور کینٹ پبلک ہائی اسکول • الحاق شدہ BISE لاہور'
-              : 'Lahore Cantt Public High School • Affiliated with BISE Lahore'}
+              ? 'ڈیمو اسکول'
+              : 'DEMO SCHOOL'}
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -232,13 +232,13 @@ export default function PublicSchoolPortalPage() {
             <div>
               <h1 className="text-xl font-bold text-slate-900">
                 {isUrdu
-                  ? 'لاہور کینٹ پبلک ہائی اسکول'
-                  : 'Lahore Cantt Public High School'}
+                  ? 'ڈیمو اسکول'
+                  : 'DEMO SCHOOL'}
               </h1>
               <p className="text-xs text-slate-500 font-medium">
                 {isUrdu
-                  ? 'علم • وقار • کردار — زیر سرپرستی لاہور کنٹونمنٹ بورڈ'
-                  : 'Knowledge • Honor • Character — Under Patronage of Lahore Cantonment Board'}
+                  ? 'علم • وقار • کردار'
+                  : 'Knowledge • Honor • Character'}
               </p>
             </div>
           </div>
@@ -442,13 +442,13 @@ export default function PublicSchoolPortalPage() {
               </div>
               <h3 className="text-2xl font-bold">
                 {isUrdu
-                  ? 'لاہور کنٹونمنٹ بورڈ سالانہ انسپکشن اور ضابطہ اخلاق'
-                  : 'Cantonment Board Annual Inspection & Regulatory Accord'}
+                  ? 'سالانہ انسپکشن اور ضابطہ اخلاق'
+                  : 'Annual Inspection & Regulatory Accord'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 {isUrdu
-                  ? 'لاہور کینٹ پبلک ہائی اسکول کنٹونمنٹ تعلیمی ضوابط کے تحت 10 فیصد فیس رعایت کوٹہ، طالب علم و استاد تناسب 30:1 اور عمارت کے فائر سیفٹی معیار کی سختی سے پابندی کرتا ہے۔ تمام کوائف ڈیجیٹل مہر سے محفوظ ہیں۔'
-                  : 'LCPHS operates in strict compliance with Cantonment Board Education Rules, upholding a student-teacher ratio ≤ 30:1, mandatory ≥ 10% fee concession quota for needy students and military wards, and building fitness safety.'}
+                  ? 'ڈیمو اسکول تعلیمی ضوابط کے تحت 10 فیصد فیس رعایت کوٹہ، طالب علم و استاد تناسب 30:1 اور عمارت کے فائر سیفٹی معیار کی سختی سے پابندی کرتا ہے۔ تمام کوائف ڈیجیٹل مہر سے محفوظ ہیں۔'
+                  : 'DEMO SCHOOL operates in strict compliance with Education Rules, upholding a student-teacher ratio ≤ 30:1, mandatory ≥ 10% fee concession quota for needy students, and building fitness safety.'}
               </p>
             </div>
             <Link

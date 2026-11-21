@@ -5,7 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../../common/prisma.service';
 import {
   GraduationStream,
   AlumniPrivacy,
@@ -173,7 +173,11 @@ export class AlumniService {
     });
 
     const sequence = String(count + 1).padStart(4, '0');
-    const certificateNumber = `LCPHS-${typePrefix}-${year}-${sequence}`;
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId: campus.schoolId },
+    });
+    const prefix = settings?.schoolCode || 'DEMO';
+    const certificateNumber = `${prefix}-${typePrefix}-${year}-${sequence}`;
 
     // Cryptographic SHA-256 Tamper-Proof QR Payload
     const rawPayload = `${certificateNumber}|${dto.studentId}|${dto.studentName}|${dto.matricRollNo}|${dto.conduct}|${dto.leavingDate}`;
@@ -183,7 +187,7 @@ export class AlumniService {
       .substring(0, 32)
       .toUpperCase();
 
-    const qrPayload = `LCPHS-VERIFY:${certificateNumber}:${hashSignature}`;
+    const qrPayload = `${prefix}-VERIFY:${certificateNumber}:${hashSignature}`;
 
     const cert = await this.prisma.issuedCertificate.create({
       data: {
@@ -228,7 +232,7 @@ export class AlumniService {
     if (!cert) {
       return {
         verified: false,
-        message: 'Invalid certificate number. No official LCPHS record found.',
+        message: 'Invalid certificate number. No official institutional record found.',
       };
     }
 
@@ -295,7 +299,11 @@ export class AlumniService {
     const count = await this.prisma.endowmentDonation.count({
       where: { campusId: dto.campusId },
     });
-    const receiptNumber = `LCPHS-DRV-${year}-${String(count + 1).padStart(4, '0')}`;
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId: campus.schoolId },
+    });
+    const prefix = settings?.schoolCode || 'DEMO';
+    const receiptNumber = `${prefix}-DRV-${year}-${String(count + 1).padStart(4, '0')}`;
     const journalEntryId = `JE-ENDOW-${year}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
     // Balanced Double-Entry General Ledger Invariant:

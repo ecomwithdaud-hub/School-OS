@@ -178,7 +178,7 @@ export default function TimetablePage() {
                 Timetable & Master Class Scheduling Engine
               </h1>
               <p className="text-xs text-slate-500">
-                Lahore Cantt Public High School • 8-Period Day & Friday Jummah Half-Day Invariant
+                DEMO SCHOOL • 8-Period Day & Friday Jummah Half-Day Invariant
               </p>
             </div>
           </div>

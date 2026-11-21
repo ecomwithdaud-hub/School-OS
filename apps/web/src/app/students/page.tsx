@@ -27,8 +27,8 @@ export default function StudentsDirectoryPage() {
   const mockStudents: StudentItem[] = [
     {
       id: '1',
-      admissionNo: 'LCPHS-B-101',
-      fullName: 'Hamza Tariq',
+      admissionNo: 'DEMO-B-101',
+      fullName: 'Demo Student 01',
       gender: 'MALE',
       campusCode: 'BOYS',
       gradeTier: 'G9',
@@ -38,8 +38,8 @@ export default function StudentsDirectoryPage() {
     },
     {
       id: '2',
-      admissionNo: 'LCPHS-G-102',
-      fullName: 'Fatima Tariq',
+      admissionNo: 'DEMO-G-102',
+      fullName: 'Demo Student 02',
       gender: 'FEMALE',
       campusCode: 'GIRLS',
       gradeTier: 'G7',
@@ -49,8 +49,8 @@ export default function StudentsDirectoryPage() {
     },
     {
       id: '3',
-      admissionNo: 'LCPHS-B-103',
-      fullName: 'Bilal Ahmad',
+      admissionNo: 'DEMO-B-103',
+      fullName: 'Demo Student 03',
       gender: 'MALE',
       campusCode: 'BOYS',
       gradeTier: 'G10',
@@ -230,7 +230,7 @@ export default function StudentsDirectoryPage() {
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="admissionNo,fullName,dateOfBirth,gender,campusCode,gradeTier,sectionName,rollNo,guardianPhone,guardianName,guardianRelation&#10;B-101,Ahmad Ali,2012-05-10,MALE,BOYS,G9,A,01,03001234567,Tariq Ali,FATHER"
+                  placeholder="admissionNo,fullName,dateOfBirth,gender,campusCode,gradeTier,sectionName,rollNo,guardianPhone,guardianName,guardianRelation&#10;B-101,Demo Student 01,2012-05-10,MALE,BOYS,G9,A,01,03000000001,Demo Parent 01,FATHER"
                   value={importCsv}
                   onChange={(e) => setImportCsv(e.target.value)}
                   className="w-full p-3 font-mono text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"

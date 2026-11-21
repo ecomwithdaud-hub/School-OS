@@ -23,7 +23,7 @@ export class CreateVehicleDto {
   @ApiProperty({ example: '+923001234567', required: false })
   driverPhone?: string;
 
-  @ApiProperty({ example: '35201-1234567-1', required: false })
+  @ApiProperty({ example: '00000-0000000-1', required: false })
   driverCnic?: string;
 
   @ApiProperty({ example: 'Baji Farzana (Junior Campus Ayah)', required: false })

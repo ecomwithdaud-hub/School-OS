@@ -92,7 +92,7 @@ export class GateService {
     const durationMinutes = Math.min(Math.max(dto.validDurationMinutes || 30, 5), 180);
     const validFrom = new Date();
     const validUntil = new Date(validFrom.getTime() + durationMinutes * 60 * 1000);
-    const passCode = `LCPHS-GP-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const passCode = `DEMO-GP-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
     const gatePass = await this.prisma.gatePass.create({
       data: {

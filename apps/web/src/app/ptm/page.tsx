@@ -85,7 +85,7 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     id: 'slot-1',
     sessionId: 'sess-1',
     teacherId: 't-1',
-    teacherName: 'Sir Asif Mehmood',
+    teacherName: 'Demo Teacher 01',
     subject: 'Physics',
     gradeSection: 'Grade 9-A',
     startTime: '09:00',
@@ -93,16 +93,16 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     slotLabel: '09:00 - 09:15',
     status: 'COMPLETED',
     parentId: 'p-1',
-    parentName: 'Tariq Mahmood',
+    parentName: 'Demo Parent 01',
     studentId: 'st-1',
-    studentName: 'Zaid Tariq',
+    studentName: 'Demo Student 01',
     meetingNotes: 'Discuss Physics Practical & numerical problem speed',
   },
   {
     id: 'slot-2',
     sessionId: 'sess-1',
     teacherId: 't-1',
-    teacherName: 'Sir Asif Mehmood',
+    teacherName: 'Demo Teacher 01',
     subject: 'Physics',
     gradeSection: 'Grade 9-A',
     startTime: '09:15',
@@ -110,16 +110,16 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     slotLabel: '09:15 - 09:30',
     status: 'BOOKED',
     parentId: 'p-2',
-    parentName: 'Ahmed Raza',
+    parentName: 'Demo Parent 02',
     studentId: 'st-2',
-    studentName: 'Ali Ahmed',
+    studentName: 'Demo Student 02',
     meetingNotes: 'Review midterm assessment paper marks',
   },
   {
     id: 'slot-3',
     sessionId: 'sess-1',
     teacherId: 't-1',
-    teacherName: 'Sir Asif Mehmood',
+    teacherName: 'Demo Teacher 01',
     subject: 'Physics',
     gradeSection: 'Grade 9-A',
     startTime: '09:30',
@@ -131,7 +131,7 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     id: 'slot-4',
     sessionId: 'sess-1',
     teacherId: 't-2',
-    teacherName: 'Sir Kamran Haider',
+    teacherName: 'Demo Teacher 02',
     subject: 'Mathematics',
     gradeSection: 'Grade 9-A',
     startTime: '09:15',
@@ -143,7 +143,7 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     id: 'slot-5',
     sessionId: 'sess-1',
     teacherId: 't-2',
-    teacherName: 'Sir Kamran Haider',
+    teacherName: 'Demo Teacher 02',
     subject: 'Mathematics',
     gradeSection: 'Grade 9-A',
     startTime: '09:30',
@@ -151,16 +151,16 @@ const SAMPLE_SLOTS: PtmSlotItem[] = [
     slotLabel: '09:30 - 09:45',
     status: 'BOOKED',
     parentId: 'p-3',
-    parentName: 'Farooq Azam',
+    parentName: 'Demo Parent 03',
     studentId: 'st-3',
-    studentName: 'Hamza Farooq',
+    studentName: 'Demo Student 03',
     meetingNotes: 'Quadratic equations and theorem memorization',
   },
   {
     id: 'slot-6',
     sessionId: 'sess-1',
     teacherId: 't-3',
-    teacherName: 'Madam Samina Tahir',
+    teacherName: 'Demo Teacher 03',
     subject: 'Chemistry',
     gradeSection: 'Grade 9-A',
     startTime: '09:45',
@@ -174,30 +174,30 @@ const SAMPLE_FEEDBACKS: PtmFeedbackItem[] = [
   {
     id: 'fb-1',
     slotId: 'slot-1',
-    studentName: 'Zaid Tariq (Grade 9-A)',
-    teacherName: 'Sir Asif Mehmood',
+    studentName: 'Demo Student 01 (Grade 9-A)',
+    teacherName: 'Demo Teacher 01',
     subject: 'Physics',
     academicRating: 'OUTSTANDING',
     conductRating: 'GOOD',
     homeworkConsistency: 'OUTSTANDING',
-    strengthsNotes: 'Exceptional problem-solving in Physics Mechanics and laboratory vernier caliper measurements.',
-    areasOfImprovement: 'Needs more consistent handwriting in long theoretical answers for BISE Board format.',
-    actionPlanNotes: 'Assigned 2 previous board question papers per week. Target: 72+/75 marks in SSC-I.',
+    strengthsNotes: 'Exceptional problem-solving in Physics Mechanics and laboratory measurements.',
+    areasOfImprovement: 'Needs more consistent handwriting in long theoretical answers for exam format.',
+    actionPlanNotes: 'Assigned 2 practice question papers per week. Target: 72+/75 marks.',
     followUpRequired: false,
     date: '2026-11-21',
   },
   {
     id: 'fb-2',
     slotId: 'slot-5',
-    studentName: 'Hamza Farooq (Grade 9-A)',
-    teacherName: 'Sir Kamran Haider',
+    studentName: 'Demo Student 03 (Grade 9-A)',
+    teacherName: 'Demo Teacher 02',
     subject: 'Mathematics',
     academicRating: 'NEEDS_ATTENTION',
     conductRating: 'SATISFACTORY',
     homeworkConsistency: 'NEEDS_ATTENTION',
     strengthsNotes: 'Grasps algebraic factorization concepts well when guided.',
-    areasOfImprovement: 'Misses zero-period remedial math homework submissions. Struggles in Circle geometry theorems.',
-    actionPlanNotes: 'Mandatory attendance at Friday 0-period math support desk. Father agreed to monitor daily evening homework log.',
+    areasOfImprovement: 'Misses zero-period remedial math homework submissions. Struggles in geometry theorems.',
+    actionPlanNotes: 'Mandatory attendance at Friday math support desk. Parent agreed to monitor daily evening homework log.',
     followUpRequired: true,
     date: '2026-11-20',
   },
@@ -304,9 +304,9 @@ export default function PtmPage() {
 
   // Handle Sibling Auto Coordination
   const handleCoordinateSiblings = () => {
-    // Parent Tariq has 2 children: Zaid in Grade 9 (Physics) and Bilal in Grade 6 (Math)
+    // Parent Demo Parent 01 has 2 children: Demo Student 01 in Grade 9 and Demo Student 04 in Grade 6
     setSiblingResult(
-      'Sibling Coordination Successful! Coordinated back-to-back appointment times for Tariq Mahmood:\n\n1. 09:00 - 09:15: Sir Asif Mehmood (Physics) for Zaid Tariq (Grade 9)\n2. 09:15 - 09:30: Sir Kamran Haider (Mathematics) for Bilal Tariq (Grade 6)\n\nZero parent collision, contiguous schedule with zero idle waiting time!',
+      'Sibling Coordination Successful! Coordinated back-to-back appointment times for Demo Parent 01:\n\n1. 09:00 - 09:15: Demo Teacher 01 (Physics) for Demo Student 01 (Grade 9)\n2. 09:15 - 09:30: Demo Teacher 02 (Mathematics) for Demo Student 04 (Grade 6)\n\nZero parent collision, contiguous schedule with zero idle waiting time!',
     );
   };
 
@@ -549,7 +549,7 @@ export default function PtmPage() {
                   Multi-Child Sibling PTM Coordinator
                 </h3>
                 <p className="text-xs text-cyan-100 mt-1 max-w-2xl">
-                  Have multiple children enrolled at LCPHS? Our smart coordinator automatically computes non-overlapping, sequential back-to-back appointment times so you meet all subject teachers in one smooth visit.
+                  Have multiple children enrolled at our school? Our smart coordinator automatically computes non-overlapping, sequential back-to-back appointment times so you meet all subject teachers in one smooth visit.
                 </p>
               </div>
 
@@ -577,9 +577,9 @@ export default function PtmPage() {
                   className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500 w-full sm:w-64"
                 >
                   <option value="ALL">All Subject Teachers</option>
-                  <option value="Sir Asif Mehmood">Sir Asif Mehmood (Physics — Grade 9-A)</option>
-                  <option value="Sir Kamran Haider">Sir Kamran Haider (Mathematics — Grade 9-A)</option>
-                  <option value="Madam Samina Tahir">Madam Samina Tahir (Chemistry — Grade 9-A)</option>
+                  <option value="Demo Teacher 01">Demo Teacher 01 (Physics — Grade 9-A)</option>
+                  <option value="Demo Teacher 02">Demo Teacher 02 (Mathematics — Grade 9-A)</option>
+                  <option value="Demo Teacher 03">Demo Teacher 03 (Chemistry — Grade 9-A)</option>
                 </select>
               </div>
 
@@ -658,8 +658,8 @@ export default function PtmPage() {
                           onClick={() => {
                             setSelectedSlotForBooking(slot);
                             setParentBookingForm({
-                              parentName: 'Tariq Mahmood',
-                              studentName: 'Zaid Tariq',
+                              parentName: 'Demo Parent 01',
+                              studentName: 'Demo Student 01',
                               meetingNotes: '',
                             });
                           }}
@@ -1062,8 +1062,8 @@ export default function PtmPage() {
             </button>
 
             <div className="text-3xl mb-1">🎟️</div>
-            <h3 className="font-bold text-slate-900 text-base">LCPHS Official PTM Pass</h3>
-            <span className="text-[11px] text-slate-500">Lahore Cantt Public High School</span>
+            <h3 className="font-bold text-slate-900 text-base">DEMO SCHOOL Official PTM Pass</h3>
+            <span className="text-[11px] text-slate-500">DEMO SCHOOL</span>
 
             <div className="my-4 p-4 bg-cyan-50 border border-cyan-200 rounded-xl text-left space-y-2 text-xs">
               <div className="flex justify-between border-b border-cyan-100 pb-1">
@@ -1089,7 +1089,7 @@ export default function PtmPage() {
             </div>
 
             <div className="text-center p-2 bg-slate-50 rounded border border-slate-200 text-[10px] text-slate-500 font-mono">
-              QR AUTH: LCPHS-PTM-{appointmentPass.id.substring(0, 8).toUpperCase()}
+              QR AUTH: DEMO-PTM-{appointmentPass.id.substring(0, 8).toUpperCase()}
             </div>
 
             <button

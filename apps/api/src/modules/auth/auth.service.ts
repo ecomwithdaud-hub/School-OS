@@ -118,7 +118,7 @@ export class AuthService {
     // 6. Generate short-lived Access Token (15m)
     const accessToken = await this.jwtService.signAsync(userContext, {
       expiresIn: '15m',
-      secret: process.env.JWT_ACCESS_SECRET || 'lcphs_dev_access_secret_super_secure_key',
+      secret: process.env.JWT_ACCESS_SECRET || 'demo_dev_access_secret_super_secure_key',
     });
 
     // 7. Generate rotating Refresh Token (7 days) with hash
@@ -205,7 +205,7 @@ export class AuthService {
 
     const newAccessToken = await this.jwtService.signAsync(userContext, {
       expiresIn: '15m',
-      secret: process.env.JWT_ACCESS_SECRET || 'lcphs_dev_access_secret_super_secure_key',
+      secret: process.env.JWT_ACCESS_SECRET || 'demo_dev_access_secret_super_secure_key',
     });
 
     const newRawRefreshToken = crypto.randomBytes(40).toString('hex');

@@ -7,7 +7,7 @@ export default function AttendanceDashboardPage() {
   const [selectedCampus, setSelectedCampus] = useState<'BOYS' | 'GIRLS'>('BOYS');
   const [selectedDate, setSelectedDate] = useState('2026-11-21');
 
-  // Realistic sample metrics for LCPHS morning roll call
+  // Realistic sample metrics for DEMO SCHOOL morning roll call
   const stats = {
     totalEnrolled: selectedCampus === 'BOYS' ? 1040 : 960,
     totalMarked: selectedCampus === 'BOYS' ? 985 : 940,
@@ -19,7 +19,7 @@ export default function AttendanceDashboardPage() {
 
   const recentAbsentees = [
     {
-      admissionNo: 'LCPHS-B-101',
+      admissionNo: 'DEMO-B-101',
       studentName: 'Zain Tariq',
       gradeSection: 'Grade 9 - A',
       markedAt: '08:12 AM',
@@ -27,7 +27,7 @@ export default function AttendanceDashboardPage() {
       guardianAlerted: 'Tariq Ali (Father)',
     },
     {
-      admissionNo: 'LCPHS-B-142',
+      admissionNo: 'DEMO-B-142',
       studentName: 'Bilal Ahmad',
       gradeSection: 'Grade 10 - Science',
       markedAt: '08:14 AM',
@@ -35,7 +35,7 @@ export default function AttendanceDashboardPage() {
       guardianAlerted: 'Ahmad Raza (Father)',
     },
     {
-      admissionNo: 'LCPHS-B-205',
+      admissionNo: 'DEMO-B-205',
       studentName: 'Usman Ghani',
       gradeSection: 'Grade 7 - B',
       markedAt: '08:21 AM',

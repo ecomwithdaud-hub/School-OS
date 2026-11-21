@@ -33,7 +33,7 @@ export class AcademicsController {
 
   @Post('subjects/seed')
   @RequirePermission(Permission.CURRICULUM_MANAGE)
-  @ApiOperation({ summary: 'Seed default institutional subjects for LCPHS curriculum' })
+  @ApiOperation({ summary: 'Seed default institutional subjects for school curriculum' })
   @HttpCode(HttpStatus.OK)
   seedSubjects(@Req() req: { user: UserContext }) {
     return this.academicsService.seedDefaultSubjects(req.user);

@@ -9,7 +9,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
 
   const mockUser: UserContext = {
     userId: 'u-transport-mgr',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'TRANSPORT_MANAGER' as any,
@@ -70,18 +70,18 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       mockPrisma.vehicle.findMany.mockResolvedValue([
         {
           id: 'veh-1',
-          schoolId: 'sch-lcphs',
+          schoolId: 'sch-demo',
           campusId: 'cmp-boys',
           campus: { name: 'Boys Campus' },
-          registrationNo: 'LEA-26-8910',
+          registrationNo: 'DEMO-BUS-01',
           model: 'Isuzu NPR 50-Seater',
           type: 'BUS',
           seatingCapacity: 50,
-          driverName: 'Muhammad Tariq',
-          driverPhone: '0300-1234567',
-          driverCnic: '35201-1234567-1',
-          conductorName: 'Abdul Majeed',
-          conductorPhone: '0300-7654321',
+          driverName: 'Demo Driver 01',
+          driverPhone: '0300-0000001',
+          driverCnic: '00000-0000000-1',
+          conductorName: 'Demo Conductor 01',
+          conductorPhone: '0300-0000002',
           fitnessExpiry: new Date('2026-12-31'),
           insuranceExpiry: new Date('2026-12-31'),
           odometerKm: 45200,
@@ -93,11 +93,11 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       const result = await service.listVehicles(mockUser);
 
       expect(result).toHaveLength(1);
-      expect(result[0].registrationNo).toBe('LEA-26-8910');
+      expect(result[0].registrationNo).toBe('DEMO-BUS-01');
       expect(result[0].seatingCapacity).toBe(50);
-      expect(result[0].driverName).toBe('Muhammad Tariq');
+      expect(result[0].driverName).toBe('Demo Driver 01');
       expect(mockPrisma.vehicle.findMany).toHaveBeenCalledWith({
-        where: { schoolId: 'sch-lcphs' },
+        where: { schoolId: 'sch-demo' },
         orderBy: { registrationNo: 'asc' },
         include: { campus: { select: { name: true } } },
       });
@@ -107,18 +107,18 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       mockPrisma.vehicle.findUnique.mockResolvedValue(null);
       mockPrisma.vehicle.create.mockResolvedValue({
         id: 'veh-new',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         campus: { name: 'Boys Campus' },
-        registrationNo: 'LEC-26-3456',
+        registrationNo: 'DEMO-BUS-02',
         model: 'Toyota Coaster 29-Seater',
         type: 'COASTER',
         seatingCapacity: 29,
-        driverName: 'Rashid Mahmood',
-        driverPhone: '0301-9988776',
-        driverCnic: '35201-9988776-3',
-        conductorName: 'Shabbir Ahmad',
-        conductorPhone: '0302-1122334',
+        driverName: 'Demo Driver 02',
+        driverPhone: '0301-0000003',
+        driverCnic: '00000-0000000-2',
+        conductorName: 'Demo Conductor 02',
+        conductorPhone: '0302-0000004',
         fitnessExpiry: new Date('2026-12-31'),
         odometerKm: 12500,
         status: 'ACTIVE',
@@ -127,20 +127,20 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
 
       const result = await service.registerVehicle(mockUser, {
         campusId: 'cmp-boys',
-        registrationNo: 'lec-26-3456',
+        registrationNo: 'demo-bus-02',
         model: 'Toyota Coaster 29-Seater',
         type: 'COASTER' as any,
         seatingCapacity: 29,
-        driverName: 'Rashid Mahmood',
-        driverPhone: '0301-9988776',
-        driverCnic: '35201-9988776-3',
-        conductorName: 'Shabbir Ahmad',
-        conductorPhone: '0302-1122334',
+        driverName: 'Demo Driver 02',
+        driverPhone: '0301-0000003',
+        driverCnic: '00000-0000000-2',
+        conductorName: 'Demo Conductor 02',
+        conductorPhone: '0302-0000004',
         fitnessExpiry: '2026-12-31',
         odometerKm: 12500,
       });
 
-      expect(result.registrationNo).toBe('LEC-26-3456');
+      expect(result.registrationNo).toBe('DEMO-BUS-02');
       expect(result.seatingCapacity).toBe(29);
       expect(mockPrisma.vehicle.create).toHaveBeenCalled();
     });
@@ -151,7 +151,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       await expect(
         service.registerVehicle(mockUser, {
           campusId: 'cmp-boys',
-          registrationNo: 'LEA-26-8910',
+          registrationNo: 'DEMO-BUS-01',
           model: 'Duplicate Vehicle',
           type: 'VAN' as any,
           seatingCapacity: 15,
@@ -165,35 +165,35 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
     it('should create route with sequential stops network', async () => {
       mockPrisma.vehicle.findUnique.mockResolvedValue({
         id: 'veh-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         seatingCapacity: 50,
       });
 
       const fullRoute = {
         id: 'rt-101',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         campus: { name: 'Boys Campus' },
         vehicleId: 'veh-1',
         vehicle: {
-          registrationNo: 'LEA-26-8910',
+          registrationNo: 'DEMO-BUS-01',
           model: 'Isuzu NPR 50-Seater',
           seatingCapacity: 50,
-          driverName: 'Muhammad Tariq',
-          driverPhone: '0300-1234567',
-          conductorName: 'Abdul Majeed',
+          driverName: 'Demo Driver 01',
+          driverPhone: '0300-0000001',
+          conductorName: 'Demo Conductor 01',
         },
         routeCode: 'ROUTE-101',
-        routeName: 'RA Bazar - Saddar Cantt Express',
+        routeName: 'Demo Route 01',
         status: 'ACTIVE',
         stops: [
           {
             id: 'st-1',
             routeId: 'rt-101',
             stopOrder: 1,
-            stopName: 'RA Bazar Gate',
-            stopNameUrdu: 'آر اے بازار',
+            stopName: 'Demo Stop 01',
+            stopNameUrdu: 'ڈیمو اسٹاپ ۰۱',
             landmark: 'Near Shell Pump',
             morningPickupTime: '06:45',
             afternoonDropoffTime: '14:15',
@@ -203,8 +203,8 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
             id: 'st-2',
             routeId: 'rt-101',
             stopOrder: 2,
-            stopName: 'Saddar Gol Chakkar',
-            stopNameUrdu: 'صدر گول چکر',
+            stopName: 'Demo Stop 02',
+            stopNameUrdu: 'ڈیمو اسٹاپ ۰۲',
             landmark: 'Askari Bank',
             morningPickupTime: '07:05',
             afternoonDropoffTime: '13:55',
@@ -222,12 +222,12 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
         campusId: 'cmp-boys',
         vehicleId: 'veh-1',
         routeCode: 'route-101',
-        routeName: 'RA Bazar - Saddar Cantt Express',
+        routeName: 'Demo Route 01',
         stops: [
           {
             stopOrder: 1,
-            stopName: 'RA Bazar Gate',
-            stopNameUrdu: 'آر اے بازار',
+            stopName: 'Demo Stop 01',
+            stopNameUrdu: 'ڈیمو اسٹاپ ۰۱',
             landmark: 'Near Shell Pump',
             morningPickupTime: '06:45',
             afternoonDropoffTime: '14:15',
@@ -235,8 +235,8 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
           },
           {
             stopOrder: 2,
-            stopName: 'Saddar Gol Chakkar',
-            stopNameUrdu: 'صدر گول چکر',
+            stopName: 'Demo Stop 02',
+            stopNameUrdu: 'ڈیمو اسٹاپ ۰۲',
             landmark: 'Askari Bank',
             morningPickupTime: '07:05',
             afternoonDropoffTime: '13:55',
@@ -254,8 +254,8 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
     it('should strictly enforce vehicle seating capacity when issuing a bus pass', async () => {
       mockPrisma.student.findUnique.mockResolvedValue({
         id: 'std-over-limit',
-        fullName: 'Bilal Khan',
-        admissionNo: 'LCPHS-2026-999',
+        fullName: 'Demo Student 01',
+        admissionNo: 'DEMO-2026-999',
         family: { familyCode: 'FAM-999' },
         enrollments: [{ section: { gradeTier: '10', name: 'A', campus: { name: 'Boys Campus' } } }],
       });
@@ -263,12 +263,12 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       mockPrisma.transportRoute.findUnique.mockResolvedValue({
         id: 'rt-101',
         routeCode: 'ROUTE-101',
-        routeName: 'RA Bazar Express',
+        routeName: 'Demo Route 01',
         vehicle: {
-          registrationNo: 'LEA-26-8910',
+          registrationNo: 'DEMO-BUS-01',
           seatingCapacity: 2, // Low capacity test limit
         },
-        stops: [{ id: 'stop-1', stopName: 'RA Bazar', monthlyFarePaisa: BigInt(250000) }],
+        stops: [{ id: 'stop-1', stopName: 'Demo Stop 01', monthlyFarePaisa: BigInt(250000) }],
         enrollments: [{ id: 'enr-1' }, { id: 'enr-2' }], // 2 active passengers already!
       });
 
@@ -277,7 +277,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
           studentId: 'std-over-limit',
           routeId: 'rt-101',
           stopId: 'stop-1',
-          emergencyContact: '0300-1122334',
+          emergencyContact: '0300-0000005',
           validUntil: '2026-12-31',
         })
       ).rejects.toThrow(BadRequestException);
@@ -286,8 +286,8 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
     it('should issue digital bus pass with QR code and emergency contact', async () => {
       mockPrisma.student.findUnique.mockResolvedValue({
         id: 'std-1',
-        fullName: 'Ahmed Raza',
-        admissionNo: 'LCPHS-2026-001',
+        fullName: 'Demo Student 02',
+        admissionNo: 'DEMO-2026-001',
         family: { familyCode: 'FAM-001' },
         enrollments: [{ section: { gradeTier: '9', name: 'A', campus: { name: 'Boys Campus' } } }],
       });
@@ -295,18 +295,18 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       mockPrisma.transportRoute.findUnique.mockResolvedValue({
         id: 'rt-101',
         routeCode: 'ROUTE-101',
-        routeName: 'RA Bazar Express',
+        routeName: 'Demo Route 01',
         campus: { name: 'Boys Campus' },
         vehicle: {
-          registrationNo: 'LEA-26-8910',
+          registrationNo: 'DEMO-BUS-01',
           seatingCapacity: 50,
-          driverName: 'Muhammad Tariq',
-          driverPhone: '0300-1234567',
+          driverName: 'Demo Driver 01',
+          driverPhone: '0300-0000001',
         },
         stops: [
           {
             id: 'stop-1',
-            stopName: 'RA Bazar Commercial',
+            stopName: 'Demo Stop 01',
             morningPickupTime: '06:45',
             afternoonDropoffTime: '14:15',
             monthlyFarePaisa: BigInt(250000),
@@ -320,8 +320,8 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
         studentId: 'std-1',
         routeId: 'rt-101',
         stopId: 'stop-1',
-        passNumber: 'BP-ROUTE-101-LCPHS-2026-001',
-        emergencyContact: '0300-9876543',
+        passNumber: 'BP-ROUTE-101-DEMO-2026-001',
+        emergencyContact: '0300-0000006',
         status: 'ACTIVE',
         validUntil: new Date('2026-12-31'),
         createdAt: new Date('2026-01-01'),
@@ -333,12 +333,12 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
         studentId: 'std-1',
         routeId: 'rt-101',
         stopId: 'stop-1',
-        emergencyContact: '0300-9876543',
+        emergencyContact: '0300-0000006',
         validUntil: '2026-12-31',
       });
 
-      expect(pass.passNumber).toBe('BP-ROUTE-101-LCPHS-2026-001');
-      expect(pass.studentName).toBe('Ahmed Raza');
+      expect(pass.passNumber).toBe('BP-ROUTE-101-DEMO-2026-001');
+      expect(pass.studentName).toBe('Demo Student 02');
       expect(pass.monthlyFarePaisa).toBe(250000);
       expect(pass.monthlyFarePKR).toBe('Rs. 2,500');
       expect(pass.qrPayload).toBeDefined();
@@ -357,7 +357,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
       mockPrisma.vehicle.findUnique.mockResolvedValue({
         id: 'veh-1',
         campusId: 'cmp-boys',
-        registrationNo: 'LEA-26-8910',
+        registrationNo: 'DEMO-BUS-01',
         odometerKm: 45000,
       });
 
@@ -373,7 +373,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
 
       mockPrisma.vehicleExpense.create.mockResolvedValue({
         id: 'exp-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         vehicleId: 'veh-1',
         amountPaisa: BigInt(1850000), // Rs. 18,500
         createdAt: new Date(),
@@ -391,7 +391,7 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
         liters: 65,
         receiptNo: 'PSO-OCT-9982',
         date: '2026-11-21',
-        notes: 'Full diesel tank at PSO Saddar Cantt',
+        notes: 'Full diesel tank at Demo Fuel Station',
       });
 
       expect(expense.amountPaisa).toBe(1850000);
@@ -437,13 +437,13 @@ describe('TransportService (Sprint 12 School Fleet, Routes & Bus Pass Management
         enrollments: [
           {
             studentId: 'std-1',
-            student: { fullName: 'Hamza Ali', admissionNo: 'LCPHS-2026-001' },
-            stop: { stopName: 'RA Bazar' },
+            student: { fullName: 'Demo Student 03', admissionNo: 'DEMO-2026-001' },
+            stop: { stopName: 'Demo Stop 01' },
           },
           {
             studentId: 'std-2',
-            student: { fullName: 'Usman Farooq', admissionNo: 'LCPHS-2026-002' },
-            stop: { stopName: 'Saddar Cantt' },
+            student: { fullName: 'Demo Student 04', admissionNo: 'DEMO-2026-002' },
+            stop: { stopName: 'Demo Stop 02' },
           },
         ],
       });

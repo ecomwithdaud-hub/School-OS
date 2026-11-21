@@ -78,7 +78,7 @@ export class AlumniController {
   ) {
     return this.alumniService.issueCertificate(dto, {
       id: user.userId,
-      name: `${user.role} Officer`,
+      name: `${user.roles[0]?.role || 'Staff'} Officer`,
     });
   }
 

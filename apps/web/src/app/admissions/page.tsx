@@ -61,9 +61,9 @@ export default function AdmissionsPage() {
     studentNameUrdu: '',
     dateOfBirth: '2011-04-15',
     gender: 'MALE',
-    bFormNumber: '35201-9876543-1',
+    bFormNumber: '00000-0000000-2',
     fatherName: '',
-    fatherCnic: '35201-1234567-1',
+    fatherCnic: '00000-0000000-1',
     fatherOccupation: 'Civil Engineer, MES Cantt',
     guardianPhone: '+923001234567',
     homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
@@ -96,9 +96,9 @@ export default function AdmissionsPage() {
       studentNameUrdu: 'علی احمد',
       dateOfBirth: '2011-05-10',
       gender: 'MALE',
-      bFormNumber: '35201-1122334-1',
+      bFormNumber: '00000-1122334-1',
       fatherName: 'Ahmed Bilal',
-      fatherCnic: '35201-1234567-9',
+      fatherCnic: '00000-1234567-9',
       fatherOccupation: 'Executive Engineer, Cantonment Board',
       guardianPhone: '+923009988776',
       homeAddress: 'Askari 10, Sector C, Lahore Cantt',
@@ -126,9 +126,9 @@ export default function AdmissionsPage() {
       studentNameUrdu: 'حمزہ فاروق',
       dateOfBirth: '2011-03-12',
       gender: 'MALE',
-      bFormNumber: '35201-4455667-1',
+      bFormNumber: '00000-4455667-1',
       fatherName: 'Farooq Azam',
-      fatherCnic: '35201-7654321-3',
+      fatherCnic: '00000-7654321-3',
       fatherOccupation: 'Senior Auditor, Military Accounts',
       guardianPhone: '+923214455667',
       homeAddress: 'Street 14, Saddar Bazar, Lahore Cantt',
@@ -156,9 +156,9 @@ export default function AdmissionsPage() {
       studentNameUrdu: 'زین علی',
       dateOfBirth: '2011-07-22',
       gender: 'MALE',
-      bFormNumber: '35201-9988776-1',
+      bFormNumber: '00000-9988776-1',
       fatherName: 'Tariq Mehmood',
-      fatherCnic: '35201-8899001-1',
+      fatherCnic: '00000-8899001-1',
       fatherOccupation: 'Businessman, Cavalry Ground',
       guardianPhone: '+923331234567',
       homeAddress: 'Cavalry Ground, Commercial Zone, Lahore',
@@ -179,9 +179,9 @@ export default function AdmissionsPage() {
       studentNameUrdu: 'ایمن فاطمہ',
       dateOfBirth: '2011-09-14',
       gender: 'FEMALE',
-      bFormNumber: '35201-6677889-2',
+      bFormNumber: '00000-6677889-2',
       fatherName: 'Dr. Sajid Malik',
-      fatherCnic: '35201-3344556-5',
+      fatherCnic: '00000-3344556-5',
       fatherOccupation: 'Professor, CMH Medical College',
       guardianPhone: '+923015566778',
       homeAddress: 'Sarwar Road, Officers Colony, Lahore Cantt',
@@ -209,9 +209,9 @@ export default function AdmissionsPage() {
       studentNameUrdu: 'بلال طارق',
       dateOfBirth: '2014-08-10',
       gender: 'MALE',
-      bFormNumber: '35201-5544332-1',
+      bFormNumber: '00000-5544332-1',
       fatherName: 'Tariq Mehmood',
-      fatherCnic: '35201-8899001-1',
+      fatherCnic: '00000-8899001-1',
       fatherOccupation: 'Businessman, Cavalry Ground',
       guardianPhone: '+923331234567',
       homeAddress: 'Cavalry Ground, Commercial Zone, Lahore',
@@ -224,7 +224,7 @@ export default function AdmissionsPage() {
       totalScore: 82,
       percentageScore: 82,
       meritRank: 4,
-      enrolledAdmissionNo: 'LCPHS-BC-2026-0098',
+      enrolledAdmissionNo: 'DEMO-BC-2026-0098',
       challanNumber: 'CHL-2026-00441',
     },
   ]);
@@ -378,7 +378,7 @@ export default function AdmissionsPage() {
   const handleEnrollCandidate = (app: ApplicationItem) => {
     const campusPrefix = app.campus === 'GIRLS' ? 'GC' : 'BC';
     const seq = String(enrolledCount + 105).padStart(4, '0');
-    const admissionNo = `LCPHS-${campusPrefix}-2026-${seq}`;
+    const admissionNo = `DEMO-${campusPrefix}-2026-${seq}`;
     const chlNumber = `CHL-2026-${String(enrolledCount + 442).padStart(5, '0')}`;
 
     setApplications(
@@ -1097,7 +1097,7 @@ export default function AdmissionsPage() {
                   <input
                     type="text"
                     required
-                    placeholder="35201-XXXXXXX-X"
+                    placeholder="00000-XXXXXXX-X"
                     value={newAppForm.bFormNumber}
                     onChange={(e) => setNewAppForm({ ...newAppForm, bFormNumber: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200 font-mono"
@@ -1123,7 +1123,7 @@ export default function AdmissionsPage() {
                   <input
                     type="text"
                     required
-                    placeholder="35201-XXXXXXX-X"
+                    placeholder="00000-XXXXXXX-X"
                     value={newAppForm.fatherCnic}
                     onChange={(e) => setNewAppForm({ ...newAppForm, fatherCnic: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200 font-mono"
@@ -1343,7 +1343,7 @@ export default function AdmissionsPage() {
             <div className="bg-white text-slate-900 p-5 rounded-xl shadow-lg border-2 border-slate-300 space-y-3 text-xs">
               <div className="text-center border-b border-slate-300 pb-2">
                 <div className="font-bold text-sm tracking-wider uppercase text-slate-900">
-                  Lahore Cantt Public High School
+                  DEMO SCHOOL
                 </div>
                 <div className="text-[10px] text-slate-600 font-medium">
                   Cantonment Board Admissions Directorate • Session 2026-2027

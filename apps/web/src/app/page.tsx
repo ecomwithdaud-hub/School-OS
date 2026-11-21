@@ -12,7 +12,7 @@ export default function HomePage() {
             </span>
             <h1 className="text-3xl font-bold text-slate-900 mt-2">School OS</h1>
             <p className="text-slate-600 mt-1">
-              Lahore Cantt Public High School (LCPHS) — Operations Platform
+              DEMO SCHOOL — Operations Platform
             </p>
           </div>
           <Link

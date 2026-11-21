@@ -1,4 +1,4 @@
-import { IsInt, IsMax, IsMin, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class RecordTestScoreDto {
   @IsInt()

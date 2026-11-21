@@ -53,7 +53,7 @@ describe('AuthService', () => {
     prismaMock.user.findFirst.mockResolvedValue({
       id: 'user-uuid-1',
       phone: '03001234567',
-      schoolId: 'school-uuid-lcphs',
+      schoolId: 'school-uuid-demo',
       status: 'ACTIVE',
       locale: 'en',
       roles: [
@@ -64,9 +64,9 @@ describe('AuthService', () => {
         },
       ],
       school: {
-        id: 'school-uuid-lcphs',
-        name: 'Lahore Cantt Public High School',
-        code: 'LCPHS',
+        id: 'school-uuid-demo',
+        name: 'DEMO SCHOOL',
+        code: 'DEMO',
       },
     });
 

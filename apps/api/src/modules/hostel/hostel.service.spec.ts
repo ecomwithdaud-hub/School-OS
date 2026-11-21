@@ -16,13 +16,16 @@ describe('HostelService', () => {
 
   const mockCampus = {
     id: 'campus-boys-1',
-    schoolId: 'school-lcphs-1',
+    schoolId: 'school-demo-1',
     code: 'BOYS',
-    name: 'Boys Campus (Saddar)',
+    name: 'DEMO CAMPUS BOYS',
   };
 
   beforeEach(() => {
     mockPrisma = {
+      schoolSettings: {
+        findUnique: vi.fn().mockResolvedValue({ schoolCode: 'DEMO' }),
+      },
       campus: {
         findUnique: vi.fn().mockResolvedValue(mockCampus),
       },
@@ -59,7 +62,7 @@ describe('HostelService', () => {
   it('1. should create a hostel room and reject duplicate room numbers in the same hostel', async () => {
     const room = await service.createRoom({
       campusId: 'campus-boys-1',
-      hostelName: 'Jinnah Hall (Senior Boys)',
+      hostelName: 'Demo Hall Boys',
       wingName: 'East Wing - 1st Floor',
       roomNumber: 'R-101',
       roomType: HostelRoomType.DORMITORY_4BED,
@@ -76,7 +79,7 @@ describe('HostelService', () => {
     await expect(
       service.createRoom({
         campusId: 'campus-boys-1',
-        hostelName: 'Jinnah Hall (Senior Boys)',
+        hostelName: 'Demo Hall Boys',
         wingName: 'East Wing - 1st Floor',
         roomNumber: 'R-101',
         roomType: HostelRoomType.DORMITORY_4BED,
@@ -89,7 +92,7 @@ describe('HostelService', () => {
     // Room with 4 beds, currently 3 occupied
     mockPrisma.hostelRoom.findUnique.mockResolvedValueOnce({
       id: 'room-1',
-      hostelName: 'Jinnah Hall',
+      hostelName: 'Demo Hall Boys',
       roomNumber: 'R-101',
       totalBeds: 4,
       bedAllocations: [{ id: 'b1' }, { id: 'b2' }, { id: 'b3' }],
@@ -98,24 +101,24 @@ describe('HostelService', () => {
     const allocation = await service.allocateBed({
       campusId: 'campus-boys-1',
       roomId: 'room-1',
-      bedLabel: 'BED-JINNAH-R101-B4',
+      bedLabel: 'BED-DEMO-R101-B4',
       studentId: 'st-ali-1',
-      studentName: 'Ali Ahmed',
-      admissionNumber: 'LCPHS-BC-2026-0042',
+      studentName: 'Demo Student 01',
+      admissionNumber: 'DEMO-BC-2026-0042',
       gradeTier: 'GRADE_9',
       checkInDate: '2026-11-20',
       monthlyHostelFeePaisa: 800000,
       monthlyMessFeePaisa: 1200000,
     });
 
-    expect(allocation.bedLabel).toBe('BED-JINNAH-R101-B4');
+    expect(allocation.bedLabel).toBe('BED-DEMO-R101-B4');
     expect(allocation.monthlyHostelFeePaisa).toBe(800000);
     expect(allocation.monthlyMessFeePaisa).toBe(1200000);
 
     // Now test room full capacity (4 of 4 occupied)
     mockPrisma.hostelRoom.findUnique.mockResolvedValueOnce({
       id: 'room-1',
-      hostelName: 'Jinnah Hall',
+      hostelName: 'Demo Hall Boys',
       roomNumber: 'R-101',
       totalBeds: 4,
       bedAllocations: [{ id: 'b1' }, { id: 'b2' }, { id: 'b3' }, { id: 'b4' }],
@@ -125,10 +128,10 @@ describe('HostelService', () => {
       service.allocateBed({
         campusId: 'campus-boys-1',
         roomId: 'room-1',
-        bedLabel: 'BED-JINNAH-R101-B5',
+        bedLabel: 'BED-DEMO-R101-B5',
         studentId: 'st-bilal-2',
-        studentName: 'Bilal Khan',
-        admissionNumber: 'LCPHS-BC-2026-0043',
+        studentName: 'Demo Student 02',
+        admissionNumber: 'DEMO-BC-2026-0043',
         gradeTier: 'GRADE_9',
         checkInDate: '2026-11-20',
       }),
@@ -144,17 +147,17 @@ describe('HostelService', () => {
 
     mockPrisma.bedAllocation.findFirst.mockResolvedValueOnce({
       id: 'existing-alloc',
-      bedLabel: 'BED-JINNAH-R102-B1',
+      bedLabel: 'BED-DEMO-R102-B1',
     });
 
     await expect(
       service.allocateBed({
         campusId: 'campus-boys-1',
         roomId: 'room-1',
-        bedLabel: 'BED-JINNAH-R101-B1',
+        bedLabel: 'BED-DEMO-R101-B1',
         studentId: 'st-ali-1',
-        studentName: 'Ali Ahmed',
-        admissionNumber: 'LCPHS-BC-2026-0042',
+        studentName: 'Demo Student 01',
+        admissionNumber: 'DEMO-BC-2026-0042',
         gradeTier: 'GRADE_9',
         checkInDate: '2026-11-20',
       }),
@@ -165,8 +168,8 @@ describe('HostelService', () => {
     mockPrisma.bedAllocation.findFirst.mockResolvedValueOnce({
       id: 'alloc-1',
       campusId: 'campus-boys-1',
-      studentName: 'Ali Ahmed',
-      bedLabel: 'BED-JINNAH-R101-B1',
+      studentName: 'Demo Student 01',
+      bedLabel: 'BED-DEMO-R101-B1',
       status: BedStatus.OCCUPIED,
     });
 
@@ -184,14 +187,14 @@ describe('HostelService', () => {
         records: [
           {
             studentId: 'st-1',
-            studentName: 'Ali Ahmed',
+            studentName: 'Demo Student 01',
             roomNumber: 'R-101',
             bedLabel: 'B1',
             status: BoardingAttendanceStatus.PRESENT,
           },
           {
             studentId: 'st-2',
-            studentName: 'Hamza Farooq',
+            studentName: 'Demo Student 03',
             roomNumber: 'R-101',
             bedLabel: 'B2',
             status: BoardingAttendanceStatus.SICK_BAY,
@@ -200,7 +203,7 @@ describe('HostelService', () => {
         ],
       },
       'warden-uuid',
-      'Major (R) Tariq Mahmood (Chief Warden)',
+      'Demo Warden 01',
     );
 
     expect(result.count).toBe(2);
@@ -213,58 +216,58 @@ describe('HostelService', () => {
       {
         campusId: 'campus-boys-1',
         studentId: 'st-1',
-        studentName: 'Zain Ali',
+        studentName: 'Demo Student 04',
         roomNumber: 'R-102',
         outpassType: OutpassType.WEEKEND_HOME,
         departureTime: '2026-11-21T15:00:00Z',
         expectedReturnTime: '2026-11-22T19:00:00Z',
-        escortName: 'Muhammad Ali (Father)',
-        escortCnic: '35201-1234567-1',
-        escortPhone: '0300-1234567',
-        destinationAddress: 'House 42, St 5, Cavalry Ground, Lahore Cantt',
+        escortName: 'Demo Guardian 01',
+        escortCnic: '00000-0000000-1',
+        escortPhone: '0300-0000001',
+        destinationAddress: 'House 0, St 0, Demo Sector',
         reason: 'Weekend Home Visit',
       },
       'warden-uuid',
       'Chief Warden',
     );
 
-    expect(outpass.outpassNumber).toBe('LCPHS-OP-2026-0042');
+    expect(outpass.outpassNumber).toBe('DEMO-OP-2026-0042');
     expect(outpass.status).toBe(OutpassStatus.APPROVED);
-    expect(outpass.qrPayload).toContain('LCPHS-HOSTEL-OUTPASS|LCPHS-OP-2026-0042|Zain Ali|');
+    expect(outpass.qrPayload).toContain('DEMO-HOSTEL-OUTPASS|DEMO-OP-2026-0042|Demo Student 04|');
   });
 
   it('7. should verify outpass departure and handle overdue return timestamp', async () => {
     // 1. DEPART
     mockPrisma.hostelOutpass.findFirst.mockResolvedValueOnce({
       id: 'op-1',
-      outpassNumber: 'LCPHS-OP-2026-0042',
-      studentName: 'Zain Ali',
+      outpassNumber: 'DEMO-OP-2026-0042',
+      studentName: 'Demo Student 04',
       status: OutpassStatus.APPROVED,
       expectedReturnTime: new Date(Date.now() - 3600000), // Expected return was 1 hour ago
     });
 
     const departed = await service.verifyOutpass({
       campusId: 'campus-boys-1',
-      outpassNumber: 'LCPHS-OP-2026-0042',
+      outpassNumber: 'DEMO-OP-2026-0042',
       action: 'DEPART',
-      gateGuardName: 'Havildar Bashir (Gate 1)',
+      gateGuardName: 'Demo Guard 01 (Gate 1)',
     });
     expect(departed.status).toBe(OutpassStatus.DEPARTED);
 
     // 2. Overdue RETURN
     mockPrisma.hostelOutpass.findFirst.mockResolvedValueOnce({
       id: 'op-1',
-      outpassNumber: 'LCPHS-OP-2026-0042',
-      studentName: 'Zain Ali',
+      outpassNumber: 'DEMO-OP-2026-0042',
+      studentName: 'Demo Student 04',
       status: OutpassStatus.DEPARTED,
       expectedReturnTime: new Date(Date.now() - 3600000), // 1 hour overdue
     });
 
     const returned = await service.verifyOutpass({
       campusId: 'campus-boys-1',
-      outpassNumber: 'LCPHS-OP-2026-0042',
+      outpassNumber: 'DEMO-OP-2026-0042',
       action: 'RETURN',
-      gateGuardName: 'Havildar Bashir (Gate 1)',
+      gateGuardName: 'Demo Guard 01 (Gate 1)',
     });
     expect(returned.status).toBe(OutpassStatus.OVERDUE);
   });
@@ -273,13 +276,13 @@ describe('HostelService', () => {
     mockPrisma.bedAllocation.findMany.mockResolvedValueOnce([
       {
         id: 'b1',
-        studentName: 'Ali Ahmed',
+        studentName: 'Demo Student 01',
         monthlyMessFeePaisa: 1200000n, // Rs. 12,000
         monthlyHostelFeePaisa: 800000n, // Rs. 8,000
       },
       {
         id: 'b2',
-        studentName: 'Zain Ali',
+        studentName: 'Demo Student 04',
         monthlyMessFeePaisa: 1200000n, // Rs. 12,000
         monthlyHostelFeePaisa: 800000n, // Rs. 8,000
       },

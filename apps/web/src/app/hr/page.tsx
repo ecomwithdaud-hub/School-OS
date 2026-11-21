@@ -55,10 +55,10 @@ interface PaySlipItem {
 const INITIAL_STAFF: StaffItem[] = [
   {
     id: 'staff-1',
-    code: 'LCPHS-T-101',
+    code: 'DEMO-T-101',
     name: 'Tariq Mehmood',
     phone: '0300-1122334',
-    cnic: '35201-1234567-1',
+    cnic: '00000-0000000-1',
     category: 'TEACHING',
     designation: 'Senior Math Faculty',
     campus: 'Boys Campus',
@@ -69,10 +69,10 @@ const INITIAL_STAFF: StaffItem[] = [
   },
   {
     id: 'staff-2',
-    code: 'LCPHS-AY-201',
+    code: 'DEMO-AY-201',
     name: 'Bano Bibi',
     phone: '0300-2233445',
-    cnic: '35201-7654321-2',
+    cnic: '00000-7654321-2',
     category: 'AYAH',
     designation: 'Pre-School Ayah Caregiver',
     campus: 'Girls Campus',
@@ -83,10 +83,10 @@ const INITIAL_STAFF: StaffItem[] = [
   },
   {
     id: 'staff-3',
-    code: 'LCPHS-GD-101',
+    code: 'DEMO-GD-101',
     name: 'Gul Khan',
     phone: '0300-3344556',
-    cnic: '35201-9988776-3',
+    cnic: '00000-9988776-3',
     category: 'GUARD',
     designation: 'Main Gate Security Officer',
     campus: 'Boys Campus',
@@ -97,10 +97,10 @@ const INITIAL_STAFF: StaffItem[] = [
   },
   {
     id: 'staff-4',
-    code: 'LCPHS-SW-101',
+    code: 'DEMO-SW-101',
     name: 'Boota Masih',
     phone: '0300-4455667',
-    cnic: '35201-5544332-1',
+    cnic: '00000-5544332-1',
     category: 'SWEEPER',
     designation: 'Campus Sanitation Attendant',
     campus: 'Boys Campus',
@@ -111,10 +111,10 @@ const INITIAL_STAFF: StaffItem[] = [
   },
   {
     id: 'staff-5',
-    code: 'LCPHS-CN-101',
+    code: 'DEMO-CN-101',
     name: 'Haji Rafiq',
     phone: '0300-5566778',
-    cnic: '35201-3322110-5',
+    cnic: '00000-3322110-5',
     category: 'CANTEEN',
     designation: 'Canteen Services Supervisor',
     campus: 'Boys Campus',
@@ -147,7 +147,7 @@ const INITIAL_DEVICES: BiometricDevice[] = [
 const INITIAL_ADVANCES: AdvanceItem[] = [
   {
     id: 'adv-101',
-    employeeCode: 'LCPHS-AY-201',
+    employeeCode: 'DEMO-AY-201',
     employeeName: 'Bano Bibi',
     amountPaisa: 3000000,
     recoveryMonths: 3,
@@ -159,7 +159,7 @@ const INITIAL_ADVANCES: AdvanceItem[] = [
   },
   {
     id: 'adv-102',
-    employeeCode: 'LCPHS-SW-101',
+    employeeCode: 'DEMO-SW-101',
     employeeName: 'Boota Masih',
     amountPaisa: 1500000,
     recoveryMonths: 2,
@@ -204,7 +204,7 @@ export default function StaffHrPayrollPage() {
 
   // Calculate payroll summary
   const paySlips: PaySlipItem[] = staffList.map((s) => {
-    const isLate = s.code === 'LCPHS-T-101';
+    const isLate = s.code === 'DEMO-T-101';
     const lateDeduction = isLate ? Math.floor(s.baseSalaryPaisa / 60) : 0; // 0.5 day
     const matchingAdv = advances.find((a) => a.employeeCode === s.code && a.status === 'DISBURSED');
     const advanceDeduction = matchingAdv ? matchingAdv.monthlyDeductionPaisa : 0;
@@ -251,7 +251,7 @@ export default function StaffHrPayrollPage() {
     e.preventDefault();
     const item: StaffItem = {
       id: `staff-${Date.now()}`,
-      code: newStaff.code || `LCPHS-${newStaff.category.slice(0, 2)}-${Math.floor(100 + Math.random() * 900)}`,
+      code: newStaff.code || `DEMO-${newStaff.category.slice(0, 2)}-${Math.floor(100 + Math.random() * 900)}`,
       name: newStaff.name,
       phone: newStaff.phone,
       cnic: newStaff.cnic,
@@ -284,7 +284,7 @@ export default function StaffHrPayrollPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <span style={{ fontSize: '1.5rem' }}>👥</span>
               <h1 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b' }}>
-                LCPHS Staff HR, Biometric Sync & Payroll
+                DEMO SCHOOL Staff HR, Biometric Sync & Payroll
               </h1>
               <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.5rem', backgroundColor: '#e0f2fe', color: '#0369a1', borderRadius: '9999px', fontWeight: '600' }}>
                 Sprint 8 Operational
@@ -556,7 +556,7 @@ export default function StaffHrPayrollPage() {
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Tariq Mehmood</strong> (LCPHS-T-101)</td>
+                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Tariq Mehmood</strong> (DEMO-T-101)</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>Math Faculty</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>07:30</td>
                     <td style={{ padding: '0.5rem 0.75rem', color: '#dc2626', fontWeight: '600' }}>07:55 (25m late)</td>
@@ -568,7 +568,7 @@ export default function StaffHrPayrollPage() {
                     </td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Gul Khan</strong> (LCPHS-GD-101)</td>
+                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Gul Khan</strong> (DEMO-GD-101)</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>Gate Guard</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>07:00</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>06:48</td>
@@ -580,7 +580,7 @@ export default function StaffHrPayrollPage() {
                     </td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Bano Bibi</strong> (LCPHS-AY-201)</td>
+                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Bano Bibi</strong> (DEMO-AY-201)</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>Ayah Caregiver</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>07:15</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>07:10</td>
@@ -592,7 +592,7 @@ export default function StaffHrPayrollPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Boota Masih</strong> (LCPHS-SW-101)</td>
+                    <td style={{ padding: '0.5rem 0.75rem' }}><strong>Boota Masih</strong> (DEMO-SW-101)</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>Sweeper</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>06:30</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>06:25</td>
@@ -1027,7 +1027,7 @@ export default function StaffHrPayrollPage() {
                       type="text"
                       value={newStaff.cnic}
                       onChange={(e) => setNewStaff({ ...newStaff, cnic: e.target.value })}
-                      placeholder="35201-XXXXXXX-X"
+                      placeholder="00000-XXXXXXX-X"
                       style={{ width: '100%', padding: '0.45rem', border: '1px solid #cbd5e1', borderRadius: '0.25rem' }}
                     />
                   </div>

@@ -50,42 +50,42 @@ export default function GateSecurityPage() {
   const [activePasses, setActivePasses] = useState<GatePassItem[]>([
     {
       id: 'gp-1',
-      passCode: 'LCPHS-GP-98A1B2',
+      passCode: 'DEMO-GP-98A1B2',
       passType: 'EARLY_LEAVE',
       studentName: 'Zain Ali Tariq',
-      admissionNo: 'LCPHS-B-101',
+      admissionNo: 'DEMO-B-101',
       gradeSection: 'Grade 9 - A',
       pickupName: 'Tariq Ali',
       relation: 'Father',
-      pickupCnic: '35201-1234567-1',
+      pickupCnic: '00000-0000000-1',
       status: 'ACTIVE',
       validUntil: '14:30 PKT (in 35 mins)',
       photoPlaceholder: '👨',
     },
     {
       id: 'gp-2',
-      passCode: 'LCPHS-GP-77C3D4',
+      passCode: 'DEMO-GP-77C3D4',
       passType: 'DISMISSAL_PICKUP',
       studentName: 'Ahmad Bilal',
-      admissionNo: 'LCPHS-B-142',
+      admissionNo: 'DEMO-B-142',
       gradeSection: 'Grade 10 - Science',
       pickupName: 'Muhammad Bilal',
       relation: 'Uncle (Chacha)',
-      pickupCnic: '35201-7654321-3',
+      pickupCnic: '00000-7654321-3',
       status: 'ACTIVE',
       validUntil: '15:00 PKT (in 65 mins)',
       photoPlaceholder: '🧔',
     },
     {
       id: 'gp-3',
-      passCode: 'LCPHS-GP-55E5F6',
+      passCode: 'DEMO-GP-55E5F6',
       passType: 'DISMISSAL_PICKUP',
       studentName: 'Hamza Farooq',
-      admissionNo: 'LCPHS-B-205',
+      admissionNo: 'DEMO-B-205',
       gradeSection: 'Grade 7 - B',
       pickupName: 'Farooq Ahmad',
       relation: 'Father',
-      pickupCnic: '35202-9988776-5',
+      pickupCnic: '00000-9988776-5',
       status: 'ACTIVE',
       validUntil: '15:15 PKT (in 80 mins)',
       photoPlaceholder: '👨‍💼',
@@ -97,7 +97,7 @@ export default function GateSecurityPage() {
     {
       id: 'vl-1',
       visitorName: 'Mr. Asif Rauf (Contractor)',
-      cnic: '35201-4455667-9',
+      cnic: '00000-4455667-9',
       phone: '+923004455667',
       purpose: 'Science Lab equipment inspection',
       timeIn: '08:45 AM',
@@ -107,7 +107,7 @@ export default function GateSecurityPage() {
     {
       id: 'vl-2',
       visitorName: 'Mrs. Saima Rashid',
-      cnic: '35202-1122334-4',
+      cnic: '00000-1122334-4',
       phone: '+923211122334',
       purpose: 'Admissions office inquiry (Grade 1)',
       timeIn: '09:15 AM',
@@ -117,7 +117,7 @@ export default function GateSecurityPage() {
     {
       id: 'vl-3',
       visitorName: 'Sheikh Nadeem (Vendor)',
-      cnic: '35201-9876543-1',
+      cnic: '00000-0000000-2',
       phone: '+923339876543',
       purpose: 'Stationery delivery and invoice sign-off',
       timeIn: '10:30 AM',
@@ -252,7 +252,7 @@ export default function GateSecurityPage() {
               Campus Gate Security & Visitor Operations
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Lahore Cantt Public High School (LCPHS) — Gate Guard & Pickup Verification Terminal
+              DEMO SCHOOL — Gate Guard & Pickup Verification Terminal
             </p>
           </div>
 
@@ -343,7 +343,7 @@ export default function GateSecurityPage() {
           <form onSubmit={handleScanPass} className="mt-5 flex gap-3">
             <input
               type="text"
-              placeholder="Enter or scan pass code (e.g. LCPHS-GP-98A1B2)"
+              placeholder="Enter or scan pass code (e.g. DEMO-GP-98A1B2)"
               value={scanCodeInput}
               onChange={(e) => setScanCodeInput(e.target.value)}
               className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono text-slate-800 focus:outline-none focus:border-indigo-500 uppercase tracking-wider"
@@ -613,7 +613,7 @@ export default function GateSecurityPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. 35201-1234567-1"
+                    placeholder="e.g. 00000-0000000-1"
                     value={visitorCnic}
                     onChange={(e) => setVisitorCnic(e.target.value)}
                     className="w-full text-xs rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-indigo-500"

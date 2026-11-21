@@ -74,7 +74,8 @@ export class AdmissionsService {
         data: {
           schoolId,
           name,
-          description: `Standard ${name}`,
+          code: name.toUpperCase().replace(/[^A-Z0-9]/g, '_'),
+          isMandatory: true,
         },
       });
     }
@@ -393,9 +394,13 @@ export class AdmissionsService {
     const yearMatch = app.academicSessionYear.match(/\d{4}/);
     const year = yearMatch ? yearMatch[0] : new Date().getFullYear().toString();
 
-    // Student Admission Number: LCPHS-<BC/GC>-YYYY-XXXX
+    // Student Admission Number: <CODE>-<BC/GC>-YYYY-XXXX
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId: user.schoolId },
+    });
+    const prefix = settings?.schoolCode || 'DEMO';
     const studentCount = await this.prisma.student.count({ where: { schoolId: user.schoolId } });
-    const admissionNo = `LCPHS-${campusPrefix}-${year}-${String(studentCount + 1).padStart(4, '0')}`;
+    const admissionNo = `${prefix}-${campusPrefix}-${year}-${String(studentCount + 1).padStart(4, '0')}`;
 
     // Family and Guardian linkage
     let family = await this.prisma.family.findFirst({
@@ -463,7 +468,8 @@ export class AdmissionsService {
         data: {
           studentId: student.id,
           guardianId: guardian.id,
-          relationship: 'FATHER',
+          canPickup: true,
+          canViewFees: true,
         },
       });
     }
@@ -489,9 +495,9 @@ export class AdmissionsService {
       await this.prisma.enrollment.create({
         data: {
           studentId: student.id,
-          sessionId: activeSession.id,
+          academicSessionId: activeSession.id,
           sectionId: dto.sectionId,
-          rollNumber: dto.rollNumber || String(studentCount + 1).padStart(2, '0'),
+          rollNo: dto.rollNumber || String(studentCount + 1).padStart(2, '0'),
         },
       });
     }
@@ -505,14 +511,13 @@ export class AdmissionsService {
     const challan = await this.prisma.challan.create({
       data: {
         schoolId: user.schoolId,
+        campusId: app.campusId,
         studentId: student.id,
         familyId: family.id,
-        challanNumber,
+        challanNo: challanNumber,
         billingMonth: `${year}-01`,
         dueDate,
-        validUntil: dueDate,
-        totalPaisa: BigInt(totalPaisa),
-        payablePaisa: BigInt(totalPaisa),
+        totalAmountPaisa: BigInt(totalPaisa),
         status: 'ISSUED',
       },
     });

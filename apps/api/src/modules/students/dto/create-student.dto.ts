@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateStudentDto {
-  @ApiProperty({ example: 'LCPHS-2026-001', description: 'Unique admission number' })
+  @ApiProperty({ example: 'DEMO-2026-001', description: 'Unique admission number' })
   admissionNo!: string;
 
   @ApiProperty({ example: 'Muhammad Ali', description: 'Full student name' })
@@ -34,7 +34,7 @@ export class CreateStudentDto {
   @ApiProperty({ example: 'FATHER', enum: ['FATHER', 'MOTHER', 'LEGAL_GUARDIAN', 'OTHER'] })
   guardianRelation!: 'FATHER' | 'MOTHER' | 'LEGAL_GUARDIAN' | 'OTHER';
 
-  @ApiProperty({ example: '35201-1234567-1', required: false, description: 'Child B-Form number' })
+  @ApiProperty({ example: '00000-0000000-1', required: false, description: 'Child B-Form number' })
   bFormNo?: string;
 
   @ApiProperty({ example: 'B+', required: false, description: 'Blood group' })

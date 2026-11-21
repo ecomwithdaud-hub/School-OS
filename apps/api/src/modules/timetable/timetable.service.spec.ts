@@ -9,7 +9,7 @@ describe('TimetableService', () => {
 
   const mockCampus = {
     id: 'campus-boys-1',
-    schoolId: 'school-lcphs-1',
+    schoolId: 'school-demo-1',
     code: 'BOYS',
     name: 'Boys Campus (Saddar)',
   };
@@ -46,8 +46,8 @@ describe('TimetableService', () => {
       sectionName: 'Grade 9-A (Science)',
       subjectCode: 'PHY-901-P',
       subjectName: 'Physics Practical (Mechanics & Vernier Calipers)',
-      teacherId: 'teacher-sir-asif',
-      teacherName: 'Sir Asif Mehmood',
+      teacherId: 'teacher-demo-01',
+      teacherName: 'Demo Teacher 01',
       roomId: 'room-phy-lab',
       roomName: 'Physics Laboratory (Senior Wing)',
       dayOfWeek: DayOfWeek.MONDAY,
@@ -67,7 +67,7 @@ describe('TimetableService', () => {
       academicYear: '2026-2027',
       dayOfWeek: DayOfWeek.FRIDAY,
       periodNumber: 6, // Beyond 5 on Friday
-      teacherId: 'teacher-sir-asif',
+      teacherId: 'teacher-demo-01',
       roomId: 'room-12',
       sectionId: 'sec-9a',
     });
@@ -84,8 +84,8 @@ describe('TimetableService', () => {
         sectionName: 'Grade 9-A',
         subjectCode: 'MTH-901',
         subjectName: 'Mathematics',
-        teacherId: 'teacher-sir-asif',
-        teacherName: 'Sir Asif',
+        teacherId: 'teacher-demo-01',
+        teacherName: 'Demo Teacher 01',
         roomId: 'room-12',
         roomName: 'Room 12',
         dayOfWeek: DayOfWeek.FRIDAY,
@@ -97,7 +97,7 @@ describe('TimetableService', () => {
   it('3. should detect and block teacher double-booking collision', async () => {
     mockPrisma.timetableEntry.findFirst.mockResolvedValueOnce({
       id: 'existing-entry-1',
-      teacherName: 'Sir Tariq Jamil',
+      teacherName: 'Demo Teacher 02',
       sectionName: 'Grade 10-B',
       roomName: 'Room 14',
       dayOfWeek: DayOfWeek.TUESDAY,
@@ -109,12 +109,12 @@ describe('TimetableService', () => {
       academicYear: '2026-2027',
       dayOfWeek: DayOfWeek.TUESDAY,
       periodNumber: 2,
-      teacherId: 'teacher-sir-tariq',
+      teacherId: 'teacher-demo-02',
     });
 
     expect(conflictResult.hasConflict).toBe(true);
     expect(conflictResult.conflicts[0].type).toBe(TimetableConflictType.TEACHER_COLLISION);
-    expect(conflictResult.conflicts[0].message).toContain('Sir Tariq Jamil is already assigned to Grade 10-B');
+    expect(conflictResult.conflicts[0].message).toContain('Demo Teacher 02 is already assigned to Grade 10-B');
   });
 
   it('4. should detect and block classroom / laboratory collision', async () => {
@@ -171,8 +171,8 @@ describe('TimetableService', () => {
 
     // 2 candidate teachers
     mockPrisma.staffProfile.findMany.mockResolvedValueOnce([
-      { id: 'free-teacher-1', firstName: 'Sir', lastName: 'Bilal', designation: 'Mathematics Lecturer' },
-      { id: 'free-teacher-2', firstName: 'Sir', lastName: 'Kamran', designation: 'General Science' },
+      { id: 'free-teacher-1', firstName: 'Demo', lastName: 'Teacher 03', designation: 'Mathematics Lecturer' },
+      { id: 'free-teacher-2', firstName: 'Demo', lastName: 'Teacher 04', designation: 'General Science' },
     ]);
 
     // teacher 1 has 18 periods, teacher 2 has 12 periods
@@ -189,10 +189,10 @@ describe('TimetableService', () => {
     });
 
     expect(suggestions.availableCandidateCount).toBe(2);
-    // Sir Kamran has 12 periods vs 18 for Sir Bilal -> Sir Kamran ranked #1
-    expect(suggestions.candidates[0].teacherName).toBe('Sir Kamran');
+    // Demo Teacher 04 has 12 periods vs 18 for Demo Teacher 03 -> Demo Teacher 04 ranked #1
+    expect(suggestions.candidates[0].teacherName).toBe('Demo Teacher 04');
     expect(suggestions.candidates[0].totalWeeklyPeriods).toBe(12);
-    expect(suggestions.candidates[1].teacherName).toBe('Sir Bilal');
+    expect(suggestions.candidates[1].teacherName).toBe('Demo Teacher 03');
     expect(suggestions.candidates[1].totalWeeklyPeriods).toBe(18);
   });
 
@@ -214,9 +214,9 @@ describe('TimetableService', () => {
         subjectName: 'Mathematics',
         roomName: 'Room 12',
         absentTeacherId: 'teacher-absent-1',
-        absentTeacherName: 'Sir Farhan',
+        absentTeacherName: 'Demo Teacher 05',
         substituteTeacherId: 'teacher-busy-1',
-        substituteTeacherName: 'Sir Aslam',
+        substituteTeacherName: 'Demo Teacher 06',
         reason: 'Medical Leave',
       }),
     ).rejects.toThrow(ConflictException);
@@ -234,14 +234,14 @@ describe('TimetableService', () => {
       subjectName: 'Mathematics',
       roomName: 'Room 12',
       absentTeacherId: 'teacher-absent-1',
-      absentTeacherName: 'Sir Farhan',
+      absentTeacherName: 'Demo Teacher 05',
       substituteTeacherId: 'teacher-free-1',
-      substituteTeacherName: 'Sir Kamran',
+      substituteTeacherName: 'Demo Teacher 04',
       reason: 'Medical Leave',
     });
 
     expect(record.status).toBe(SubstitutionStatus.ASSIGNED);
-    expect(record.substituteTeacherName).toBe('Sir Kamran');
+    expect(record.substituteTeacherName).toBe('Demo Teacher 04');
     expect(mockPrisma.substitutionRecord.create).toHaveBeenCalledTimes(1);
   });
 
@@ -253,7 +253,7 @@ describe('TimetableService', () => {
         periodNumber: 1,
         subjectCode: 'MTH-901',
         subjectName: 'Mathematics',
-        teacherName: 'Sir Bilal',
+        teacherName: 'Demo Teacher 03',
         roomName: 'Room 12',
         isLabPeriod: false,
       },
@@ -263,7 +263,7 @@ describe('TimetableService', () => {
         periodNumber: 1,
         subjectCode: 'ISL-901',
         subjectName: 'Islamiat Compulsory',
-        teacherName: 'Qari Saeed',
+        teacherName: 'Demo Teacher 07',
         roomName: 'Room 12',
         isLabPeriod: false,
       },

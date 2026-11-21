@@ -41,7 +41,7 @@ describe('StudentsService', () => {
 
   const boysAdminUser: UserContext = {
     userId: 'admin-boys-id',
-    schoolId: 'school-lcphs',
+    schoolId: 'school-demo',
     roles: [
       {
         role: Role.CAMPUS_ADMIN,
@@ -63,8 +63,8 @@ describe('StudentsService', () => {
           gradeTier: 'G6',
           sectionName: 'A',
           rollNo: '01',
-          guardianPhone: '03001234567',
-          guardianName: 'Tariq Khan',
+          guardianPhone: '03000000001',
+          guardianName: 'Demo Guardian 01',
           guardianRelation: 'FATHER',
         })
       ).rejects.toThrow(ForbiddenException);

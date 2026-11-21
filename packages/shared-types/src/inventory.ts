@@ -26,7 +26,7 @@ export enum AssetStatus {
 
 export interface AssetDto {
   id: string;
-  assetTag: string; // e.g. LCPHS-BC-IT-0042
+  assetTag: string; // e.g. DEMO-BC-IT-0042
   name: string;
   category: AssetCategory;
   condition: AssetCondition;

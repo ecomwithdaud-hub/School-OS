@@ -36,7 +36,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.split(' ')[1];
     try {
       const payload = await this.jwtService.verifyAsync<UserContext>(token, {
-        secret: process.env.JWT_ACCESS_SECRET || 'lcphs_dev_access_secret_super_secure_key',
+        secret: process.env.JWT_ACCESS_SECRET || 'demo_dev_access_secret_super_secure_key',
       });
 
       request.user = payload;

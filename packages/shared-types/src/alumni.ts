@@ -62,7 +62,7 @@ export interface AlumniProfileDto {
 export interface IssuedCertificateDto {
   id: string;
   campusId: string;
-  certificateNumber: string; // e.g. "LCPHS-SLC-2026-0042"
+  certificateNumber: string; // e.g. "DEMO-SLC-2026-0042"
   certificateType: CertificateType;
   studentId: string;
   studentName: string;
@@ -83,7 +83,7 @@ export interface IssuedCertificateDto {
 export interface EndowmentDonationDto {
   id: string;
   campusId: string;
-  receiptNumber: string; // e.g. "LCPHS-DRV-2026-0012"
+  receiptNumber: string; // e.g. "DEMO-DRV-2026-0012"
   donorName: string;
   donorAlumniId?: string | null;
   donorEmail?: string | null;

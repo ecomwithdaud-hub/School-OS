@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'School OS — LCPHS Portal',
+  title: 'School OS — DEMO SCHOOL Portal',
   description: 'Enterprise Dual-Campus School Information & Operations System',
 };
 

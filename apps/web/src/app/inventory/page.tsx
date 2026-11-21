@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 interface AssetItem {
   id: string;
-  assetTag: string; // e.g. LCPHS-BC-IT-0001
+  assetTag: string; // e.g. DEMO-BC-IT-0001
   name: string;
   category: 'CLASSROOM_FURNITURE' | 'IT_EQUIPMENT' | 'SCIENCE_LAB' | 'SPORTS_EQUIPMENT' | 'PLANT_FACILITIES' | 'OFFICE_EQUIPMENT';
   condition: 'EXCELLENT' | 'GOOD' | 'FAIR' | 'NEEDS_REPAIR' | 'DAMAGED' | 'SCRAPPED';
@@ -92,13 +92,13 @@ export default function InventoryPage() {
   });
 
   const [transferForm, setTransferForm] = useState({
-    assetTag: 'LCPHS-BC-IT-0001',
+    assetTag: 'DEMO-BC-IT-0001',
     targetRoom: 'Physics Lab',
     reason: 'Temporary reallocation for Matric Board practical examinations',
   });
 
   const [maintForm, setMaintForm] = useState({
-    assetTag: 'LCPHS-BC-PLT-0001',
+    assetTag: 'DEMO-BC-PLT-0001',
     description: 'Quarterly Mobil oil & filter change, radiator flushing, and alternator tune-up',
     type: 'SERVICING',
     vendor: 'Pak Generators Technical Services Lahore Cantt',
@@ -110,14 +110,14 @@ export default function InventoryPage() {
     campus: 'BOYS',
     roomName: 'Computer Lab 1',
     auditorName: 'Tariq Mehmood (Vice Principal)',
-    checkedTags: ['LCPHS-BC-IT-0001'],
+    checkedTags: ['DEMO-BC-IT-0001'],
   });
 
   // State: Assets
   const [assets, setAssets] = useState<AssetItem[]>([
     {
       id: 'ast-1',
-      assetTag: 'LCPHS-BC-IT-0001',
+      assetTag: 'DEMO-BC-IT-0001',
       name: 'HP ProDesk 600 G4 Workstation Core i7',
       category: 'IT_EQUIPMENT',
       condition: 'GOOD',
@@ -137,7 +137,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-2',
-      assetTag: 'LCPHS-BC-IT-0002',
+      assetTag: 'DEMO-BC-IT-0002',
       name: 'Epson Laser Multimedia Projector EB-X49',
       category: 'IT_EQUIPMENT',
       condition: 'EXCELLENT',
@@ -157,7 +157,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-3',
-      assetTag: 'LCPHS-BC-SCI-0001',
+      assetTag: 'DEMO-BC-SCI-0001',
       name: 'Binocular Compound Microscope 1000x',
       category: 'SCIENCE_LAB',
       condition: 'GOOD',
@@ -177,7 +177,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-4',
-      assetTag: 'LCPHS-BC-FURN-0001',
+      assetTag: 'DEMO-BC-FURN-0001',
       name: 'Dual Ergonomic Student Desks (Set of 20)',
       category: 'CLASSROOM_FURNITURE',
       condition: 'GOOD',
@@ -197,7 +197,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-5',
-      assetTag: 'LCPHS-BC-PLT-0001',
+      assetTag: 'DEMO-BC-PLT-0001',
       name: 'Cummins 50kVA Silent Canopy Diesel Generator',
       category: 'PLANT_FACILITIES',
       condition: 'NEEDS_REPAIR',
@@ -217,7 +217,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-6',
-      assetTag: 'LCPHS-GC-IT-0001',
+      assetTag: 'DEMO-GC-IT-0001',
       name: 'Dell OptiPlex 7070 Core i7 Workstation',
       category: 'IT_EQUIPMENT',
       condition: 'GOOD',
@@ -237,7 +237,7 @@ export default function InventoryPage() {
     },
     {
       id: 'ast-7',
-      assetTag: 'LCPHS-GC-FURN-0001',
+      assetTag: 'DEMO-GC-FURN-0001',
       name: 'Ceramic Magnetic Whiteboard 8x4 ft with Stand',
       category: 'CLASSROOM_FURNITURE',
       condition: 'EXCELLENT',
@@ -261,7 +261,7 @@ export default function InventoryPage() {
   const [transfers, setTransfers] = useState<TransferItem[]>([
     {
       id: 'trf-1',
-      assetTag: 'LCPHS-BC-IT-0002',
+      assetTag: 'DEMO-BC-IT-0002',
       assetName: 'Epson Laser Multimedia Projector EB-X49',
       fromRoom: 'AV Presentation Room',
       toRoom: 'Physics Lab',
@@ -271,7 +271,7 @@ export default function InventoryPage() {
     },
     {
       id: 'trf-2',
-      assetTag: 'LCPHS-BC-FURN-0001',
+      assetTag: 'DEMO-BC-FURN-0001',
       assetName: 'Dual Ergonomic Student Desks (Set of 20)',
       fromRoom: 'Central Furniture Store',
       toRoom: 'Room 14 - Grade 10-A',
@@ -285,7 +285,7 @@ export default function InventoryPage() {
   const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceItem[]>([
     {
       id: 'mnt-1',
-      assetTag: 'LCPHS-BC-PLT-0001',
+      assetTag: 'DEMO-BC-PLT-0001',
       assetName: 'Cummins 50kVA Silent Diesel Generator',
       description: 'Replaced fuel lift pump, alternator belt, and flushed coolant',
       type: 'REPAIR',
@@ -296,7 +296,7 @@ export default function InventoryPage() {
     },
     {
       id: 'mnt-2',
-      assetTag: 'LCPHS-BC-IT-0001',
+      assetTag: 'DEMO-BC-IT-0001',
       assetName: 'HP ProDesk 600 G4 Workstation Core i7',
       description: 'Upgraded to 16GB DDR4 RAM and applied Arctic MX-4 thermal paste',
       type: 'SERVICING',
@@ -376,7 +376,7 @@ export default function InventoryPage() {
         : 'GEN';
 
     const count = assets.filter((a) => a.campus === newAsset.campus && a.category === newAsset.category).length;
-    const tag = `LCPHS-${campusPrefix}-${catCode}-${String(count + 1).padStart(4, '0')}`;
+    const tag = `DEMO-${campusPrefix}-${catCode}-${String(count + 1).padStart(4, '0')}`;
 
     const created: AssetItem = {
       id: `ast-${Date.now()}`,
@@ -580,7 +580,7 @@ export default function InventoryPage() {
                   {lang === 'en' ? 'Sprint 14 Enterprise Asset Core' : 'کیمپس فکسڈ اثاثہ جاتی نظام'}
                 </span>
                 <span className="text-xs text-slate-400">
-                  {lang === 'en' ? 'Lahore Cantt Public High School (LCPHS)' : 'لاہور کینٹ پبلک ہائی اسکول'}
+                  {lang === 'en' ? 'DEMO SCHOOL' : 'لاہور کینٹ پبلک ہائی اسکول'}
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -1414,7 +1414,7 @@ export default function InventoryPage() {
             <div className="bg-white text-slate-900 p-4 rounded-xl shadow-lg border-2 border-dashed border-slate-400 text-left space-y-2">
               <div className="flex items-center justify-between border-b border-slate-300 pb-1.5">
                 <div className="text-[10px] font-bold tracking-wider uppercase text-slate-700">
-                  Lahore Cantt Public High School
+                  DEMO SCHOOL
                 </div>
                 <div className="text-[9px] bg-slate-200 px-1.5 py-0.5 rounded font-mono font-semibold">
                   {selectedAssetForQr.campus}

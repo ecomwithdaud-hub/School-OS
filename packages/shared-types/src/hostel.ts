@@ -54,7 +54,7 @@ export enum MealType {
 export interface HostelRoomDto {
   id: string;
   campusId: string;
-  hostelName: string; // e.g. "Jinnah Hall (Senior Boys)"
+  hostelName: string; // e.g. "Demo Hall (Senior Boys)"
   wingName: string;   // e.g. "East Wing - 1st Floor"
   roomNumber: string; // e.g. "R-104"
   roomType: HostelRoomType;
@@ -102,7 +102,7 @@ export interface BoardingAttendanceRecordDto {
 export interface HostelOutpassDto {
   id: string;
   campusId: string;
-  outpassNumber: string; // e.g. "LCPHS-OP-2026-0042"
+  outpassNumber: string; // e.g. "DEMO-OP-2026-0042"
   studentId: string;
   studentName: string;
   roomNumber: string;

@@ -90,7 +90,7 @@ export class CurriculumService {
   }
 
   /**
-   * Standard institutional subjects catalog for LCPHS (Playgroup to G10 Matric).
+   * Standard institutional subjects catalog (Playgroup to G10 Matric).
    */
   getDefaultSubjects() {
     return [

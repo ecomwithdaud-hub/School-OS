@@ -18,7 +18,7 @@ describe('Academics Module (Sprint 10 Curriculum & BISE Exam Engine)', () => {
 
   const mockUser: UserContext = {
     userId: 'u-principal-1',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'PRINCIPAL' as any,
@@ -163,7 +163,7 @@ describe('Academics Module (Sprint 10 Curriculum & BISE Exam Engine)', () => {
     it('should record bulk marks with automatic percentage and grading', async () => {
       mockPrisma.examTerm.findFirst.mockResolvedValue({
         id: 'term-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'campus-boys-1',
         name: 'First Term Examination 2026',
         isLocked: false,
@@ -214,10 +214,10 @@ describe('Academics Module (Sprint 10 Curriculum & BISE Exam Engine)', () => {
     it('should generate high-fidelity report card and compute section class rank', async () => {
       mockPrisma.student.findFirst.mockResolvedValue({
         id: 'stud-1',
-        schoolId: 'sch-lcphs',
-        admissionNo: 'LCPHS-2026-0042',
-        fullName: 'Muhammad Ahmad',
-        family: { guardians: [{ isPrimary: true, user: { phone: '03001234567' } }] },
+        schoolId: 'sch-demo',
+        admissionNo: 'DEMO-2026-0042',
+        fullName: 'Demo Student 01',
+        family: { guardians: [{ isPrimary: true, user: { phone: '03000000001' } }] },
         enrollments: [
           {
             section: {
@@ -270,7 +270,7 @@ describe('Academics Module (Sprint 10 Curriculum & BISE Exam Engine)', () => {
 
       const reportCard = await service.generateReportCard(mockUser, 'stud-1', 'term-1');
 
-      expect(reportCard.fullName).toBe('Muhammad Ahmad');
+      expect(reportCard.fullName).toBe('Demo Student 01');
       expect(reportCard.totalMarksObtained).toBe(175);
       expect(reportCard.maxTotalMarks).toBe(200);
       expect(reportCard.overallPercentage).toBe(87.5);
@@ -292,7 +292,7 @@ describe('Academics Module (Sprint 10 Curriculum & BISE Exam Engine)', () => {
         student: {
           id: 'stud-1',
           fullName: 'Ali Raza Chaudhry',
-          bFormNo: '35201-9876543-1',
+          bFormNo: '00000-0000000-2',
           dateOfBirth: new Date('2010-04-15'),
           family: { guardians: [{ isPrimary: true }] },
         },

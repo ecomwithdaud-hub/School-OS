@@ -127,7 +127,7 @@ const SAMPLE_ALUMNI: AlumniProfile[] = [
 const SAMPLE_CERTIFICATES: IssuedCertificateItem[] = [
   {
     id: 'cert-1',
-    certificateNumber: 'LCPHS-SLC-2026-0042',
+    certificateNumber: 'DEMO-SLC-2026-0042',
     certificateType: 'LEAVING_CERTIFICATE',
     studentName: 'Muhammad Zaid Khan',
     fatherName: 'Tariq Khan',
@@ -136,13 +136,13 @@ const SAMPLE_CERTIFICATES: IssuedCertificateItem[] = [
     leavingDate: '2024-05-15',
     conduct: 'EXEMPLARY',
     biseLahoreMarks: '1058/1100 (Grade A+)',
-    qrPayload: 'LCPHS-VERIFY:LCPHS-SLC-2026-0042:E948F51247B102ED300738056BF4B76B',
+    qrPayload: 'DEMO SCHOOL-VERIFY:DEMO-SLC-2026-0042:E948F51247B102ED300738056BF4B76B',
     issuedByName: 'Vice Principal',
     issuedAt: '2026-11-20',
   },
   {
     id: 'cert-2',
-    certificateNumber: 'LCPHS-CC-2026-0019',
+    certificateNumber: 'DEMO-CC-2026-0019',
     certificateType: 'CHARACTER_CERTIFICATE',
     studentName: 'Ali Ahmed',
     fatherName: 'Ahmed Raza',
@@ -151,7 +151,7 @@ const SAMPLE_CERTIFICATES: IssuedCertificateItem[] = [
     leavingDate: '2025-06-10',
     conduct: 'VERY_GOOD',
     biseLahoreMarks: '1024/1100 (Grade A+)',
-    qrPayload: 'LCPHS-VERIFY:LCPHS-CC-2026-0019:7F02BA89CC120A88D149B01124EE9812',
+    qrPayload: 'DEMO SCHOOL-VERIFY:DEMO-CC-2026-0019:7F02BA89CC120A88D149B01124EE9812',
     issuedByName: 'Principal',
     issuedAt: '2026-11-18',
   },
@@ -160,7 +160,7 @@ const SAMPLE_CERTIFICATES: IssuedCertificateItem[] = [
 const SAMPLE_DONATIONS: EndowmentDonationItem[] = [
   {
     id: 'don-1',
-    receiptNumber: 'LCPHS-DRV-2026-0012',
+    receiptNumber: 'DEMO-DRV-2026-0012',
     donorName: 'Brigadier (R) Salman Farooq',
     donorBatchYear: 1995,
     fundType: 'NEED_BASED_SCHOLARSHIP',
@@ -175,7 +175,7 @@ const SAMPLE_DONATIONS: EndowmentDonationItem[] = [
   },
   {
     id: 'don-2',
-    receiptNumber: 'LCPHS-DRV-2026-0011',
+    receiptNumber: 'DEMO-DRV-2026-0011',
     donorName: 'Major (R) Asad Bashir',
     donorBatchYear: 1998,
     fundType: 'CAMPUS_INFRASTRUCTURE',
@@ -190,7 +190,7 @@ const SAMPLE_DONATIONS: EndowmentDonationItem[] = [
   },
   {
     id: 'don-3',
-    receiptNumber: 'LCPHS-DRV-2026-0010',
+    receiptNumber: 'DEMO-DRV-2026-0010',
     donorName: 'Old Boys Association (Class of 2010)',
     donorBatchYear: 2010,
     fundType: 'SPORTS_DEVELOPMENT',
@@ -205,7 +205,7 @@ const SAMPLE_DONATIONS: EndowmentDonationItem[] = [
   },
   {
     id: 'don-4',
-    receiptNumber: 'LCPHS-DRV-2026-0009',
+    receiptNumber: 'DEMO-DRV-2026-0009',
     donorName: 'Dr. Usman Ali',
     donorBatchYear: 2014,
     fundType: 'GENERAL_ENDOWMENT',
@@ -314,7 +314,7 @@ export default function AlumniPage() {
     e.preventDefault();
     const prefix = newCert.certificateType === 'LEAVING_CERTIFICATE' ? 'SLC' : newCert.certificateType === 'CHARACTER_CERTIFICATE' ? 'CC' : 'TR';
     const seq = String(certificates.length + 1).padStart(4, '0');
-    const certNumber = `LCPHS-${prefix}-2026-${seq}`;
+    const certNumber = `DEMO-${prefix}-2026-${seq}`;
     const hash = Math.random().toString(36).substring(2, 12).toUpperCase() + Math.random().toString(36).substring(2, 10).toUpperCase();
 
     const created: IssuedCertificateItem = {
@@ -328,7 +328,7 @@ export default function AlumniPage() {
       leavingDate: newCert.leavingDate,
       conduct: newCert.conduct,
       biseLahoreMarks: newCert.biseLahoreMarks,
-      qrPayload: `LCPHS-VERIFY:${certNumber}:${hash}`,
+      qrPayload: `DEMO SCHOOL-VERIFY:${certNumber}:${hash}`,
       issuedByName: 'Vice Principal',
       issuedAt: new Date().toISOString().split('T')[0],
     };
@@ -345,7 +345,7 @@ export default function AlumniPage() {
     if (found) {
       setVerifyResult({ verified: true, data: found });
     } else {
-      setVerifyResult({ verified: false, message: 'No official record matches this certificate number in LCPHS BISE Lahore Archive.' });
+      setVerifyResult({ verified: false, message: 'No official record matches this certificate number in DEMO SCHOOL BISE Lahore Archive.' });
     }
   };
 
@@ -354,7 +354,7 @@ export default function AlumniPage() {
     e.preventDefault();
     const amountPaisa = newDonation.amountRupees * 100;
     const seq = String(donations.length + 1).padStart(4, '0');
-    const receiptNumber = `LCPHS-DRV-2026-${seq}`;
+    const receiptNumber = `DEMO-DRV-2026-${seq}`;
     const journalEntryId = `JE-ENDOW-2026-${Math.random().toString(16).substring(2, 8).toUpperCase()}`;
 
     const debitAccount = newDonation.paymentMethod === 'CASH' ? '1010-CASH' : '1020-BANK';
@@ -700,7 +700,7 @@ export default function AlumniPage() {
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. LCPHS-SLC-2026-0042"
+                        placeholder="e.g. DEMO-SLC-2026-0042"
                         value={verifyCertNumber}
                         onChange={(e) => setVerifyCertNumber(e.target.value)}
                         className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-amber-500"
@@ -726,7 +726,7 @@ export default function AlumniPage() {
                       {verifyResult.verified && verifyResult.data ? (
                         <div className="space-y-1">
                           <div className="font-bold flex items-center gap-1 text-emerald-700">
-                            <span>✅</span> Authentic LCPHS Certificate
+                            <span>✅</span> Authentic DEMO SCHOOL Certificate
                           </div>
                           <div>Student: <strong>{verifyResult.data.studentName}</strong></div>
                           <div>Matric Roll: <span className="font-mono">{verifyResult.data.matricRollNo}</span></div>
@@ -896,7 +896,7 @@ export default function AlumniPage() {
                   Upcoming Annual Event
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 mt-3">
-                  LCPHS Old Boys & Girls Gala & Reunion 2026
+                  DEMO SCHOOL Old Boys & Girls Gala & Reunion 2026
                 </h3>
                 <p className="text-xs text-slate-600 mt-2">
                   Annual homecoming celebrating 40 years of academic excellence. Special felicitation of the Class of 2014 & 2018.
@@ -1254,7 +1254,7 @@ export default function AlumniPage() {
               {/* Emblem */}
               <div className="text-4xl mb-1">🏛️</div>
               <h2 className="text-xl font-bold text-slate-900 tracking-wide uppercase">
-                Lahore Cantt Public High School
+                DEMO SCHOOL
               </h2>
               <div className="text-xs font-semibold text-slate-600">
                 Saddar Garrison, Lahore Cantt • Affiliated with BISE Lahore

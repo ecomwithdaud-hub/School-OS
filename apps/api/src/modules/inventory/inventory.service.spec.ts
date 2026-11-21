@@ -10,7 +10,7 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
 
   const mockUser: UserContext = {
     userId: 'u-estate-1',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'ESTATE_MANAGER' as any,
@@ -21,6 +21,9 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
 
   beforeEach(() => {
     mockPrisma = {
+      schoolSettings: {
+        findUnique: vi.fn().mockResolvedValue({ schoolCode: 'DEMO' }),
+      },
       campus: {
         findUnique: vi.fn(),
       },
@@ -94,12 +97,12 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
         salvageValuePaisa: 500000, // Rs. 5,000
       });
 
-      expect(res.assetTag).toBe('LCPHS-BC-IT-0042');
+      expect(res.assetTag).toBe('DEMO-BC-IT-0042');
       expect(res.name).toBe('Core i7 Workstation (Lab 1)');
       expect(res.purchasePricePaisa).toBe(8500000);
       expect(res.netBookValuePaisa).toBe(8500000);
       expect(res.accumulatedDepreciationPaisa).toBe(0);
-      expect(JSON.parse(res.qrCodePayload).tag).toBe('LCPHS-BC-IT-0042');
+      expect(JSON.parse(res.qrCodePayload).tag).toBe('DEMO-BC-IT-0042');
     });
 
     it('should post balanced double-entry GL journal entry when postProcurementGl is true', async () => {
@@ -136,7 +139,7 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
         postProcurementGl: true,
       });
 
-      expect(res.assetTag).toBe('LCPHS-BC-SCI-0010');
+      expect(res.assetTag).toBe('DEMO-BC-SCI-0010');
       expect(mockPrisma.journalEntry.create).toHaveBeenCalled();
       const callArgs = mockPrisma.journalEntry.create.mock.calls[0][0];
       expect(callArgs.data.lines.create).toHaveLength(2);
@@ -149,9 +152,9 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
     it('should transfer asset from one room to another and record transfer log', async () => {
       mockPrisma.asset.findUnique.mockResolvedValue({
         id: 'ast-desk-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'c-boys',
-        assetTag: 'LCPHS-BC-FURN-0110',
+        assetTag: 'DEMO-BC-FURN-0110',
         roomName: 'Room 12 - Grade 9-A',
         custodianStaffId: null,
       });
@@ -192,9 +195,9 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
     it('should log maintenance repair and post balanced GL journal entry', async () => {
       mockPrisma.asset.findUnique.mockResolvedValue({
         id: 'ast-ups-1',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'c-boys',
-        assetTag: 'LCPHS-BC-IT-0005',
+        assetTag: 'DEMO-BC-IT-0005',
         name: '20kVA Online UPS System',
         condition: 'DAMAGED',
       });
@@ -208,7 +211,7 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
       mockPrisma.assetMaintenance.create.mockResolvedValue({
         id: 'mnt-1',
         assetId: 'ast-ups-1',
-        assetTag: 'LCPHS-BC-IT-0005',
+        assetTag: 'DEMO-BC-IT-0005',
         description: 'Replaced 4 dry battery cells and calibrated inverter output',
         maintenanceType: 'REPAIR',
         vendorName: 'Falcon Power Solutions Lahore',
@@ -250,7 +253,7 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
       mockPrisma.asset.findMany.mockResolvedValue([
         {
           id: 'ast-pc-1',
-          assetTag: 'LCPHS-BC-IT-0001',
+          assetTag: 'DEMO-BC-IT-0001',
           name: 'Staff Room Desktop PC',
           purchasePricePaisa: BigInt(12000000),
           salvageValuePaisa: BigInt(0),
@@ -259,7 +262,7 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
         },
         {
           id: 'ast-prj-1',
-          assetTag: 'LCPHS-BC-IT-0002',
+          assetTag: 'DEMO-BC-IT-0002',
           name: 'Multimedia Projector',
           purchasePricePaisa: BigInt(6000000),
           salvageValuePaisa: BigInt(600000),
@@ -305,9 +308,9 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
 
       // 3 assets recorded in Computer Lab 1
       mockPrisma.asset.findMany.mockResolvedValue([
-        { id: 'a1', assetTag: 'LCPHS-BC-IT-0001', roomName: 'Computer Lab 1' },
-        { id: 'a2', assetTag: 'LCPHS-BC-IT-0002', roomName: 'Computer Lab 1' },
-        { id: 'a3', assetTag: 'LCPHS-BC-IT-0003', roomName: 'Computer Lab 1' },
+        { id: 'a1', assetTag: 'DEMO-BC-IT-0001', roomName: 'Computer Lab 1' },
+        { id: 'a2', assetTag: 'DEMO-BC-IT-0002', roomName: 'Computer Lab 1' },
+        { id: 'a3', assetTag: 'DEMO-BC-IT-0003', roomName: 'Computer Lab 1' },
       ]);
 
       mockPrisma.assetAudit.create.mockImplementation((args: any) => ({
@@ -321,8 +324,8 @@ describe('InventoryService (Sprint 14 Campus Inventory, Fixed Assets & Depreciat
         roomName: 'Computer Lab 1',
         auditorStaffId: 'st-audit-1',
         auditedAssetTags: [
-          { assetTag: 'LCPHS-BC-IT-0001', condition: AssetCondition.GOOD, status: AssetStatus.IN_SERVICE },
-          { assetTag: 'LCPHS-BC-IT-0002', condition: AssetCondition.DAMAGED, status: AssetStatus.IN_MAINTENANCE },
+          { assetTag: 'DEMO-BC-IT-0001', condition: AssetCondition.GOOD, status: AssetStatus.IN_SERVICE },
+          { assetTag: 'DEMO-BC-IT-0002', condition: AssetCondition.DAMAGED, status: AssetStatus.IN_MAINTENANCE },
         ],
         notes: 'Annual pre-winter room physical audit',
       });

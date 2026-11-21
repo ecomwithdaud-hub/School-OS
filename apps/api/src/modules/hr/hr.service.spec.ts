@@ -117,8 +117,8 @@ describe('HrService', () => {
         id: 'staff-1',
         userId: 'new-user-1',
         campusId: 'campus-boys-1',
-        employeeCode: 'LCPHS-GD-101',
-        fullName: 'Gul Khan',
+        employeeCode: 'DEMO-GD-101',
+        fullName: 'Demo Staff 01',
         category: StaffCategory.GUARD,
         baseSalary: BigInt(2800000), // Rs. 28,000.00
         shiftStart: '07:00',
@@ -129,8 +129,8 @@ describe('HrService', () => {
 
       const res = await service.createStaffProfile(mockAdminUser, {
         campusId: 'campus-boys-1',
-        employeeCode: 'LCPHS-GD-101',
-        fullName: 'Gul Khan',
+        employeeCode: 'DEMO-GD-101',
+        fullName: 'Demo Staff 01',
         phone: '03009998877',
         designation: 'Main Gate Guard',
         department: 'Security',
@@ -140,7 +140,7 @@ describe('HrService', () => {
         shiftEnd: '19:00',
       });
 
-      expect(res.employeeCode).toBe('LCPHS-GD-101');
+      expect(res.employeeCode).toBe('DEMO-GD-101');
       expect(res.baseSalaryPaisa).toBe(2800000);
     });
 
@@ -154,7 +154,7 @@ describe('HrService', () => {
       await expect(
         service.createStaffProfile(mockAdminUser, {
           campusId: 'campus-boys-1',
-          employeeCode: 'LCPHS-GD-101',
+          employeeCode: 'DEMO-GD-101',
           fullName: 'Duplicate Staff',
           phone: '03001112233',
           designation: 'Security Guard',
@@ -174,8 +174,8 @@ describe('HrService', () => {
       await expect(
         service.createStaffProfile(mockAdminUser, {
           campusId: 'campus-girls-1',
-          employeeCode: 'LCPHS-AY-101',
-          fullName: 'Bano Bibi',
+          employeeCode: 'DEMO-AY-101',
+          fullName: 'Demo Staff 02',
           phone: '03004445566',
           designation: 'Ayah',
           department: 'Early Childhood',
@@ -200,7 +200,7 @@ describe('HrService', () => {
       // Staff shift starts at 07:30. Punch is at 07:55 (25 min late > 15 min grace)
       prisma.staffProfile.findFirst.mockResolvedValue({
         id: 'staff-1',
-        employeeCode: 'LCPHS-T-101',
+        employeeCode: 'DEMO-T-101',
         shiftStart: '07:30',
       });
       prisma.staffAttendanceRecord.findUnique.mockResolvedValue(null);
@@ -210,7 +210,7 @@ describe('HrService', () => {
         biometricDeviceId: 'device-1',
         punches: [
           {
-            employeeCode: 'LCPHS-T-101',
+            employeeCode: 'DEMO-T-101',
             timestamp: '2026-11-21T07:55:00.000Z',
             punchType: BiometricPunchType.CHECK_IN,
           },
@@ -235,7 +235,7 @@ describe('HrService', () => {
     it('should calculate monthly installment deduction and create advance request', async () => {
       prisma.staffProfile.findUnique.mockResolvedValue({
         id: 'staff-1',
-        employeeCode: 'LCPHS-SW-01',
+        employeeCode: 'DEMO-SW-01',
         baseSalary: BigInt(2500000), // Rs. 25,000.00
         campus: { schoolId: 'school-1' },
       });
@@ -289,8 +289,8 @@ describe('HrService', () => {
         amountPaisa: BigInt(2000000),
         staffProfile: {
           id: 'staff-1',
-          employeeCode: 'LCPHS-GD-01',
-          fullName: 'Gul Khan',
+          employeeCode: 'DEMO-GD-01',
+          fullName: 'Demo Staff 01',
           campusId: 'campus-boys-1',
         },
       });
@@ -316,14 +316,14 @@ describe('HrService', () => {
       expect(prisma.journalEntry.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            reference: 'ADVANCE:LCPHS-GD-01',
+            reference: 'ADVANCE:DEMO-GD-01',
             lines: {
               create: [
                 {
                   accountId: 'acc-advances',
                   debitPaisa: BigInt(2000000),
                   creditPaisa: BigInt(0),
-                  memo: expect.stringContaining('Gul Khan'),
+                  memo: expect.stringContaining('Demo Staff 01'),
                 },
                 {
                   accountId: 'acc-cash',
@@ -348,8 +348,8 @@ describe('HrService', () => {
       prisma.staffProfile.findMany.mockResolvedValue([
         {
           id: 'staff-1',
-          employeeCode: 'LCPHS-T-01',
-          fullName: 'Tariq Mehmood',
+          employeeCode: 'DEMO-T-01',
+          fullName: 'Demo Teacher 01',
           designation: 'Math Teacher',
           category: StaffCategory.TEACHING,
           baseSalary: BigInt(3000000), // Rs. 30,000.00
@@ -383,8 +383,8 @@ describe('HrService', () => {
           {
             id: 'ps-1',
             staffProfile: {
-              employeeCode: 'LCPHS-T-01',
-              fullName: 'Tariq Mehmood',
+              employeeCode: 'DEMO-T-01',
+              fullName: 'Demo Teacher 01',
               designation: 'Math Teacher',
               category: StaffCategory.TEACHING,
             },

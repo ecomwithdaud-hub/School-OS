@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { BiometricPunchType } from '@school-os/shared-types';
 
 export class BiometricPunchItemDto {
-  @ApiProperty({ example: 'LCPHS-T-101', description: 'Employee Code or Biometric Enrollment ID' })
+  @ApiProperty({ example: 'DEMO-T-101', description: 'Employee Code or Biometric Enrollment ID' })
   employeeCode!: string;
 
   @ApiProperty({ example: '2026-11-21T07:25:00.000Z', description: 'Punch Timestamp ISO string' })

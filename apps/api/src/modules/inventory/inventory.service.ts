@@ -224,7 +224,11 @@ export class InventoryService {
       },
     });
     const seq = String(count + 1).padStart(4, '0');
-    const assetTag = `LCPHS-${campusPrefix}-${catCode}-${seq}`;
+    const settings = await this.prisma.schoolSettings.findUnique({
+      where: { schoolId: campus.schoolId },
+    });
+    const prefix = settings?.schoolCode || 'DEMO';
+    const assetTag = `${prefix}-${campusPrefix}-${catCode}-${seq}`;
 
     const qrCodePayload = JSON.stringify({
       tag: assetTag,

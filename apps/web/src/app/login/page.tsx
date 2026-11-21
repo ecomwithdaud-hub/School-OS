@@ -68,7 +68,7 @@ export default function LoginPage() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">{t.common.appName}</h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              {isUrdu ? 'لاہور کینٹ پبلک ہائی اسکول' : 'Lahore Cantt Public High School'}
+              {isUrdu ? 'لاہور کینٹ پبلک ہائی اسکول' : 'DEMO SCHOOL'}
             </p>
           </div>
           <button

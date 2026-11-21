@@ -11,7 +11,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
 
   const boysTeacher: UserContext = {
     userId: 'teacher-boys-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.TEACHER,
@@ -23,7 +23,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
 
   const schoolPrincipal: UserContext = {
     userId: 'principal-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.PRINCIPAL,
@@ -56,7 +56,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
     it('allows a principal to publish an announcement across BOTH campuses', async () => {
       const createdRecord = {
         id: 'ann-1',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         campusScope: 'BOTH',
         title: 'Winter Smog Advisory & Timings Update',
         content: 'School timings shifted to 08:30 AM due to smog.',
@@ -75,7 +75,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
       expect(result).toEqual(createdRecord);
       expect(prismaMock.announcement.create).toHaveBeenCalledWith({
         data: {
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           campusScope: 'BOTH',
           title: 'Winter Smog Advisory & Timings Update',
           content: 'School timings shifted to 08:30 AM due to smog.',
@@ -88,7 +88,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
     it('creates an urgent outbox event when isUrgent is true', async () => {
       const createdRecord = {
         id: 'ann-urgent-1',
-        schoolId: 'school-uuid-lcphs',
+        schoolId: 'school-uuid-demo',
         campusScope: 'BOTH',
         title: 'Emergency School Closure',
         content: 'Heavy rains and local flooding.',
@@ -108,7 +108,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
       expect(result).toEqual(createdRecord);
       expect(prismaMock.outboxEvent.create).toHaveBeenCalledWith({
         data: {
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           eventType: 'ANNOUNCEMENT_BROADCAST',
           payload: expect.objectContaining({
             announcementId: 'ann-urgent-1',
@@ -168,7 +168,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
       const mockAnnouncements = [
         {
           id: 'ann-1',
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           campusScope: 'BOYS',
           title: 'Boys Sports Day',
           content: 'Notice for sports day',
@@ -178,15 +178,15 @@ describe('AnnouncementsService (Sprint 5)', () => {
       ];
       prismaMock.announcement.findMany.mockResolvedValue(mockAnnouncements);
       prismaMock.user.findMany.mockResolvedValue([
-        { id: 'author-1', phone: '+923001234567', email: 'tariq@lcphs.edu.pk' },
+        { id: 'author-1', phone: '+923000000001', email: 'demo.teacher@demo.test' },
       ]);
 
       const list = await service.listAnnouncements(boysTeacher);
       expect(list).toHaveLength(1);
-      expect(list[0].author.email).toBe('tariq@lcphs.edu.pk');
+      expect(list[0].author.email).toBe('demo.teacher@demo.test');
       expect(prismaMock.announcement.findMany).toHaveBeenCalledWith({
         where: {
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           campusScope: { in: ['BOTH', 'BOYS'] },
         },
         orderBy: { createdAt: 'desc' },
@@ -201,7 +201,7 @@ describe('AnnouncementsService (Sprint 5)', () => {
       await service.listAnnouncements(schoolPrincipal);
       expect(prismaMock.announcement.findMany).toHaveBeenCalledWith({
         where: {
-          schoolId: 'school-uuid-lcphs',
+          schoolId: 'school-uuid-demo',
           campusScope: { in: ['BOYS', 'GIRLS', 'BOTH'] },
         },
         orderBy: { createdAt: 'desc' },

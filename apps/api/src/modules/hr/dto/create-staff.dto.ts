@@ -5,7 +5,7 @@ export class CreateStaffDto {
   @ApiProperty({ example: '11111111-1111-1111-1111-111111111111', description: 'Campus UUID' })
   campusId!: string;
 
-  @ApiProperty({ example: 'LCPHS-T-101', description: 'Unique Employee Code' })
+  @ApiProperty({ example: 'DEMO-T-101', description: 'Unique Employee Code' })
   employeeCode!: string;
 
   @ApiProperty({ example: 'Muhammad Aslam', description: 'Staff Full Name' })
@@ -14,7 +14,7 @@ export class CreateStaffDto {
   @ApiProperty({ example: '03001234567', description: 'Phone Number' })
   phone!: string;
 
-  @ApiProperty({ example: '35201-1234567-1', required: false, description: 'CNIC' })
+  @ApiProperty({ example: '00000-0000000-1', required: false, description: 'CNIC' })
   cnic?: string;
 
   @ApiProperty({ example: 'Senior Physics Teacher', description: 'Designation' })

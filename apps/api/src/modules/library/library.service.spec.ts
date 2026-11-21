@@ -10,7 +10,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
 
   const mockUser: UserContext = {
     userId: 'u-librarian-1',
-    schoolId: 'sch-lcphs',
+    schoolId: 'sch-demo',
     roles: [
       {
         role: 'LIBRARIAN' as any,
@@ -69,7 +69,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       mockPrisma.bookTitle.findMany.mockResolvedValue([
         {
           id: 'bt-1',
-          schoolId: 'sch-lcphs',
+          schoolId: 'sch-demo',
           campusId: 'cmp-boys',
           campus: { name: 'Boys Campus' },
           title: 'PCTB Biology Grade 9',
@@ -100,7 +100,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       mockPrisma.campus.findUnique.mockResolvedValue({ id: 'cmp-boys', code: 'BOYS' });
       const createdTitle = {
         id: 'bt-new',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         campus: { name: 'Boys Campus' },
         title: 'Kulliyat-e-Iqbal (کلیات اقبال)',
@@ -158,7 +158,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       mockPrisma.student.findUnique.mockResolvedValue({
         id: 'std-1',
         fullName: 'Muhammad Ahmad',
-        admissionNo: 'LCPHS-2026-001',
+        admissionNo: 'DEMO-2026-001',
       });
 
       // Already has 2 active loans
@@ -207,8 +207,8 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
 
       mockPrisma.student.findUnique.mockResolvedValue({
         id: 'std-1',
-        fullName: 'Hamza Farooq',
-        admissionNo: 'LCPHS-2026-002',
+        fullName: 'Demo Student 01',
+        admissionNo: 'DEMO-2026-002',
       });
 
       mockPrisma.bookLoan.count.mockResolvedValue(0);
@@ -230,7 +230,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       });
 
       expect(loan.bookTitle).toBe('PCTB Physics Grade 10');
-      expect(loan.borrowerName).toBe('Hamza Farooq');
+      expect(loan.borrowerName).toBe('Demo Student 01');
       expect(loan.accessionNo).toBe('ACC-BC-2026-0042');
       expect(mockPrisma.bookCopy.update).toHaveBeenCalledWith({
         where: { id: 'c-1' },
@@ -264,7 +264,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       mockPrisma.bookLoan.update.mockResolvedValue({
         id: 'loan-1',
         loanNumber: 'LN-2026-1001',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         borrowerType: 'STUDENT',
         borrowerId: 'std-1',
@@ -287,8 +287,8 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
     });
 
     it('should calculate overdue fines at Rs. 10/day and post balanced double-entry GL entry', async () => {
-      // 5 days overdue
-      const pastDue = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
+      // 5 days overdue (with small buffer so execution time doesn't push ceil into day 6)
+      const pastDue = new Date(Date.now() - (5 * 24 * 60 * 60 * 1000 - 10000));
       mockPrisma.bookLoan.findUnique.mockResolvedValue({
         id: 'loan-overdue',
         loanNumber: 'LN-2026-9081',
@@ -318,7 +318,7 @@ describe('LibraryService (Sprint 13 Library Management, Catalog & Circulation)',
       mockPrisma.bookLoan.update.mockResolvedValue({
         id: 'loan-overdue',
         loanNumber: 'LN-2026-9081',
-        schoolId: 'sch-lcphs',
+        schoolId: 'sch-demo',
         campusId: 'cmp-boys',
         borrowerType: 'STUDENT',
         borrowerId: 'std-1',

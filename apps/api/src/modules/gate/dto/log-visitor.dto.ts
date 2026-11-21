@@ -4,7 +4,7 @@ export class LogVisitorDto {
   @ApiProperty({ example: 'Tariq Mehmood', description: 'Visitor full name' })
   visitorName!: string;
 
-  @ApiProperty({ example: '35201-1234567-1', required: false, description: 'National identity CNIC' })
+  @ApiProperty({ example: '00000-0000000-1', required: false, description: 'National identity CNIC' })
   cnic?: string;
 
   @ApiProperty({ example: '+923001234567', required: false, description: 'Mobile contact number' })

@@ -11,7 +11,7 @@ describe('ChatService (Sprint 6)', () => {
 
   const teacherUser: UserContext = {
     userId: 'teacher-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.TEACHER,
@@ -23,7 +23,7 @@ describe('ChatService (Sprint 6)', () => {
 
   const parentUser: UserContext = {
     userId: 'parent-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.PARENT,
@@ -34,7 +34,7 @@ describe('ChatService (Sprint 6)', () => {
 
   const principalUser: UserContext = {
     userId: 'principal-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.PRINCIPAL,
@@ -110,7 +110,7 @@ describe('ChatService (Sprint 6)', () => {
   describe('sendMessage (Safeguards & PostMode)', () => {
     const mockClassRoom = {
       id: 'room-class-1',
-      schoolId: 'school-uuid-lcphs',
+      schoolId: 'school-uuid-demo',
       name: 'Boys Grade 9-A Official Group',
       roomType: 'CLASS_GROUP',
       postMode: 'TEACHERS_ONLY',
@@ -209,7 +209,7 @@ describe('ChatService (Sprint 6)', () => {
     it('allows users to report messages for review', async () => {
       prismaMock.chatMessage.findUnique.mockResolvedValue({
         id: 'msg-report-1',
-        room: { schoolId: 'school-uuid-lcphs' },
+        room: { schoolId: 'school-uuid-demo' },
       });
       prismaMock.messageReport.create.mockResolvedValue({
         id: 'report-1',

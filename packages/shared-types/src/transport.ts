@@ -62,7 +62,7 @@ export interface TransportRouteDto {
   campusId: string;
   campusName: string;
   routeCode: string; // e.g. "ROUTE-101", "ROUTE-102"
-  routeName: string; // e.g. "Saddar Cantt ⇄ RA Bazar Express"
+  routeName: string; // e.g. "Demo Route 01"
   vehicleId: string;
   vehicleRegNo: string;
   vehicleModel: string;

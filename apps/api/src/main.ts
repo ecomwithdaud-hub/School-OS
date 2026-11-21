@@ -16,7 +16,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('School OS — Core API')
     .setDescription(
-      'Enterprise-grade dual-campus School Information & Operations Platform API for LCPHS'
+      'Enterprise-grade dual-campus School Information & Operations Platform API'
     )
     .setVersion('1.0.0')
     .addBearerAuth()

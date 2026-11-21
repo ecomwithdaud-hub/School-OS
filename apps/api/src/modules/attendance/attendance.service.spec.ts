@@ -36,7 +36,7 @@ describe('AttendanceService (Sprint 3)', () => {
 
   const teacherUser: UserContext = {
     userId: 'teacher-uuid-1',
-    schoolId: 'school-uuid-lcphs',
+    schoolId: 'school-uuid-demo',
     roles: [
       {
         role: Role.TEACHER,
@@ -91,8 +91,8 @@ describe('AttendanceService (Sprint 3)', () => {
     prismaMock.student.findMany.mockResolvedValue([
       {
         id: 'student-1',
-        fullName: 'Zain Ali',
-        admissionNo: 'LCPHS-101',
+        fullName: 'Demo Student 01',
+        admissionNo: 'DEMO-101',
         family: {
           guardians: [
             {

@@ -34,7 +34,7 @@ export default function NativeChatPage() {
   const [showNewChannelModal, setShowNewChannelModal] = useState(false);
   const [reportSuccess, setReportSuccess] = useState<string | null>(null);
 
-  // Channels sample state representing LCPHS
+  // Channels sample state representing DEMO SCHOOL
   const [channels, setChannels] = useState<Channel[]>([
     {
       id: 'c-1',
@@ -72,7 +72,7 @@ export default function NativeChatPage() {
     },
     {
       id: 'c-4',
-      name: 'LCPHS Academic Staff & Faculty Room',
+      name: 'DEMO SCHOOL Academic Staff & Faculty Room',
       campus: 'BOTH',
       roomType: 'CLASS_GROUP',
       postMode: 'OPEN_DISCUSSION',

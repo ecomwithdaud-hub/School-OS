@@ -67,8 +67,8 @@ export default function LibraryPage() {
   // Form states for Book Issue
   const [issueAccession, setIssueAccession] = useState('ACC-BC-2026-0042');
   const [issueBorrowerType, setIssueBorrowerType] = useState<'STUDENT' | 'STAFF'>('STUDENT');
-  const [issueBorrowerName, setIssueBorrowerName] = useState('Hamza Farooq');
-  const [issueBorrowerId, setIssueBorrowerId] = useState('LCPHS-2026-002');
+  const [issueBorrowerName, setIssueBorrowerName] = useState('Demo Student 01');
+  const [issueBorrowerId, setIssueBorrowerId] = useState('DEMO-2026-002');
   const [issueBorrowerClass, setIssueBorrowerClass] = useState('Grade 9-A (Science)');
   const [issueDurationDays, setIssueDurationDays] = useState(14);
 
@@ -181,8 +181,8 @@ export default function LibraryPage() {
       bookTitleUrdu: 'بیالوجی جماعت نہم',
       accessionNo: 'ACC-BC-2026-0043',
       borrowerType: 'STUDENT',
-      borrowerName: 'Hamza Farooq',
-      borrowerIdentifier: 'LCPHS-2026-002',
+      borrowerName: 'Demo Student 01',
+      borrowerIdentifier: 'DEMO-2026-002',
       borrowerClassOrRole: 'Grade 9-A (Science)',
       issuedAt: '2026-11-01',
       dueDate: '2026-11-15',
@@ -198,8 +198,8 @@ export default function LibraryPage() {
       bookTitleUrdu: 'کلیات اقبال (اردو)',
       accessionNo: 'ACC-BC-2026-0011',
       borrowerType: 'STAFF',
-      borrowerName: 'Mian Tariq Mehmood',
-      borrowerIdentifier: 'LCPHS-TCH-04',
+      borrowerName: 'Demo Teacher 01',
+      borrowerIdentifier: 'DEMO-TCH-01',
       borrowerClassOrRole: 'Senior Urdu Faculty',
       issuedAt: '2026-11-05',
       dueDate: '2026-12-05',
@@ -392,7 +392,7 @@ export default function LibraryPage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Lahore Cantt Public High School (LCPHS) • PCTB Syllabus, Urdu Classics, DDC & Accession Barcodes
+                DEMO SCHOOL • PCTB Syllabus, Urdu Classics, DDC & Accession Barcodes
               </p>
             </div>
           </div>
@@ -729,7 +729,7 @@ export default function LibraryPage() {
                       type="text"
                       value={issueBorrowerName}
                       onChange={(e) => setIssueBorrowerName(e.target.value)}
-                      placeholder="e.g. Hamza Farooq"
+                      placeholder="e.g. Demo Student 01"
                       className="w-full px-3 py-2 border border-slate-300 rounded-lg"
                       required
                     />
@@ -743,7 +743,7 @@ export default function LibraryPage() {
                       type="text"
                       value={issueBorrowerId}
                       onChange={(e) => setIssueBorrowerId(e.target.value)}
-                      placeholder="e.g. LCPHS-2026-002"
+                      placeholder="e.g. DEMO-2026-002"
                       className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono uppercase"
                       required
                     />
@@ -1001,7 +1001,7 @@ export default function LibraryPage() {
                   >
                     <div className="text-center border-b border-slate-100 pb-2">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-900">
-                        Lahore Cantt Public High School
+                        DEMO SCHOOL
                       </div>
                       <div className="text-[9px] text-slate-500">Institutional Library System</div>
                     </div>

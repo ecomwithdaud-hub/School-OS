@@ -14,22 +14,28 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
   let service: ComplianceService;
   let mockPrisma: any;
 
-  const mockSchoolId = 'school-lcphs-1';
+  const mockSchoolId = 'school-demo-1';
   const mockCampusBoys = {
     id: 'campus-boys-1',
     schoolId: mockSchoolId,
     code: CampusCode.BOYS,
-    name: 'Boys Campus (Saddar)',
+    name: 'DEMO CAMPUS BOYS',
   };
   const mockCampusGirls = {
     id: 'campus-girls-1',
     schoolId: mockSchoolId,
     code: CampusCode.GIRLS,
-    name: 'Girls Campus (Sarwar Road)',
+    name: 'DEMO CAMPUS GIRLS',
   };
 
   beforeEach(() => {
     mockPrisma = {
+      schoolSettings: {
+        findUnique: vi.fn().mockResolvedValue({
+          statutoryStrThreshold: 30.0,
+          concessionQuotaMinPct: 10.0,
+        }),
+      },
       campus: {
         findMany: vi.fn().mockResolvedValue([mockCampusBoys, mockCampusGirls]),
         findFirst: vi.fn().mockResolvedValue(mockCampusBoys),
@@ -99,7 +105,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         slug: 'annual-sports-gala-2026',
         titleEn: 'Annual Sports Gala 2026 Scheduled at Ayub Stadium',
         titleUr: 'سالانہ سپورٹس گالا 2026 کا ایوب اسٹیڈیم میں انعقاد',
-        contentEn: 'LCPHS Boys and Girls campuses will compete in track & field.',
+        contentEn: 'DEMO SCHOOL Boys and Girls campuses will compete in track & field.',
         contentUr: 'لاہور کینٹ پبلک ہائی اسکول کے طلبہ و طالبات کے درمیان اتھلیٹکس مقابلے۔',
         category: CmsArticleCategoryEnum.EVENT,
         isPinned: true,
@@ -166,7 +172,7 @@ describe('ComplianceService (Sprint 20 CMS, Public Portal & Cantonment Complianc
         facilityType: FacilityTypeEnum.SCIENCE_LAB,
         capacity: 40,
         safetyCertified: true,
-        photos: ['https://lcphs.edu.pk/facilities/physics-lab-1.jpg'],
+        photos: ['https://demo.test/facilities/physics-lab-1.jpg'],
       });
 
       expect(facility.id).toBe('facility-uuid-1');
