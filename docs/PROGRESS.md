@@ -1,13 +1,21 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PHASE 3: Academics & Enterprise Scale — SPRINT 19 COMPLETE (Sprint 20 Ready)**
+**PRE-DEPLOYMENT HARDENING: PROMPT 1 OF 3 COMPLETE (Parts 1 to 5 Fully Hardened & Verified)**
 
 ---
 
 ## Status Summary
 
 ### Done
+- **Pre-Deployment Hardening — Prompt 1 of 3 (Parts 1 to 5 Complete):**
+  - **Hardcoded Data Removal (Item 1):** Removed all school-specific names (`LCPHS`, `Lahore Cantt Public High School`), bank accounts (`0101-0103948291`, `PK45MEZN`), inspector titles (`Col. Asif`), and real personal names from API modules, web pages, and mobile App into configurable per-school `SchoolSettings` with fake demo placeholders.
+  - **Security Audit & Verification (Item 1):** Confirmed repo is private (GitHub API 404 unauthenticated), identified past prototype commits (`e5524c8`, `05e5d09`, `5df490a`, `2a4fbf8`), confirmed values were invented prototypes formatted like real Meezan/Cantt records.
+  - **CI Security Guard Test (Item 2):** Implemented `hardcoded-data-guard.spec.ts` and `pnpm guard:check` script.
+  - **Idempotent Demo Seed (Item 3):** Full seed script in `apps/api/prisma/seed.ts` with 1 school, 2 campuses, 13 grades, 10 teachers, ~50 fake students, 30 families (2 cross-campus sibling pairs), challans in all states, 5 days of attendance, and 21 standard roles with passwords documented in `docs/DEMO_LOGINS.md`. Refuses execution when `NODE_ENV === 'production'`.
+  - **Integration Test Suites & RLS Invariants (Item 4):** 5 new suites in `apps/api/src/modules/integration/` (`isolation-and-rls.spec.ts`, `deny-by-default-and-rbac.spec.ts`, `fee-engine-golden.spec.ts`, `idempotency-and-auth.spec.ts`, `gate-pass-lifecycle.spec.ts`). Caught and fixed 5 unprotected controllers. 173 tests passing across 26 suites.
+  - **Sibling Linking Safety (Item 5):** Sibling auto-detection by CNIC/B-Form creates suggestions only (`suggestedSiblingStudentId`). Added Campus Admin confirmation (`confirmSiblingLink`) and unlinking (`unlinkSibling`) with immutable `AuditLog` records.
+  - **Comprehensive Verification Report (Item 6):** Published `docs/PART_1_TO_5_REPORT.md`.
 - **Phase 0 & 1 Complete (Foundation & MVP):**
   - Monorepo, Postgres RLS, Argon2id auth, rotating JWTs, decoupled family SIS, dry-run CSV bulk import, 30-sec offline attendance with transactional outbox, integer Paisa double-entry finance, scope-guarded announcements, and DR backup/restore runbook.
 - **Sprint 6: Native Moderated Messaging & Real-Time Communications (Zero-WhatsApp):**
