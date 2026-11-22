@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # Automated TLS Reverse Proxy (Caddy)
+  caddy:
+    image: caddy:2-alpine
+    container_name: school_os_caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-api.demo-school.edu.pk}
+      - ACME_EMAIL=${ACME_EMAIL:-admin@demo-school.edu.pk}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - school_os_net
+
+  # Core API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: school_os_api
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    ports:
+      - '4000:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:4000/api/v1/health/live']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - school_os_net
+
+  # Background Queue Worker
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: school_os_worker
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - school_os_net
+
+  # PostgreSQL Primary Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: school_os_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-school_os_production}
+      POSTGRES_USER: ${POSTGRES_USER:-school_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production_db_pass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./apps/api/prisma/rls.sql:/docker-entrypoint-initdb.d/01_rls.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-school_app} -d ${POSTGRES_DB:-school_os_production}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - school_os_net
+
+  # Redis Cache & BullMQ Store
+  redis:
+    image: redis:7-alpine
+    container_name: school_os_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-change_me_in_production_redis_pass}
+    volumes:
+      - redis_data:/data
+    networks:
+      - school_os_net
+
+volumes:
+  pg_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  school_os_net:
+    driver: bridge

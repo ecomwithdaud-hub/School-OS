@@ -1,0 +1,25 @@
+{
+    # Global options
+    admin off
+    email {$ACME_EMAIL:admin@demo-school.edu.pk}
+}
+
+{$APP_DOMAIN:api.demo-school.edu.pk} {
+    # Encode responses with zstd or gzip
+    encode zstd gzip
+
+    # Reverse proxy API requests to internal NestJS container
+    reverse_proxy api:4000 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Request-ID {uuid}
+    }
+
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}
