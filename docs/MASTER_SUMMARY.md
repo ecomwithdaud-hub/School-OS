@@ -1,13 +1,14 @@
 # School OS: Complete 20-Sprint Master Architectural Summary & Implementation Dossier
 
-**Target Institution:** Lahore Cantt Public High School (LCPHS)  
-**Campuses:** Boys Campus (Saddar, Lahore Cantt) & Girls Campus (Sarwar Road, Lahore Cantt)  
+**Target Platform:** Dual-Campus Multi-Tenant Educational Operating System  
+**Reference Institution:** Demo Public High School (Configured dynamically in `SchoolSettings`)  
+**Campuses:** Boys Campus & Girls Campus (Strict physical & data segregation with unified family portal)  
 **Student Strength:** ~2,000 Enrolled Students (Playgroup through Grade 10 Matric)  
 **Staff & Faculty:** 150+ Academic, Administrative, and Custodial Staff  
 **Guardian Accounts:** 3,000+ Verified Parents/Guardians  
 **Repository:** `https://github.com/ecomwithdaud-hub/School-OS`  
 **Active Branch:** `main`  
-**Quality Assurance:** 147 Unit Tests Passing (100% Monorepo Test Pass Rate), 24 Web App Routes, 16 Mobile Workspace Tabs  
+**Quality Assurance:** 208 Automated Tests Passing (100% Pass Rate across 34 Test Suites), 24 Web App Routes, 16 Mobile Workspace Tabs  
 
 ---
 

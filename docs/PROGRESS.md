@@ -1,13 +1,20 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PRE-DEPLOYMENT HARDENING: PROMPT 2 OF 3 COMPLETE (Parts 6 to 13 Fully Hardened & Verified)**
+**PRE-DEPLOYMENT HARDENING: ALL 3 PROMPTS COMPLETE (Parts 1 to 19 Fully Hardened & Verified — Ready for Staging Deployment)**
 
 ---
 
 ## Status Summary
 
 ### Done
+- **Pre-Deployment Hardening — Prompt 3 of 3 (Parts 15 to 19 Complete):**
+  - **Environments & Observability (Item 15):** Separated staging and production configuration with distinct secrets and templates (`.env.staging.example` and `.env.production.example`). Added Kubernetes/container health probes (`/health/live`, `/health/ready`, `/health/startup`, `/health/dr`). Implemented structured JSON logging with request IDs (`x-request-id`). Added Sentry error monitoring and observability dashboard (`/observability/metrics`, `/queues`, `/push`, `/alerts`). Tested in `health.controller.spec.ts` (6 tests) and `observability.spec.ts` (4 tests).
+  - **Real Disaster Recovery Drill & Runbooks (Item 16):** Configured logical and physical PostgreSQL backup procedures, automated containerized restore drill script (`apps/api/scripts/verify-dr-drill.sh`), backup script (`backup-database.sh`), restore script (`restore-database.sh`), deploy runbook (`docs/runbooks/DEPLOY.md`), rollback runbook (`docs/runbooks/ROLLBACK.md`), and DR runbook (`docs/runbooks/BACKUP_AND_RESTORE.md`). In accordance with strict rules, DR status remains `NOT_VERIFIED` until physically executed on a Linux host with Docker.
+  - **Deployment Preparation (Item 17):** Multi-stage production `Dockerfile.api` and `Dockerfile.worker`. Single-server `docker-compose.prod.yml` with Caddy automated TLS reverse proxy. Vercel configuration (`apps/web/vercel.json`) with security headers. EAS build configuration for Android staging APK (`buildType: "apk"`). QR-code install flow in `docs/TESTER_INSTALL_GUIDE.md`. Proven by real local dry-run builds (API, Web 24 routes prerendered, Mobile typecheck passed).
+  - **Deployment Plan & Local Quickstart (Item 18):** Authored non-expert owner guide in `docs/DEPLOYMENT_PLAN.md` with required accounts, environment secrets dictionary, monthly infrastructure costs ($27–$40/mo), and 12-tester checklist. Rewrote root `README.md` with 3-minute local quickstart and demo logins.
+  - **Final Honest Review & Master Hardening Report (Item 19):** Audited `docs/MASTER_SUMMARY.md` and `docs/PROGRESS.md` for unproven claims. Produced master hardening report in `docs/HARDENING_REPORT.md` with full component status matrix, remaining risks, and GREEN LIGHT GO recommendation for staging deployment.
+  - **Monorepo Baseline:** **34 test files, 208 tests passed (0 failed)**; `pnpm guard:check` passed; Web build (24 routes) passed; Mobile typecheck passed; API build passed.
 - **Pre-Deployment Hardening — Prompt 2 of 3 (Parts 6 to 13 Complete):**
   - **Internal Reference Numbers & Manual Verification:** Eradicated "1Link" references everywhere; renamed to `INTERNAL-REF-...` with explicit manual payment verification via physical bank deposit slips.
   - **Disaster Recovery Status Invariant:** Updated `/compliance/disaster-recovery/status` and added `/health/dr` returning `NOT_VERIFIED` with `status: 'NOT_VERIFIED'` and explicit notice until a real physical restore test has run.
