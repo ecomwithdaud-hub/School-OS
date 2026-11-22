@@ -89,6 +89,10 @@ export class AdmissionsService {
     user: UserContext,
     dto: CreateAdmissionApplicationDto
   ): Promise<AdmissionApplicationDto> {
+    if (dto.guardianConsent !== true) {
+      throw new BadRequestException('Guardian consent is mandatory for child data admission processing');
+    }
+
     const campus = await this.prisma.campus.findUnique({
       where: { id: dto.campusId },
     });

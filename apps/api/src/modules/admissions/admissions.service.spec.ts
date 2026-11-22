@@ -112,12 +112,32 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         fatherCnic: '00000-0000000-2',
         guardianPhone: '+923000000001',
         homeAddress: 'House 0, Street 0, Demo Sector',
+        guardianConsent: true,
       });
 
       expect(res.applicationNumber).toBe('APP-2026-0042');
       expect(res.studentName).toBe('Demo Student 01');
       expect(res.status).toBe(AdmissionStatus.APPLIED);
       expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
+    });
+
+    it('should reject admission application without explicit guardian consent', async () => {
+      await expect(
+        service.createApplication(mockUser, {
+          campusId: 'c-boys',
+          academicSessionYear: '2026-2027',
+          targetGrade: 'Grade 9 (Science)',
+          studentName: 'Demo Student 01',
+          dateOfBirth: '2011-04-15',
+          gender: 'MALE',
+          bFormNumber: '00000-0000000-1',
+          fatherName: 'Demo Guardian 01',
+          fatherCnic: '00000-0000000-2',
+          guardianPhone: '+923000000001',
+          homeAddress: 'House 0, Street 0, Demo Sector',
+          guardianConsent: false,
+        })
+      ).rejects.toThrow('Guardian consent is mandatory for child data admission processing');
     });
 
     it('should auto-detect enrolled sibling by father CNIC as a SUGGESTION ONLY (not auto-confirmed)', async () => {
@@ -155,6 +175,7 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
         fatherCnic: '00000-0000000-2',
         guardianPhone: '+923000000001',
         homeAddress: 'House 0, Street 0, Demo Sector',
+        guardianConsent: true,
       });
 
       // Invariant: Auto-detection creates a suggestion only, does not auto-confirm or grant concession quota
@@ -162,6 +183,25 @@ describe('AdmissionsService (Sprint 15 Student Admissions, Assessments & Merit L
       expect(res.siblingStudentId).toBeNull();
       expect(res.isSiblingConfirmed).toBe(false);
       expect(res.quotaCategory).toBe(QuotaCategory.OPEN_MERIT);
+    });
+
+    it('should reject admission application without explicit guardian consent', async () => {
+      await expect(
+        service.createApplication(mockUser, {
+          campusId: 'c-boys',
+          academicSessionYear: '2026-2027',
+          targetGrade: 'Grade 9 (Science)',
+          studentName: 'Demo Student 01',
+          dateOfBirth: '2011-04-15',
+          gender: 'MALE',
+          bFormNumber: '00000-0000000-1',
+          fatherName: 'Demo Guardian 01',
+          fatherCnic: '00000-0000000-2',
+          guardianPhone: '+923000000001',
+          homeAddress: 'House 0, Street 0, Demo Sector',
+          guardianConsent: false,
+        })
+      ).rejects.toThrow('Guardian consent is mandatory for child data admission processing');
     });
 
     it('Campus Admin must explicitly confirm sibling link, updating quota and logging audit entry', async () => {

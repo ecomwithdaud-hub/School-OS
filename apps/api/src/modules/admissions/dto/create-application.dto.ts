@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, IsBoolean } from 'class-validator';
 import { QuotaCategory } from '@school-os/shared-types';
 
 export class CreateAdmissionApplicationDto {
@@ -69,4 +69,7 @@ export class CreateAdmissionApplicationDto {
   @IsOptional()
   @IsString()
   siblingStudentId?: string;
+
+  @IsBoolean()
+  guardianConsent!: boolean;
 }

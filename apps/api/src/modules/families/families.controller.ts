@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Delete, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { FamiliesService } from './families.service';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
@@ -34,5 +34,25 @@ export class FamiliesController {
     @Param('id') familyId: string
   ) {
     return this.familiesService.getFamilyById(user, familyId);
+  }
+
+  @Get(':id/export')
+  @RequirePermission(Permission.FAMILY_VIEW)
+  @ApiOperation({ summary: 'GDPR / Privacy Export: Download structured dossier of family and child records' })
+  async exportFamilyData(
+    @CurrentUser() user: UserContext,
+    @Param('id') familyId: string
+  ) {
+    return this.familiesService.exportFamilyData(user, familyId);
+  }
+
+  @Delete(':id')
+  @RequirePermission(Permission.FAMILY_MANAGE)
+  @ApiOperation({ summary: 'Right-to-be-Forgotten: Anonymize personal student & guardian identifiers' })
+  async deleteFamilyData(
+    @CurrentUser() user: UserContext,
+    @Param('id') familyId: string
+  ) {
+    return this.familiesService.deleteFamilyData(user, familyId);
   }
 }
