@@ -17,3 +17,4 @@ export * from './hostel';
 export * from './alumni';
 export * from './ptm';
 export * from './compliance';
+export * from './features';

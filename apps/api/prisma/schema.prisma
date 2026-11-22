@@ -88,6 +88,7 @@ model SchoolSettings {
   facilityNames         Json?    @default("[]") @map("facility_names")
   routeNames            Json?    @default("[]") @map("route_names")
   complianceTargetRatios Json?   @default("{}") @map("compliance_target_ratios")
+  featureFlags          Json?    @default("{}") @map("feature_flags")
   createdAt             DateTime @default(now()) @map("created_at")
   updatedAt             DateTime @updatedAt @map("updated_at")
 

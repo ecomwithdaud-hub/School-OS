@@ -19,14 +19,17 @@ import { VerifyOutpassDto } from './dto/verify-outpass.dto';
 import { GenerateMessBillDto } from './dto/generate-mess-bill.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { Permission } from '@school-os/shared-types';
+import { Permission, FeatureModule } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
 @ApiTags('Hostel & Boarding House Management')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.HOSTEL)
 @Controller('hostel')
 export class HostelController {
   constructor(private readonly hostelService: HostelService) {}

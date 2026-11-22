@@ -18,14 +18,17 @@ import { RecordVehicleExpenseDto } from './dto/record-expense.dto';
 import { MarkTripManifestDto } from './dto/trip-manifest.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { Permission } from '@school-os/shared-types';
+import { Permission, FeatureModule } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
 @ApiTags('School Transport, Fleet & Route Management')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.TRANSPORT)
 @Controller('transport')
 export class TransportController {
   constructor(private readonly transportService: TransportService) {}

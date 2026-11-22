@@ -16,12 +16,15 @@ import { RecordPtmFeedbackDto } from './dto/record-ptm-feedback.dto';
 import { SiblingPtmCoordinateRequestDto } from './dto/sibling-coordinate.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
-import { Permission, PtmSessionStatus, PtmSlotStatus } from '@school-os/shared-types';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
+import { Permission, PtmSessionStatus, PtmSlotStatus, FeatureModule } from '@school-os/shared-types';
 
 @ApiTags('Parent-Teacher Meeting (PTM) & Feedback Desk')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.PTM_SCHEDULER)
 @Controller('ptm')
 export class PtmController {
   constructor(private readonly ptmService: PtmService) {}

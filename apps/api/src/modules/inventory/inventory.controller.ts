@@ -18,14 +18,17 @@ import { RunDepreciationDto } from './dto/run-depreciation.dto';
 import { RecordAuditDto } from './dto/record-audit.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { Permission, AssetCategory } from '@school-os/shared-types';
+import { Permission, AssetCategory, FeatureModule } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
 @ApiTags('Campus Inventory, Fixed Assets & Procurement')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.FIXED_ASSETS)
 @Controller('inventory')
 export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}

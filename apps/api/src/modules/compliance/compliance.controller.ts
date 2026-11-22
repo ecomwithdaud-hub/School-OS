@@ -21,16 +21,19 @@ import { CreateCampusFacilityDto } from './dto/create-campus-facility.dto';
 import { GenerateComplianceReportDto } from './dto/generate-compliance-report.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
-import { Permission } from '@school-os/shared-types';
+import { Permission, FeatureModule } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 import { CmsArticleCategoryEnum, CmsArticleStatusEnum } from '@prisma/client';
 
 @ApiTags('Multilingual CMS, Public Portal & Cantonment Compliance')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.COMPLIANCE_ENGINE)
 @Controller('compliance')
 export class ComplianceController {
   constructor(private readonly complianceService: ComplianceService) {}

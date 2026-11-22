@@ -14,19 +14,23 @@ import { IssueCertificateDto } from './dto/issue-certificate.dto';
 import { RecordDonationDto } from './dto/record-donation.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import {
   Permission,
   GraduationStream,
   EndowmentFundType,
+  FeatureModule,
 } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
 @ApiTags('Alumni Network, Certificates & Endowment')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.ALUMNI_AND_ENDOWMENT)
 @Controller('alumni')
 export class AlumniController {
   constructor(private readonly alumniService: AlumniService) {}

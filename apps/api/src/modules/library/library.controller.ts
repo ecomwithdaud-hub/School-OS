@@ -16,14 +16,17 @@ import { IssueBookLoanDto } from './dto/issue-book-loan.dto';
 import { ReturnBookLoanDto } from './dto/return-book-loan.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RbacGuard } from '../../common/guards/rbac.guard';
+import { FeatureFlagGuard } from '../../common/guards/feature-flag.guard';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
+import { RequireFeature } from '../../common/decorators/require-feature.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { Permission, BookCategory } from '@school-os/shared-types';
+import { Permission, BookCategory, FeatureModule } from '@school-os/shared-types';
 import { UserContext } from '@school-os/rbac';
 
 @ApiTags('Library Management, Catalog & Circulation')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RbacGuard)
+@UseGuards(JwtAuthGuard, RbacGuard, FeatureFlagGuard)
+@RequireFeature(FeatureModule.LIBRARY)
 @Controller('library')
 export class LibraryController {
   constructor(private readonly libraryService: LibraryService) {}
