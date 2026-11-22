@@ -81,9 +81,9 @@ describe('Item 13: Multi-School Readiness & Cross-Tenant Data Isolation Suite', 
       expect(result.schoolId).toBe('sch-new-002');
       expect(result.code).toBe('DEMO2');
       expect(result.campuses.length).toBe(2);
-      expect(result.settings.branding.primaryColor).toBe('#1e3a8a');
-      expect(result.settings.featureFlags.AUTH_AND_ROLES).toBe(true);
-      expect(result.settings.featureFlags.HOSTEL).toBe(false);
+      expect((result.settings.branding as any).primaryColor).toBe('#1e3a8a');
+      expect((result.settings.featureFlags as any).AUTH_AND_ROLES).toBe(true);
+      expect((result.settings.featureFlags as any).HOSTEL).toBe(false);
     });
 
     it('should fetch per-school settings without any hardcoded values in code', async () => {
@@ -114,7 +114,7 @@ describe('Item 13: Multi-School Readiness & Cross-Tenant Data Isolation Suite', 
 
       expect(settings.name).toBe('Demo Cadet College');
       expect(settings.bankDetails.bankName).toBe('DEMO ALLIED BANK');
-      expect(settings.branding.primaryColor).toBe('#1e3a8a');
+      expect((settings.branding as any).primaryColor).toBe('#1e3a8a');
       expect(settings.lateFeeFinePaisa).toBe(50000);
       expect(settings.statutoryStrThreshold).toBe(25.0);
     });

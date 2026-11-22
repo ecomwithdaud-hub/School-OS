@@ -78,10 +78,10 @@ export class TenantProvisioningService {
       data: {
         schoolId: school.id,
         campusId: boysCampus.id,
-        name: '2026-2027',
+        sessionYear: '2026-2027',
         startDate: new Date('2026-08-01'),
         endDate: new Date('2027-05-31'),
-        isCurrent: true,
+        isActive: true,
       },
     });
 

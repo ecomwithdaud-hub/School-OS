@@ -27,6 +27,9 @@ describe('Item 11: Privacy, Consent, Data Export & Deletion Suite', () => {
       user: {
         update: vi.fn(),
       },
+      guardian: {
+        update: vi.fn(),
+      },
       device: {
         deleteMany: vi.fn(),
       },
@@ -108,6 +111,7 @@ describe('Item 11: Privacy, Consent, Data Export & Deletion Suite', () => {
       prisma.family.findFirst.mockResolvedValue(mockFamily);
       prisma.student.update.mockResolvedValue({});
       prisma.user.update.mockResolvedValue({});
+      prisma.guardian.update.mockResolvedValue({});
       prisma.device.deleteMany.mockResolvedValue({ count: 1 });
       prisma.auditLog.create.mockResolvedValue({});
 
@@ -121,7 +125,7 @@ describe('Item 11: Privacy, Consent, Data Export & Deletion Suite', () => {
         where: { id: 'st-01' },
         data: expect.objectContaining({
           fullName: '[ANONYMIZED STUDENT DEMO-BC-01]',
-          bForm: '00000-0000000-0',
+          bFormNo: '00000-0000000-0',
           medicalNotes: null,
         }),
       });
@@ -130,8 +134,13 @@ describe('Item 11: Privacy, Consent, Data Export & Deletion Suite', () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user-guardian-1' },
         data: expect.objectContaining({
-          fullName: '[ANONYMIZED GUARDIAN]',
-          status: 'DEACTIVATED',
+          status: 'INACTIVE',
+        }),
+      });
+      expect(prisma.guardian.update).toHaveBeenCalledWith({
+        where: { id: 'g-1' },
+        data: expect.objectContaining({
+          cnic: '00000-0000000-0',
         }),
       });
       expect(prisma.device.deleteMany).toHaveBeenCalledWith({

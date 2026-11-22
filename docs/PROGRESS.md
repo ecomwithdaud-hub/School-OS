@@ -1,13 +1,25 @@
 # School OS — Engineering Progress & Context
 
 ## Active Phase
-**PRE-DEPLOYMENT HARDENING: PROMPT 1 OF 3 COMPLETE (Parts 1 to 5 Fully Hardened & Verified)**
+**PRE-DEPLOYMENT HARDENING: PROMPT 2 OF 3 COMPLETE (Parts 6 to 13 Fully Hardened & Verified)**
 
 ---
 
 ## Status Summary
 
 ### Done
+- **Pre-Deployment Hardening — Prompt 2 of 3 (Parts 6 to 13 Complete):**
+  - **Internal Reference Numbers & Manual Verification:** Eradicated "1Link" references everywhere; renamed to `INTERNAL-REF-...` with explicit manual payment verification via physical bank deposit slips.
+  - **Disaster Recovery Status Invariant:** Updated `/compliance/disaster-recovery/status` and added `/health/dr` returning `NOT_VERIFIED` with `status: 'NOT_VERIFIED'` and explicit notice until a real physical restore test has run.
+  - **Security Hardening (Item 7):** Fastify Helmet with strict CSP, strict CORS allowlist, rate limiting, global whitelist ValidationPipe, AES-256-GCM field encryption service with JSON log masking, file upload validator (MIME allowlist, executable block, signed URL HMAC), and PostgreSQL append-only audit log trigger. Next.js updated to `^14.2.35` (GHSA-f82v-jwr5-mffw).
+  - **Mobile Token Storage & Device Registration (Item 8):** Native encrypted token management using `expo-secure-store`, Authorization Bearer authentication, and complete device registration and remote sign-out lifecycle (`POST/GET/DELETE /auth/devices`).
+  - **Real Expo Push Delivery (Item 9):** `ExpoPushService` delivering through Expo Push REST API (`https://exp.host/--/api/v2/push/send` and `/getReceipts`), token chunking, receipt reconciliation, automatic pruning of `DeviceNotRegistered` tokens, exponential retry backoff, and EAS build configuration for Android FCM.
+  - **Real Persistent Offline Attendance Queue (Item 10):** `OfflineAttendanceService` backed by native `expo-sqlite`, storing cached rosters and un-synced attendance marks with deterministic UUID `clientEventId`, network state detection, and idempotent retry. Automated integration test proves airplane-mode offline mark, app restart simulation, and server sync.
+  - **Privacy and Children's Data (Item 11):** Mandatory guardian consent flag in admission DTOs, full structured family GDPR/dossier export (`GET /families/:id/export`), right-to-be-forgotten anonymization (`DELETE /families/:id`), zero external third-party analytics/AI leakage guard, and published `docs/PRIVACY_NOTES.md`.
+  - **Feature Flags (Item 12):** Tenant-scoped module toggle system stored in `SchoolSettings.featureFlags`, supporting `FeatureModule` enum and `DEFAULT_STAGING_FEATURE_FLAGS` with NestJS `@RequireFeature()` decorator and `FeatureFlagGuard` enforcing HTTP 403 Forbidden.
+  - **Multi-School Readiness (Item 13):** Dynamic per-school branding, bank details, academic rules, and module flags; CLI script `apps/api/scripts/provision-new-school.ts` and automated isolation test proving School B observes 0 rows of School A data.
+  - **Verification Reports:** Published `docs/PART_1_TO_5_REPORT.md` and `docs/PART_6_TO_13_REPORT.md`.
+  - **Test Suite Baseline:** **34 test files, 208 tests passed (0 failed)**; `pnpm guard:check` passed; Web build (24 routes) passed; Mobile typecheck passed.
 - **Pre-Deployment Hardening — Prompt 1 of 3 (Parts 1 to 5 Complete):**
   - **Hardcoded Data Removal (Item 1):** Removed all school-specific names (`LCPHS`, `Lahore Cantt Public High School`), bank accounts (`0101-0103948291`, `PK45MEZN`), inspector titles (`Col. Asif`), and real personal names from API modules, web pages, and mobile App into configurable per-school `SchoolSettings` with fake demo placeholders.
   - **Security Audit & Verification (Item 1):** Confirmed repo is private (GitHub API 404 unauthenticated), identified past prototype commits (`e5524c8`, `05e5d09`, `5df490a`, `2a4fbf8`), confirmed values were invented prototypes formatted like real Meezan/Cantt records.

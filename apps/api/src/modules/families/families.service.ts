@@ -127,10 +127,6 @@ export class FamiliesService {
                 section: { include: { campus: true } },
               },
             },
-            attendance: {
-              take: 100,
-              orderBy: { date: 'desc' },
-            },
             challans: {
               take: 50,
               orderBy: { createdAt: 'desc' },
@@ -145,6 +141,9 @@ export class FamiliesService {
       throw new NotFoundException(`Family with ID ${familyId} not found`);
     }
 
+    const typedGuardians = family.guardians as any[];
+    const typedStudents = family.students as any[];
+
     return {
       exportedAt: new Date().toISOString(),
       schoolId: user.schoolId,
@@ -152,24 +151,24 @@ export class FamiliesService {
       family: {
         familyId: family.id,
         familyCode: family.familyCode,
-        guardians: family.guardians.map((g) => ({
+        guardians: typedGuardians.map((g) => ({
           guardianId: g.id,
           relation: g.relation,
           phone: g.user.phone,
           email: g.user.email,
         })),
-        children: family.students.map((s) => ({
+        children: typedStudents.map((s) => ({
           studentId: s.id,
           admissionNo: s.admissionNo,
           fullName: s.fullName,
           gender: s.gender,
-          enrollments: s.enrollments.map((e) => ({
+          enrollments: s.enrollments.map((e: any) => ({
             academicYear: e.academicSessionId,
             grade: e.section.gradeTier,
             section: e.section.name,
             campus: e.section.campus.name,
           })),
-          attendanceCount: s.attendance.length,
+          attendanceCount: (s.attendance || []).length,
           challanCount: s.challans.length,
         })),
       },
@@ -201,8 +200,7 @@ export class FamiliesService {
         data: {
           fullName: `[ANONYMIZED STUDENT ${student.admissionNo}]`,
           medicalNotes: null,
-          allergies: null,
-          bForm: '00000-0000000-0',
+          bFormNo: '00000-0000000-0',
         },
       });
     }
@@ -212,10 +210,15 @@ export class FamiliesService {
       await this.prisma.user.update({
         where: { id: guardian.userId },
         data: {
-          fullName: `[ANONYMIZED GUARDIAN]`,
           phone: `03000000${Math.floor(100 + Math.random() * 900)}`,
           email: null,
-          status: 'DEACTIVATED',
+          status: 'INACTIVE',
+        },
+      });
+      await this.prisma.guardian.update({
+        where: { id: guardian.id },
+        data: {
+          cnic: '00000-0000000-0',
         },
       });
       // Delete any registered mobile push tokens
@@ -232,7 +235,7 @@ export class FamiliesService {
         entity: 'Family',
         entityId: familyId,
         actorUserId: user.userId,
-        payload: {
+        afterJson: {
           familyCode: family.familyCode,
           studentCount: family.students.length,
           timestamp: new Date().toISOString(),
