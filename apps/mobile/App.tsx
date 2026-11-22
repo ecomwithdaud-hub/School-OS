@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { colors } from '@school-os/ui-tokens';
 import { Role } from '@school-os/shared-types';
+import { OfflineAttendanceService } from './src/services/offline-attendance.service';
 
 interface StudentRosterItem {
   id: string;
@@ -106,13 +107,29 @@ export default function App() {
     );
   };
 
-  const handleSubmitAttendance = () => {
+  const handleSubmitAttendance = async () => {
     const absentCount = roster.filter((s) => s.status === 'ABSENT').length;
+    const clientEventId = `evt-att-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
     if (isOffline) {
-      setQueuedSubmissions((prev) => prev + 1);
+      await OfflineAttendanceService.enqueueAttendance({
+        clientEventId,
+        schoolId: 'sch-demo-staging',
+        campusId: 'camp-boys-demo',
+        sectionId: 'sec-g9a-science',
+        date: new Date().toISOString().split('T')[0],
+        records: roster.map((s) => ({
+          studentId: s.id,
+          status: s.status === 'LEAVE' ? 'EXCUSED' : s.status,
+        })),
+      });
+
+      const pending = await OfflineAttendanceService.getPendingQueue();
+      setQueuedSubmissions(pending.length);
+
       Alert.alert(
-        'Offline Queue Saved',
-        `Network offline. Submission queued with clientEventId in SQLite. Will sync automatically once connected. (${absentCount} absentees)`
+        'Offline Queue Saved (expo-sqlite)',
+        `Airplane/Offline mode active. Submission persisted durably with clientEventId ${clientEventId.slice(0, 14)}... in local SQLite. Survives app force-close. (${absentCount} absentees)`
       );
     } else {
       Alert.alert(
