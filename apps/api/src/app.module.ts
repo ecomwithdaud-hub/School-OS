@@ -25,9 +25,11 @@ import { AlumniModule } from './modules/alumni/alumni.module';
 import { PtmModule } from './modules/ptm/ptm.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RbacGuard } from './common/guards/rbac.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
+import { StructuredLoggingInterceptor } from './common/interceptors/structured-logging.interceptor';
 
 @Module({
   imports: [
@@ -57,6 +59,7 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     PtmModule,
     ComplianceModule,
     TenancyModule,
+    ObservabilityModule,
   ],
   providers: [
     PrismaService,
@@ -67,6 +70,10 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     {
       provide: APP_GUARD,
       useClass: RbacGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: StructuredLoggingInterceptor,
     },
     {
       provide: APP_INTERCEPTOR,
