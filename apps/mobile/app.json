@@ -23,9 +23,6 @@
         "POST_NOTIFICATIONS",
         "ACCESS_NETWORK_STATE"
       ]
-    },
-    "plugins": [
-      "expo-notifications"
-    ]
+    }
   }
 }
