@@ -29,7 +29,46 @@ interface ChatMessageItem {
   isPinned?: boolean;
 }
 
-export default function App() {
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; error: Error | null }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.warn('School OS Mobile Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#0f172a', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#ffffff', marginBottom: 12 }}>School OS</Text>
+          <Text style={{ fontSize: 16, color: '#f87171', marginBottom: 8, textAlign: 'center' }}>Application Warning Caught</Text>
+          <Text style={{ fontSize: 12, color: '#94a3b8', marginBottom: 24, textAlign: 'center' }}>
+            {this.state.error?.message || 'Recovering state...'}
+          </Text>
+          <TouchableOpacity
+            onPress={() => this.setState({ hasError: false, error: null })}
+            style={{ backgroundColor: '#4f46e5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 14 }}>Restart Dashboard</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function MainApp() {
   const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI' | 'PTM' | 'COMPLIANCE'>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
   const [isOffline, setIsOffline] = useState(false);
@@ -2401,3 +2440,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <MainApp />
+    </ErrorBoundary>
+  );
+}
