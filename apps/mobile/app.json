@@ -23,6 +23,11 @@
         "POST_NOTIFICATIONS",
         "ACCESS_NETWORK_STATE"
       ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ff85c4f2-21fd-4903-8793-25e087fa6754"
+      }
     }
   }
 }
