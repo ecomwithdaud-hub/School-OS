@@ -1,14 +1,28 @@
-// Safe dynamic loaders for native React Native/Expo dependencies
-let SQLite: any = null;
-try {
-  SQLite = require('expo-sqlite');
-} catch {}
+// Safe lazy loaders for native React Native/Expo dependencies
+let _sqliteInstance: any = null;
+function getSQLite(): any {
+  if (_sqliteInstance === null) {
+    try {
+      _sqliteInstance = require('expo-sqlite');
+    } catch {
+      _sqliteInstance = false;
+    }
+  }
+  return _sqliteInstance || null;
+}
 
-let NetInfo: any = null;
-try {
-  const mod = require('@react-native-community/netinfo');
-  NetInfo = mod.default || mod;
-} catch {}
+let _netInfoInstance: any = null;
+function getNetInfo(): any {
+  if (_netInfoInstance === null) {
+    try {
+      const mod = require('@react-native-community/netinfo');
+      _netInfoInstance = mod.default || mod;
+    } catch {
+      _netInfoInstance = false;
+    }
+  }
+  return _netInfoInstance || null;
+}
 
 export interface StudentRosterItem {
   studentId: string;
@@ -58,8 +72,9 @@ export class OfflineAttendanceService {
    */
   static async initDatabase(): Promise<void> {
     try {
-      if (typeof SQLite.openDatabaseSync === 'function') {
-        this.db = SQLite.openDatabaseSync('school_os_offline.db');
+      const sqlite = getSQLite();
+      if (sqlite && typeof sqlite.openDatabaseSync === 'function') {
+        this.db = sqlite.openDatabaseSync('school_os_offline.db');
         this.db.execSync(`
           CREATE TABLE IF NOT EXISTS cached_rosters (
             section_id TEXT PRIMARY KEY,
@@ -240,11 +255,12 @@ export class OfflineAttendanceService {
     forcedOnline?: boolean,
     authHeader?: string
   ): Promise<SyncResult> {
+    const netInfo = getNetInfo();
     const netState =
       forcedOnline !== undefined
         ? { isConnected: forcedOnline }
-        : NetInfo
-        ? await NetInfo.fetch()
+        : netInfo
+        ? await netInfo.fetch()
         : { isConnected: true };
     if (!netState.isConnected) {
       return { totalPending: 0, syncedCount: 0, failedCount: 0, errors: ['Offline: No network connectivity'] };

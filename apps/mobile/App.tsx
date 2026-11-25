@@ -2448,3 +2448,8 @@ export default function App() {
     </ErrorBoundary>
   );
 }
+
+// Ensure the root React Native component is registered with AppRegistry under 'main'
+import { registerRootComponent } from 'expo';
+registerRootComponent(App);
+
