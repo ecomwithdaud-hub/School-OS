@@ -16,10 +16,8 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js & pnpm
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
@@ -46,10 +44,8 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js & pnpm
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
@@ -66,16 +62,14 @@ jobs:
   mobile-ota-sync:
     name: Sync Mobile App Updates (EAS OTA)
     needs: test-and-verify
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && secrets.EXPO_TOKEN != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js & pnpm
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
@@ -90,7 +84,6 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Publish Over-the-Air Update
-        if: env.EXPO_TOKEN != ''
         working-directory: apps/mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
