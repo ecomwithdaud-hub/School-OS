@@ -8,10 +8,101 @@ import {
   ScrollView,
   TextInput,
   Alert,
+  Modal,
+  Pressable,
+  StatusBar,
 } from 'react-native';
 import { colors } from '@school-os/ui-tokens';
 import { Role } from '@school-os/shared-types';
 import { OfflineAttendanceService } from './src/services/offline-attendance.service';
+
+type TabType =
+  | 'ATTENDANCE'
+  | 'CHAT'
+  | 'GATE'
+  | 'HR'
+  | 'RULES'
+  | 'ACADEMICS'
+  | 'FEES'
+  | 'TRANSPORT'
+  | 'LIBRARY'
+  | 'INVENTORY'
+  | 'ADMISSIONS'
+  | 'TIMETABLE'
+  | 'HOSTEL'
+  | 'ALUMNI'
+  | 'PTM'
+  | 'COMPLIANCE';
+
+interface NavItem {
+  id: TabType;
+  label: string;
+  subtitle: string;
+  icon: string;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'DAILY OPERATIONS',
+    items: [
+      { id: 'ATTENDANCE', label: 'Roll Call Attendance', subtitle: 'Fast 30-sec roll call & absence alerts', icon: '📋' },
+      { id: 'CHAT', label: 'Official Class Chat', subtitle: 'Broadcast & announcement channels', icon: '💬' },
+      { id: 'GATE', label: 'Gate Security & Passes', subtitle: 'QR/CNIC verification for child pickup', icon: '🛡️' },
+    ],
+  },
+  {
+    title: 'ACADEMICS & STUDENTS',
+    items: [
+      { id: 'ACADEMICS', label: 'Academics & Grading', subtitle: 'Exam terms, BISE matric & report cards', icon: '📚' },
+      { id: 'TIMETABLE', label: 'Class Timetable', subtitle: 'Weekly bell schedule & teacher allocations', icon: '📅' },
+      { id: 'ADMISSIONS', label: 'Admissions Desk', subtitle: 'Sibling discovery & student onboarding', icon: '🎓' },
+      { id: 'PTM', label: 'PTM Parent Meetings', subtitle: 'Parent-teacher slots & appointment booking', icon: '🤝' },
+    ],
+  },
+  {
+    title: 'FINANCE & HR ADMINISTRATION',
+    items: [
+      { id: 'FEES', label: 'Fees & Bank Challans', subtitle: 'Multi-bank 1Link/Kuickpay & Ledger', icon: '💳' },
+      { id: 'RULES', label: 'AI Fee Rules Engine', subtitle: 'Kinship & orphan automatic discounts', icon: '🧠' },
+      { id: 'HR', label: 'Staff HR & Biometrics', subtitle: 'ZK biometric punch & salary Peshgi', icon: '👥' },
+    ],
+  },
+  {
+    title: 'CAMPUS FACILITIES & COMMUNITY',
+    items: [
+      { id: 'TRANSPORT', label: 'School Transport & Fleet', subtitle: 'Bus passes, routes & GPS tracking', icon: '🚌' },
+      { id: 'LIBRARY', label: 'Campus Library & Books', subtitle: 'Catalog, book issues & barcode checkout', icon: '📖' },
+      { id: 'INVENTORY', label: 'Assets & Inventory', subtitle: 'Classroom equipment & lab consumables', icon: '🏢' },
+      { id: 'HOSTEL', label: 'Hostel & Boarding', subtitle: 'Hostel rooms, bed allotments & mess', icon: '🛏️' },
+      { id: 'ALUMNI', label: 'Alumni Network', subtitle: 'Graduate directory & mentorship portal', icon: '🎖️' },
+      { id: 'COMPLIANCE', label: 'School & Portal Compliance', subtitle: 'Multi-tenant isolation & security audit', icon: '🏛️' },
+    ],
+  },
+];
+
+const TAB_TITLES: Record<TabType, string> = {
+  ATTENDANCE: '📋 Roll Call Attendance',
+  CHAT: '💬 Class Chat',
+  GATE: '🛡️ Gate Security',
+  HR: '👥 Staff HR & Biometrics',
+  RULES: '🧠 AI Fee Rules Engine',
+  ACADEMICS: '📚 Academics & Grading',
+  FEES: '💳 Fees & Bank Challans',
+  TRANSPORT: '🚌 School Transport',
+  LIBRARY: '📖 Campus Library',
+  INVENTORY: '🏢 Assets & Inventory',
+  ADMISSIONS: '🎓 Admissions Desk',
+  TIMETABLE: '📅 Class Timetable',
+  HOSTEL: '🛏️ Hostel & Boarding',
+  ALUMNI: '🎖️ Alumni Network',
+  PTM: '🤝 PTM Desk',
+  COMPLIANCE: '🏛️ Portal & Compliance',
+};
 
 interface StudentRosterItem {
   id: string;
@@ -69,8 +160,9 @@ class ErrorBoundary extends React.Component<
 }
 
 function MainApp() {
-  const [activeTab, setActiveTab] = useState<'ATTENDANCE' | 'CHAT' | 'GATE' | 'HR' | 'RULES' | 'ACADEMICS' | 'FEES' | 'TRANSPORT' | 'LIBRARY' | 'INVENTORY' | 'ADMISSIONS' | 'TIMETABLE' | 'HOSTEL' | 'ALUMNI' | 'PTM' | 'COMPLIANCE'>('ATTENDANCE');
+  const [activeTab, setActiveTab] = useState<TabType>('ATTENDANCE');
   const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
   const [mobileFeePaid, setMobileFeePaid] = useState(false);
@@ -257,266 +349,192 @@ function MainApp() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Top Bar & Connection Status */}
-      <View style={styles.topBar}>
-        <View>
-          <Text style={styles.appName}>School OS</Text>
-          <Text style={styles.subName}>DEMO SCHOOL — Boys Campus</Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => setIsOffline(!isOffline)}
-          style={[styles.statusBadge, isOffline ? styles.offlineBadge : styles.onlineBadge]}
-        >
-          <Text style={[styles.statusText, isOffline ? styles.offlineText : styles.onlineText]}>
-            {isOffline ? '⚡ Offline (Sim)' : '● Online'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
 
-      {/* Role Selector */}
-      <View style={styles.roleContainer}>
-        {[Role.TEACHER, Role.PARENT, Role.CAMPUS_ADMIN, Role.GATE_GUARD].map((r) => (
+      {/* Top Header with Hamburger Button & Context */}
+      <View style={styles.topBar}>
+        <View style={styles.topBarLeft}>
           <TouchableOpacity
-            key={r}
-            onPress={() => {
-              setActiveRole(r);
-              if (r === Role.GATE_GUARD) setActiveTab('GATE');
-            }}
-            style={[styles.roleTab, activeRole === r && styles.activeRoleTab]}
+            style={styles.hamburgerButton}
+            onPress={() => setMenuOpen(true)}
+            activeOpacity={0.7}
+            accessibilityLabel="Open Navigation Menu"
           >
-            <Text style={[styles.roleTabText, activeRole === r && styles.activeRoleTabText]}>
-              {r}
+            <View style={styles.hamburgerLine} />
+            <View style={[styles.hamburgerLine, { width: 14 }]} />
+            <View style={styles.hamburgerLine} />
+          </TouchableOpacity>
+
+          <View style={styles.topTitleGroup}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={styles.appName}>School OS</Text>
+              <View style={styles.activePagePill}>
+                <Text style={styles.activePagePillText}>{TAB_TITLES[activeTab].split(' ')[0]}</Text>
+              </View>
+            </View>
+            <Text style={styles.subName} numberOfLines={1}>
+              {TAB_TITLES[activeTab]}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.topBarRight}>
+          <TouchableOpacity
+            onPress={() => setIsOffline(!isOffline)}
+            style={[styles.statusBadge, isOffline ? styles.offlineBadge : styles.onlineBadge]}
+          >
+            <Text style={[styles.statusText, isOffline ? styles.offlineText : styles.onlineText]}>
+              {isOffline ? '⚡ Offline' : '● Online'}
             </Text>
           </TouchableOpacity>
-        ))}
+
+          <TouchableOpacity
+            onPress={() => setMenuOpen(true)}
+            style={styles.headerRoleBadge}
+          >
+            <Text style={styles.headerRoleBadgeText}>{activeRole}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {/* Workspace Tabs: Attendance vs Native Chat vs Gate */}
-      <View style={styles.workspaceTabBar}>
+      {/* Quick Action Navigation Bar */}
+      <View style={styles.quickNavBar}>
         <TouchableOpacity
           onPress={() => setActiveTab('ATTENDANCE')}
-          style={[styles.workspaceTab, activeTab === 'ATTENDANCE' && styles.activeWorkspaceTab]}
+          style={[styles.quickNavTab, activeTab === 'ATTENDANCE' && styles.quickNavTabActive]}
         >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'ATTENDANCE' && styles.activeWorkspaceTabText,
-            ]}
-          >
+          <Text style={[styles.quickNavText, activeTab === 'ATTENDANCE' && styles.quickNavTextActive]}>
             📋 Roll Call
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => setActiveTab('CHAT')}
-          style={[styles.workspaceTab, activeTab === 'CHAT' && styles.activeWorkspaceTab]}
+          style={[styles.quickNavTab, activeTab === 'CHAT' && styles.quickNavTabActive]}
         >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'CHAT' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            💬 Class Chat
+          <Text style={[styles.quickNavText, activeTab === 'CHAT' && styles.quickNavTextActive]}>
+            💬 Chat
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => setActiveTab('GATE')}
-          style={[styles.workspaceTab, activeTab === 'GATE' && styles.activeWorkspaceTab]}
+          style={[styles.quickNavTab, activeTab === 'GATE' && styles.quickNavTabActive]}
         >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'GATE' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🛡️ Gate Security
+          <Text style={[styles.quickNavText, activeTab === 'GATE' && styles.quickNavTextActive]}>
+            🛡️ Gate
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => setActiveTab('HR')}
-          style={[styles.workspaceTab, activeTab === 'HR' && styles.activeWorkspaceTab]}
+          onPress={() => setMenuOpen(true)}
+          style={[styles.quickNavTab, styles.quickNavTabMenu]}
         >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'HR' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            👥 Staff HR
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('RULES')}
-          style={[styles.workspaceTab, activeTab === 'RULES' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'RULES' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🧠 Fee Rules
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('ACADEMICS')}
-          style={[styles.workspaceTab, activeTab === 'ACADEMICS' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'ACADEMICS' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            📚 Academics
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('FEES')}
-          style={[styles.workspaceTab, activeTab === 'FEES' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'FEES' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            💳 Fees & Challans
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('TRANSPORT')}
-          style={[styles.workspaceTab, activeTab === 'TRANSPORT' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'TRANSPORT' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🚌 Transport
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('LIBRARY')}
-          style={[styles.workspaceTab, activeTab === 'LIBRARY' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'LIBRARY' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            📚 Library
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('INVENTORY')}
-          style={[styles.workspaceTab, activeTab === 'INVENTORY' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'INVENTORY' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🏢 Assets
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('ADMISSIONS')}
-          style={[styles.workspaceTab, activeTab === 'ADMISSIONS' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'ADMISSIONS' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🎓 Admissions
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('TIMETABLE')}
-          style={[styles.workspaceTab, activeTab === 'TIMETABLE' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'TIMETABLE' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            📅 Timetable
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('HOSTEL')}
-          style={[styles.workspaceTab, activeTab === 'HOSTEL' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'HOSTEL' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🏢 Hostel
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('ALUMNI')}
-          style={[styles.workspaceTab, activeTab === 'ALUMNI' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'ALUMNI' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🎓 Alumni
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('PTM')}
-          style={[styles.workspaceTab, activeTab === 'PTM' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'PTM' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            📅 PTM Desk
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setActiveTab('COMPLIANCE')}
-          style={[styles.workspaceTab, activeTab === 'COMPLIANCE' && styles.activeWorkspaceTab]}
-        >
-          <Text
-            style={[
-              styles.workspaceTabText,
-              activeTab === 'COMPLIANCE' && styles.activeWorkspaceTabText,
-            ]}
-          >
-            🏛️ Portal & School
+          <Text style={[styles.quickNavText, styles.quickNavTextMenu]}>
+            ☰ Menu (16)
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Drawer Navigation Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={menuOpen}
+        onRequestClose={() => setMenuOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={() => setMenuOpen(false)} />
+          <View style={styles.drawerCard}>
+            {/* Drawer Header */}
+            <View style={styles.drawerHeader}>
+              <View>
+                <Text style={styles.drawerTitle}>School OS</Text>
+                <Text style={styles.drawerSubtitle}>DEMO SCHOOL — Boys Campus</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.drawerCloseButton}
+                onPress={() => setMenuOpen(false)}
+              >
+                <Text style={styles.drawerCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Role Switcher in Drawer */}
+            <View style={styles.drawerRoleSection}>
+              <Text style={styles.drawerSectionLabel}>CURRENT USER ROLE</Text>
+              <View style={styles.drawerRolePills}>
+                {[Role.TEACHER, Role.PARENT, Role.CAMPUS_ADMIN, Role.GATE_GUARD].map((r) => (
+                  <TouchableOpacity
+                    key={r}
+                    onPress={() => {
+                      setActiveRole(r);
+                      if (r === Role.GATE_GUARD) setActiveTab('GATE');
+                    }}
+                    style={[styles.drawerRolePill, activeRole === r && styles.drawerRolePillActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.drawerRolePillText,
+                        activeRole === r && styles.drawerRolePillTextActive,
+                      ]}
+                    >
+                      {r}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Categorized Navigation List */}
+            <ScrollView style={styles.drawerScroll} showsVerticalScrollIndicator={false}>
+              {NAV_SECTIONS.map((section) => (
+                <View key={section.title} style={styles.drawerSection}>
+                  <Text style={styles.drawerSectionHeader}>{section.title}</Text>
+                  {section.items.map((item) => {
+                    const isSelected = activeTab === item.id;
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[
+                          styles.drawerItemRow,
+                          isSelected && styles.drawerItemRowSelected,
+                        ]}
+                        onPress={() => {
+                          setActiveTab(item.id);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        <Text style={styles.drawerItemIcon}>{item.icon}</Text>
+                        <View style={{ flex: 1, marginLeft: 12 }}>
+                          <Text
+                            style={[
+                              styles.drawerItemLabel,
+                              isSelected && styles.drawerItemLabelSelected,
+                            ]}
+                          >
+                            {item.label}
+                          </Text>
+                          <Text style={styles.drawerItemSubtitle}>{item.subtitle}</Text>
+                        </View>
+                        {isSelected && <Text style={styles.drawerSelectedCheck}>✓</Text>}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ))}
+
+              <View style={{ height: 30 }} />
+            </ScrollView>
+
+            {/* Drawer Footer */}
+            <View style={styles.drawerFooter}>
+              <Text style={styles.drawerFooterText}>School OS • v1.0.3 (Build 4)</Text>
+              <Text style={styles.drawerFooterSub}>Cloud Sync & OTA Updates Enabled</Text>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {activeTab === 'ATTENDANCE' ? (
         /* Teacher 30-Second Roll Call Screen */
@@ -2084,26 +2102,71 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 10,
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
     borderBottomColor: '#e2e8f0',
   },
+  topBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  hamburgerButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  hamburgerLine: {
+    width: 18,
+    height: 2.5,
+    backgroundColor: '#1e293b',
+    borderRadius: 2,
+  },
+  topTitleGroup: {
+    marginLeft: 10,
+    flex: 1,
+  },
   appName: {
-    fontSize: 20,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#0f172a',
   },
+  activePagePill: {
+    backgroundColor: '#e0e7ff',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  activePagePillText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#3730a3',
+  },
   subName: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748b',
+    fontWeight: '500',
+    marginTop: 1,
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
   },
   onlineBadge: {
     backgroundColor: '#ecfdf5',
@@ -2112,7 +2175,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fffbeb',
   },
   statusText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
   onlineText: {
@@ -2121,60 +2184,221 @@ const styles = StyleSheet.create({
   offlineText: {
     color: '#d97706',
   },
-  roleContainer: {
+  headerRoleBadge: {
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+  },
+  headerRoleBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#334155',
+  },
+  quickNavBar: {
     flexDirection: 'row',
+    backgroundColor: '#ffffff',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#ffffff',
     gap: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
-  },
-  roleTab: {
-    flex: 1,
-    paddingVertical: 6,
-    borderRadius: 8,
-    alignItems: 'center',
-    backgroundColor: '#f1f5f9',
-  },
-  activeRoleTab: {
-    backgroundColor: colors.primary[600],
-  },
-  roleTabText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  activeRoleTabText: {
-    color: '#ffffff',
-  },
-  workspaceTabBar: {
-    flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    gap: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#e2e8f0',
   },
-  workspaceTab: {
+  quickNavTab: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 7,
     alignItems: 'center',
     borderRadius: 8,
     backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
   },
-  activeWorkspaceTab: {
-    backgroundColor: '#e0e7ff',
+  quickNavTabActive: {
+    backgroundColor: '#4f46e5',
+    borderColor: '#4338ca',
   },
-  workspaceTabText: {
+  quickNavText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#64748b',
+    color: '#475569',
   },
-  activeWorkspaceTabText: {
+  quickNavTextActive: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  quickNavTabMenu: {
+    backgroundColor: '#fef3c7',
+    borderColor: '#fde68a',
+  },
+  quickNavTextMenu: {
+    color: '#b45309',
+    fontWeight: 'bold',
+  },
+  modalOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+  },
+  drawerCard: {
+    width: '84%',
+    maxWidth: 340,
+    backgroundColor: '#ffffff',
+    height: '100%',
+    shadowColor: '#000000',
+    shadowOpacity: 0.35,
+    shadowOffset: { width: 4, height: 0 },
+    shadowRadius: 10,
+    elevation: 16,
+  },
+  drawerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 14,
+    backgroundColor: '#0f172a',
+  },
+  drawerTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  drawerSubtitle: {
+    fontSize: 11,
+    color: '#94a3b8',
+    marginTop: 2,
+  },
+  drawerCloseButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  drawerCloseText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  drawerRoleSection: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#f8fafc',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  drawerSectionLabel: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#64748b',
+    letterSpacing: 0.5,
+    marginBottom: 6,
+  },
+  drawerRolePills: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  drawerRolePill: {
+    flex: 1,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    alignItems: 'center',
+  },
+  drawerRolePillActive: {
+    backgroundColor: '#4f46e5',
+    borderColor: '#4338ca',
+  },
+  drawerRolePillText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#475569',
+  },
+  drawerRolePillTextActive: {
+    color: '#ffffff',
+  },
+  drawerScroll: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+  },
+  drawerSection: {
+    marginTop: 14,
+  },
+  drawerSectionHeader: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#94a3b8',
+    letterSpacing: 0.6,
+    marginBottom: 6,
+    paddingLeft: 4,
+  },
+  drawerItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+  },
+  drawerItemRowSelected: {
+    backgroundColor: '#e0e7ff',
+    borderColor: '#c7d2fe',
+  },
+  drawerItemIcon: {
+    fontSize: 18,
+    width: 24,
+    textAlign: 'center',
+  },
+  drawerItemLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1e293b',
+  },
+  drawerItemLabelSelected: {
     color: '#3730a3',
     fontWeight: 'bold',
+  },
+  drawerItemSubtitle: {
+    fontSize: 10,
+    color: '#64748b',
+    marginTop: 1,
+  },
+  drawerSelectedCheck: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#4f46e5',
+    marginLeft: 6,
+  },
+  drawerFooter: {
+    padding: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+    backgroundColor: '#f8fafc',
+    alignItems: 'center',
+  },
+  drawerFooterText: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#334155',
+  },
+  drawerFooterSub: {
+    fontSize: 10,
+    color: '#059669',
+    fontWeight: '600',
+    marginTop: 1,
   },
   scrollContent: {
     padding: 16,
