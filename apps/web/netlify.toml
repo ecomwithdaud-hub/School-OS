@@ -1,7 +1,8 @@
-# Netlify Configuration for School OS Web Portal (when base directory is set to apps/web)
+# Netlify Configuration for School OS Web Portal
 [build]
-  command = "next build"
-  publish = ".next"
+  command = "pnpm --filter @school-os/web build"
+  publish = "apps/web/.next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
