@@ -56,6 +56,106 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* SMART SCHOOL MANAGEMENT SYSTEM - 2026 Core Digital Pillars */}
+        <div className="mt-8 bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white border border-indigo-500/30 shadow-xl relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-indigo-800/60 gap-3">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
+                Upgrade your school with a complete digital solution!
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2 text-white">
+                SMART SCHOOL MANAGEMENT SYSTEM
+              </h2>
+            </div>
+            <div className="text-sm font-semibold text-cyan-300 italic">
+              Make Your School Smarter & Connected! 🚀
+            </div>
+          </div>
+
+          {/* 5 Core Feature Pillars (From Official Poster) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+            {/* 1. WhatsApp Integration */}
+            <div className="bg-slate-800/80 backdrop-blur border border-emerald-500/40 rounded-xl p-4 hover:border-emerald-400 transition">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-emerald-600/30 border border-emerald-500 flex items-center justify-center text-xl">
+                  💬
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm">WhatsApp Integration</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">Send Updates to Parents & Students</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
+                Automated absence alerts, fee reminders, homework, and urgent circulars directly via WhatsApp outbox.
+              </p>
+            </div>
+
+            {/* 2. Attendance Machine Integration */}
+            <div className="bg-slate-800/80 backdrop-blur border border-blue-500/40 rounded-xl p-4 hover:border-blue-400 transition">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-blue-600/30 border border-blue-500 flex items-center justify-center text-xl">
+                  🕒
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm">Attendance Machine Integration</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">Automatic Sync from Biometric Devices</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
+                Real-time ZKTeco biometric clock-in synchronization with automatic payroll Peshgi integration.
+              </p>
+            </div>
+
+            {/* 3. Smart Notifications */}
+            <div className="bg-slate-800/80 backdrop-blur border border-amber-500/40 rounded-xl p-4 hover:border-amber-400 transition">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-600/30 border border-amber-500 flex items-center justify-center text-xl">
+                  🔔
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm">Smart Push Notifications</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">Instant Alerts for Fees, Exams & Events</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
+                High-priority native Android system tray notifications with instant &quot;Manage&quot; action routing.
+              </p>
+            </div>
+
+            {/* 4. QR Scanner Attendance */}
+            <div className="bg-slate-800/80 backdrop-blur border border-cyan-500/40 rounded-xl p-4 hover:border-cyan-400 transition">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-cyan-600/30 border border-cyan-500 flex items-center justify-center text-xl">
+                  📲
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm">QR Scanner Attendance</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">Quick & Contactless Check-In</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
+                Gate security CNIC and digital QR pass validation preventing unauthorized student pickups.
+              </p>
+            </div>
+
+            {/* 5. Complete School Control */}
+            <div className="bg-slate-800/80 backdrop-blur border border-indigo-500/40 rounded-xl p-4 hover:border-indigo-400 transition sm:col-span-2 lg:col-span-2">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-indigo-600/30 border border-indigo-500 flex items-center justify-center text-xl">
+                  💻
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm">Complete School Control</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">Manage Students, Staff, Fees & Reports</p>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
+                End-to-end administration: admissions, 24-module accordion, BISE Matric grading, 1Link banking, and double-entry General Ledger.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Campuses Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
           <div className="border border-blue-100 bg-blue-50/40 rounded-xl p-6">
