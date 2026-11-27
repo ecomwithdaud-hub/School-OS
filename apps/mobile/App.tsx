@@ -104,6 +104,264 @@ const TAB_TITLES: Record<TabType, string> = {
   COMPLIANCE: '🏛️ Portal & Compliance',
 };
 
+export interface DrawerSubItem {
+  id: string;
+  label: string;
+  targetTab: TabType;
+}
+
+export interface DrawerCategory {
+  id: string;
+  title: string;
+  icon: string;
+  targetTab?: TabType;
+  items?: DrawerSubItem[];
+}
+
+export const DRAWER_CATEGORIES: DrawerCategory[] = [
+  {
+    id: 'FRONT_OFFICE',
+    title: 'Front Office',
+    icon: '🎧',
+    targetTab: 'ADMISSIONS',
+    items: [
+      { id: 'FO_VISITOR', label: 'Visitor Book & Logs', targetTab: 'GATE' },
+      { id: 'FO_CALLS', label: 'Phone Call Log', targetTab: 'CHAT' },
+      { id: 'FO_POSTAL', label: 'Postal Dispatch & Receive', targetTab: 'COMPLIANCE' },
+      { id: 'FO_COMPLAINTS', label: 'Complain & Feedback Desk', targetTab: 'PTM' },
+    ],
+  },
+  {
+    id: 'STUDENT',
+    title: 'Student',
+    icon: '👤+',
+    targetTab: 'ADMISSIONS',
+    items: [
+      { id: 'ST_DETAILS', label: 'Student Details', targetTab: 'ADMISSIONS' },
+      { id: 'ST_SECTION', label: 'Change Section', targetTab: 'ACADEMICS' },
+      { id: 'ST_ADMISSION', label: 'Student Admission', targetTab: 'ADMISSIONS' },
+      { id: 'ST_ONLINE', label: 'Online Admission', targetTab: 'ADMISSIONS' },
+      { id: 'ST_DISABLED', label: 'Disabled Students', targetTab: 'ADMISSIONS' },
+      { id: 'ST_MULTICLASS', label: 'Multi Class Student', targetTab: 'ADMISSIONS' },
+      { id: 'ST_DELETE', label: 'Bulk Delete', targetTab: 'ADMISSIONS' },
+      { id: 'ST_CATEGORIES', label: 'Student Categories', targetTab: 'ADMISSIONS' },
+      { id: 'ST_HOUSE', label: 'Student House', targetTab: 'HOSTEL' },
+      { id: 'ST_REASON', label: 'Disable Reason', targetTab: 'ADMISSIONS' },
+      { id: 'ST_REPORTS', label: 'Student Reports', targetTab: 'ADMISSIONS' },
+    ],
+  },
+  {
+    id: 'FEES_COLLECTION',
+    title: 'Fees Collection',
+    icon: '💵',
+    targetTab: 'FEES',
+    items: [
+      { id: 'FC_FAMILY', label: 'Family Collect Fees', targetTab: 'FEES' },
+      { id: 'FC_CHALLAN', label: 'Generate Challan', targetTab: 'FEES' },
+      { id: 'FC_FAMILY_CHALLAN', label: 'Generate Family Challan', targetTab: 'FEES' },
+      { id: 'FC_SEARCH_PAY', label: 'Search Fees Payment', targetTab: 'FEES' },
+      { id: 'FC_SEARCH_DUE', label: 'Search Due Fees', targetTab: 'FEES' },
+      { id: 'FC_MASTER', label: 'Fees Master', targetTab: 'RULES' },
+      { id: 'FC_GENERATE', label: 'Generate Fee', targetTab: 'FEES' },
+      { id: 'FC_UPDATE', label: 'Fees Update', targetTab: 'FEES' },
+      { id: 'FC_STRUCTURE', label: 'Fee Structure', targetTab: 'RULES' },
+      { id: 'FC_GROUP', label: 'Fees Group', targetTab: 'RULES' },
+      { id: 'FC_TYPE', label: 'Fees Type', targetTab: 'RULES' },
+      { id: 'FC_DISCOUNT', label: 'Fees Discount', targetTab: 'RULES' },
+      { id: 'FC_CARRY', label: 'Fees Carry Forward', targetTab: 'FEES' },
+      { id: 'FC_REMINDER', label: 'Fees Reminder', targetTab: 'CHAT' },
+      { id: 'FC_REPORTS', label: 'Fee Reports & Ledger', targetTab: 'FEES' },
+    ],
+  },
+  {
+    id: 'FEE_WORKSPACE',
+    title: 'Fee Workspace',
+    icon: '🗂️',
+    targetTab: 'FEES',
+  },
+  {
+    id: 'INCOME',
+    title: 'Income',
+    icon: '💲',
+    targetTab: 'FEES',
+    items: [
+      { id: 'INC_ADD', label: 'Add Income', targetTab: 'FEES' },
+      { id: 'INC_SEARCH', label: 'Search Income', targetTab: 'FEES' },
+      { id: 'INC_HEAD', label: 'Income Head', targetTab: 'FEES' },
+    ],
+  },
+  {
+    id: 'EXPENSES',
+    title: 'Expenses',
+    icon: '💳',
+    targetTab: 'FEES',
+    items: [
+      { id: 'EXP_ADD', label: 'Add Expense', targetTab: 'FEES' },
+      { id: 'EXP_SEARCH', label: 'Search Expense', targetTab: 'FEES' },
+      { id: 'EXP_HEAD', label: 'Expense Head', targetTab: 'FEES' },
+    ],
+  },
+  {
+    id: 'ATTENDANCE',
+    title: 'Attendance',
+    icon: '📅',
+    targetTab: 'ATTENDANCE',
+    items: [
+      { id: 'ATT_STUDENT', label: 'Student Attendance', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_DATE', label: 'Attendance By Date', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_LEAVE', label: 'Approve Leave', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_ZKTECO', label: 'ZKTeco Biometric Attendance', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_LOGS', label: 'Attendance Logs', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_STAFF_REP', label: 'Staff Attendance Report', targetTab: 'HR' },
+      { id: 'ATT_STUDENT_REP', label: 'Student Attendance Report', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_MAPPINGS', label: 'Attendance Mappings', targetTab: 'ATTENDANCE' },
+      { id: 'ATT_DEVICES', label: 'Manage Devices', targetTab: 'HR' },
+    ],
+  },
+  {
+    id: 'EXAMINATIONS',
+    title: 'Examinations',
+    icon: '📖',
+    targetTab: 'ACADEMICS',
+    items: [
+      { id: 'EX_GROUP', label: 'Exam Group', targetTab: 'ACADEMICS' },
+      { id: 'EX_QUICK', label: 'Quick Examination', targetTab: 'ACADEMICS' },
+      { id: 'EX_SCHEDULE', label: 'Exam Schedule', targetTab: 'TIMETABLE' },
+      { id: 'EX_EMPTY_SHEET', label: 'Empty Result Sheet', targetTab: 'ACADEMICS' },
+      { id: 'EX_RESULT', label: 'Exam Result', targetTab: 'ACADEMICS' },
+      { id: 'EX_DESIGN_ADMIT', label: 'Design Admit Card', targetTab: 'ACADEMICS' },
+      { id: 'EX_PRINT_ADMIT', label: 'Print Admit Card', targetTab: 'ACADEMICS' },
+      { id: 'EX_DESIGN_MARKSHEET', label: 'Design Marksheet', targetTab: 'ACADEMICS' },
+      { id: 'EX_PRINT_MARKSHEET', label: 'Print Marksheet', targetTab: 'ACADEMICS' },
+      { id: 'EX_MARKS_GRADE', label: 'Marks Grade', targetTab: 'ACADEMICS' },
+    ],
+  },
+  {
+    id: 'ONLINE_EXAMS',
+    title: 'Online Examinations',
+    icon: '📡',
+    targetTab: 'ACADEMICS',
+  },
+  {
+    id: 'LESSON_PLAN',
+    title: 'Lesson Plan',
+    icon: '📑',
+    targetTab: 'ACADEMICS',
+    items: [
+      { id: 'LP_MANAGE', label: 'Manage Lesson Plan', targetTab: 'ACADEMICS' },
+      { id: 'LP_SYLLABUS', label: 'Manage Syllabus Status', targetTab: 'ACADEMICS' },
+      { id: 'LP_LESSON', label: 'Lesson', targetTab: 'ACADEMICS' },
+      { id: 'LP_TOPIC', label: 'Topic', targetTab: 'ACADEMICS' },
+    ],
+  },
+  {
+    id: 'ACADEMICS',
+    title: 'Academics',
+    icon: '🎓',
+    targetTab: 'ACADEMICS',
+    items: [
+      { id: 'AC_CLASS_TT', label: 'Class Timetable', targetTab: 'TIMETABLE' },
+      { id: 'AC_TEACH_TT', label: 'Teachers Timetable', targetTab: 'TIMETABLE' },
+      { id: 'AC_ASSIGN_TEACH', label: 'Assign Class Teacher', targetTab: 'ACADEMICS' },
+      { id: 'AC_PROMOTE', label: 'Promote Students', targetTab: 'ACADEMICS' },
+      { id: 'AC_SUB_GROUP', label: 'Subject Group', targetTab: 'ACADEMICS' },
+      { id: 'AC_SUBJECTS', label: 'Subjects', targetTab: 'ACADEMICS' },
+      { id: 'AC_CLASS', label: 'Class', targetTab: 'ACADEMICS' },
+      { id: 'AC_SECTIONS', label: 'Sections', targetTab: 'ACADEMICS' },
+    ],
+  },
+  {
+    id: 'HUMAN_RESOURCE',
+    title: 'Human Resource',
+    icon: '👥',
+    targetTab: 'HR',
+    items: [
+      { id: 'HR_DIRECTORY', label: 'Staff Directory', targetTab: 'HR' },
+      { id: 'HR_ATTENDANCE', label: 'Staff Attendance', targetTab: 'HR' },
+      { id: 'HR_PAYROLL', label: 'Payroll Management', targetTab: 'HR' },
+      { id: 'HR_APPROVE_LEAVE', label: 'Approve Leave Request', targetTab: 'HR' },
+      { id: 'HR_APPLY_LEAVE', label: 'Apply Leave', targetTab: 'HR' },
+      { id: 'HR_LEAVE_TYPE', label: 'Leave Type', targetTab: 'HR' },
+      { id: 'HR_TEACH_RATING', label: 'Teachers Rating', targetTab: 'PTM' },
+      { id: 'HR_DEPARTMENT', label: 'Department', targetTab: 'HR' },
+      { id: 'HR_DESIGNATION', label: 'Designation', targetTab: 'HR' },
+      { id: 'HR_DISABLED_STAFF', label: 'Disabled Staff', targetTab: 'HR' },
+    ],
+  },
+  {
+    id: 'COMMUNICATE',
+    title: 'Communicate',
+    icon: '📢',
+    targetTab: 'CHAT',
+  },
+  {
+    id: 'ZOOM_CLASSES',
+    title: 'Zoom Live Classes',
+    icon: '📹',
+    targetTab: 'CHAT',
+  },
+  {
+    id: 'GMEET',
+    title: 'Gmeet',
+    icon: '🎥',
+    targetTab: 'CHAT',
+  },
+  {
+    id: 'DOWNLOAD_CENTER',
+    title: 'Download Center',
+    icon: '📥',
+    targetTab: 'COMPLIANCE',
+  },
+  {
+    id: 'HOMEWORK',
+    title: 'Homework',
+    icon: '⌛',
+    targetTab: 'ACADEMICS',
+  },
+  {
+    id: 'LIBRARY',
+    title: 'Library',
+    icon: '📖',
+    targetTab: 'LIBRARY',
+  },
+  {
+    id: 'INVENTORY',
+    title: 'Inventory',
+    icon: '🗄️',
+    targetTab: 'INVENTORY',
+  },
+  {
+    id: 'CERTIFICATE',
+    title: 'Certificate',
+    icon: '🪪',
+    targetTab: 'COMPLIANCE',
+  },
+  {
+    id: 'ALUMNI',
+    title: 'Alumni',
+    icon: '🎓',
+    targetTab: 'ALUMNI',
+  },
+  {
+    id: 'CHART_OF_ACCOUNT',
+    title: 'Chart Of Account',
+    icon: '📈',
+    targetTab: 'FEES',
+  },
+  {
+    id: 'REPORTS',
+    title: 'Reports',
+    icon: '📉',
+    targetTab: 'COMPLIANCE',
+  },
+  {
+    id: 'SYSTEM_SETTINGS',
+    title: 'System Settings',
+    icon: '⚙️',
+    targetTab: 'COMPLIANCE',
+  },
+];
+
 interface StudentRosterItem {
   id: string;
   rollNo: string;
@@ -152,7 +410,8 @@ class ErrorBoundary extends React.Component<
           >
             <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 14 }}>Restart Dashboard</Text>
           </TouchableOpacity>
-        </SafeAreaView>
+
+    </SafeAreaView>
       );
     }
     return this.props.children;
@@ -169,6 +428,8 @@ function MainApp() {
   const [mobileFeeRef, setMobileFeeRef] = useState('MBL-9928172648');
   const [proofAttached, setProofAttached] = useState(true);
   const [studentBoarded, setStudentBoarded] = useState(true);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>('STUDENT');
+  const [drawerSearch, setDrawerSearch] = useState<string>('');
 
   // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
@@ -347,9 +608,17 @@ function MainApp() {
     setPassInput('');
   };
 
+  const filteredCategories = DRAWER_CATEGORIES.filter((cat) => {
+    if (!drawerSearch.trim()) return true;
+    const query = drawerSearch.toLowerCase();
+    const matchesCat = cat.title.toLowerCase().includes(query);
+    const matchesSub = cat.items?.some((sub) => sub.label.toLowerCase().includes(query));
+    return matchesCat || matchesSub;
+  });
+
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
 
       {/* Top Header with Hamburger Button & Context */}
       <View style={styles.topBar}>
@@ -367,13 +636,13 @@ function MainApp() {
 
           <View style={styles.topTitleGroup}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={styles.appName}>School OS</Text>
+              <Text style={styles.appName} numberOfLines={1}>The Rise Public School</Text>
               <View style={styles.activePagePill}>
                 <Text style={styles.activePagePillText}>{TAB_TITLES[activeTab].split(' ')[0]}</Text>
               </View>
             </View>
             <Text style={styles.subName} numberOfLines={1}>
-              {TAB_TITLES[activeTab]}
+              {TAB_TITLES[activeTab]} • Boys & Girls Campus
             </Text>
           </View>
         </View>
@@ -431,9 +700,71 @@ function MainApp() {
           style={[styles.quickNavTab, styles.quickNavTabMenu]}
         >
           <Text style={[styles.quickNavText, styles.quickNavTextMenu]}>
-            ☰ Menu (16)
+            ☰ Menu (24)
           </Text>
         </TouchableOpacity>
+      </View>
+
+      {/* PKR Financial Overview Banner (As seen in Reference Screenshots) */}
+      <View style={styles.kpiContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.kpiScrollContent}>
+          {/* Card 1: Total Receivable (Purple) */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              setActiveTab('FEES');
+              Alert.alert('Receivables Ledger', 'Total Current Term Receivable: Rs. 383,000\nCurrent Month Due: Rs. 276,000.00\n1Link & Bank Kuickpay Challans Synced.');
+            }}
+            style={[styles.kpiCard, styles.kpiCardPurple]}
+          >
+            <View style={styles.kpiBadgeRow}>
+              <Text style={styles.kpiBadgeText}>TOTAL RECEIVABLE</Text>
+            </View>
+            <Text style={styles.kpiAmount}>Rs. 383,000</Text>
+            <Text style={styles.kpiSub}>Current Month: Rs. 276,000.00</Text>
+            <View style={styles.kpiFooterRow}>
+              <Text style={styles.kpiFooterText}>Manage Fees ›</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Card 2: Monthly Fees (Teal/Emerald) */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              setActiveTab('FEES');
+              Alert.alert('Monthly Fee Collection', 'Monthly Fee Collected: Rs. 267,000\nBank Reconciliation: 96.7% Realized\nTotal Verified Challans: 142');
+            }}
+            style={[styles.kpiCard, styles.kpiCardTeal]}
+          >
+            <View style={styles.kpiBadgeRow}>
+              <Text style={styles.kpiBadgeText}>MONTHLY FEES</Text>
+            </View>
+            <Text style={styles.kpiAmount}>Rs. 267,000</Text>
+            <Text style={styles.kpiSub}>Bank Realized: 96.7% Collection</Text>
+            <View style={styles.kpiFooterRow}>
+              <Text style={styles.kpiFooterText}>View Bank Challans ›</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Card 3: Total Remaining (Rose/Coral) */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              setActiveTab('FEES');
+              Alert.alert('Outstanding Defaulters', 'Total Remaining: Rs. 116,000\nDefaulter SMS & App Reminders Queued: 28 Students');
+            }}
+            style={[styles.kpiCard, styles.kpiCardRose]}
+          >
+            <View style={styles.kpiBadgeRow}>
+              <Text style={styles.kpiBadgeText}>TOTAL REMAINING</Text>
+            </View>
+            <Text style={styles.kpiAmount}>Rs. 116,000</Text>
+            <Text style={styles.kpiSub}>28 Defaulter Notices Queued</Text>
+            <View style={styles.kpiFooterRow}>
+              <Text style={styles.kpiFooterText}>Dispatch Reminders ›</Text>
+            </View>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
 
       {/* Drawer Navigation Modal */}
@@ -447,19 +778,85 @@ function MainApp() {
         <View style={styles.modalOverlay}>
           {/* Drawer Left Container */}
           <View style={styles.drawerCard}>
-            {/* Drawer Header */}
+            {/* Top Brand & Icons Header */}
             <View style={styles.drawerHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.drawerTitle}>School OS</Text>
-                <Text style={styles.drawerSubtitle}>DEMO SCHOOL — Boys Campus</Text>
+              <View style={styles.drawerLogoRow}>
+                <View style={styles.drawerSchoolLogoBadge}>
+                  <Text style={styles.drawerSchoolLogoText}>👑</Text>
+                </View>
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={styles.drawerTitle} numberOfLines={1}>The Rise Public School</Text>
+                  <Text style={styles.drawerSubtitle}>DEMO SCHOOL — Boys & Girls Campus</Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.drawerCloseButton}
+                  onPress={() => setMenuOpen(false)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.drawerCloseText}>✕</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                style={styles.drawerCloseButton}
-                onPress={() => setMenuOpen(false)}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.drawerCloseText}>✕</Text>
-              </TouchableOpacity>
+
+              {/* Quick Actions Icons Row (from reference screenshot) */}
+              <View style={styles.drawerTopIconsRow}>
+                <TouchableOpacity
+                  style={styles.drawerTopIconBadge}
+                  onPress={() => Alert.alert('Language / Locale', 'Default: English (Pakistan). Nastaliq Urdu enabled.')}
+                >
+                  <Text style={styles.drawerTopIconText}>🇺🇸 EN</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.drawerTopIconButton}
+                  onPress={() => { setActiveTab('TIMETABLE'); setMenuOpen(false); }}
+                >
+                  <Text style={styles.drawerTopIconEmoji}>📅</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.drawerTopIconButton}
+                  onPress={() => { setActiveTab('ATTENDANCE'); setMenuOpen(false); }}
+                >
+                  <Text style={styles.drawerTopIconEmoji}>✅</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.drawerTopIconButton}
+                  onPress={() => { setActiveTab('CHAT'); setMenuOpen(false); }}
+                >
+                  <Text style={styles.drawerTopIconEmoji}>💬</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.drawerTopAvatar}
+                  onPress={() => Alert.alert('User Profile', 'Signed in as: Principal / Campus Admin\nRole: ' + activeRole)}
+                >
+                  <Text style={styles.drawerAvatarText}>👤</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Search By Student ID or Module (from reference screenshot) */}
+              <View style={styles.drawerSearchContainer}>
+                <TextInput
+                  style={styles.drawerSearchInput}
+                  placeholder="Search By Student ID or Module..."
+                  placeholderTextColor="#94a3b8"
+                  value={drawerSearch}
+                  onChangeText={setDrawerSearch}
+                />
+                <Text style={styles.drawerSearchIcon}>🔍</Text>
+              </View>
+
+              {/* Current Session Indicator */}
+              <View style={styles.drawerSessionRow}>
+                <Text style={styles.drawerSessionText}>Current Session: 2026-27</Text>
+                <TouchableOpacity
+                  style={styles.drawerQuickLinksBtn}
+                  onPress={() => Alert.alert('Quick Links', 'Direct access to:\n1. 30-Sec Roll Call\n2. Issue Bank Challans\n3. Biometric Sync\n4. WhatsApp Broadcast')}
+                >
+                  <Text style={styles.drawerQuickLinksText}>Quick Links ▦</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* Role Switcher in Drawer - Clean 2x2 Grid */}
@@ -494,7 +891,7 @@ function MainApp() {
               </View>
             </View>
 
-            {/* Scrollable Navigation List - Fully Scrollable */}
+            {/* Scrollable Navigation List - Collapsible Accordion (24 Modules) */}
             <ScrollView
               style={styles.drawerScroll}
               contentContainerStyle={styles.drawerScrollContent}
@@ -504,48 +901,81 @@ function MainApp() {
               bounces={true}
               overScrollMode="always"
             >
-              {NAV_SECTIONS.map((section) => (
-                <View key={section.title} style={styles.drawerSection}>
-                  <Text style={styles.drawerSectionHeader}>{section.title}</Text>
-                  {section.items.map((item) => {
-                    const isSelected = activeTab === item.id;
-                    return (
-                      <TouchableOpacity
-                        key={item.id}
-                        style={[
-                          styles.drawerItemRow,
-                          isSelected && styles.drawerItemRowSelected,
-                        ]}
-                        onPress={() => {
-                          setActiveTab(item.id);
+              {filteredCategories.map((category) => {
+                const isExpanded = expandedCategory === category.id || (drawerSearch.trim().length > 0 && category.items && category.items.length > 0);
+                const hasChildren = category.items && category.items.length > 0;
+                const isSelected = activeTab === category.targetTab;
+
+                return (
+                  <View key={category.id} style={styles.accordionContainer}>
+                    <TouchableOpacity
+                      style={[
+                        styles.accordionHeader,
+                        isExpanded && styles.accordionHeaderExpanded,
+                        isSelected && styles.accordionHeaderSelected,
+                      ]}
+                      onPress={() => {
+                        if (hasChildren) {
+                          setExpandedCategory(expandedCategory === category.id ? null : category.id);
+                        } else if (category.targetTab) {
+                          setActiveTab(category.targetTab);
                           setMenuOpen(false);
-                        }}
-                        activeOpacity={0.7}
-                      >
-                        <Text style={styles.drawerItemIcon}>{item.icon}</Text>
-                        <View style={{ flex: 1, marginLeft: 12 }}>
-                          <Text
-                            style={[
-                              styles.drawerItemLabel,
-                              isSelected && styles.drawerItemLabelSelected,
-                            ]}
-                          >
-                            {item.label}
-                          </Text>
-                          <Text style={styles.drawerItemSubtitle}>{item.subtitle}</Text>
-                        </View>
-                        {isSelected && <Text style={styles.drawerSelectedCheck}>✓</Text>}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              ))}
+                        }
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.accordionLeft}>
+                        <Text style={styles.accordionIcon}>{category.icon}</Text>
+                        <Text
+                          style={[
+                            styles.accordionTitle,
+                            isSelected && styles.accordionTitleSelected,
+                            isExpanded && styles.accordionTitleExpanded,
+                          ]}
+                        >
+                          {category.title}
+                        </Text>
+                      </View>
+                      {hasChildren ? (
+                        <Text style={[styles.accordionChevron, isExpanded && styles.accordionChevronExpanded]}>
+                          {isExpanded ? '▾' : '‹'}
+                        </Text>
+                      ) : (
+                        <Text style={styles.accordionDot}>•</Text>
+                      )}
+                    </TouchableOpacity>
+
+                    {/* Submenu Items (Indented with » arrow, as in screenshot) */}
+                    {hasChildren && isExpanded && (
+                      <View style={styles.accordionChildList}>
+                        {(category.items || [])
+                          .filter((sub) => !drawerSearch.trim() || sub.label.toLowerCase().includes(drawerSearch.toLowerCase()) || category.title.toLowerCase().includes(drawerSearch.toLowerCase()))
+                          .map((sub) => (
+                            <TouchableOpacity
+                              key={sub.id}
+                              style={styles.accordionChildRow}
+                              onPress={() => {
+                                setActiveTab(sub.targetTab);
+                                setMenuOpen(false);
+                                Alert.alert(category.title, `Navigating to ${sub.label}...`);
+                              }}
+                              activeOpacity={0.7}
+                            >
+                              <Text style={styles.accordionChildArrow}>»</Text>
+                              <Text style={styles.accordionChildLabel}>{sub.label}</Text>
+                            </TouchableOpacity>
+                          ))}
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
             </ScrollView>
 
             {/* Drawer Footer */}
             <View style={styles.drawerFooter}>
-              <Text style={styles.drawerFooterText}>School OS • v1.0.4 (Build 5)</Text>
-              <Text style={styles.drawerFooterSub}>16 Modules • All Cloud Synced</Text>
+              <Text style={styles.drawerFooterText}>School OS • v1.0.5 (Build 6)</Text>
+              <Text style={styles.drawerFooterSub}>The Rise School ERP • 24 Modules</Text>
             </View>
           </View>
 
@@ -2110,6 +2540,27 @@ function MainApp() {
           </View>
         </ScrollView>
       )}
+
+      {/* Floating AI / Quick Actions FAB (Bottom Right) */}
+      <TouchableOpacity
+        style={styles.floatingFab}
+        activeOpacity={0.85}
+        onPress={() => {
+          Alert.alert(
+            'The Rise / School OS Quick Actions ✨',
+            'Choose an instant action:',
+            [
+              { text: '📋 30-Sec Roll Call', onPress: () => setActiveTab('ATTENDANCE') },
+              { text: '💳 Issue Bank Challan', onPress: () => setActiveTab('FEES') },
+              { text: '🛡️ Verify Gate Pass', onPress: () => setActiveTab('GATE') },
+              { text: '💬 Class Broadcast', onPress: () => setActiveTab('CHAT') },
+              { text: 'Close', style: 'cancel' },
+            ]
+          );
+        }}
+      >
+        <Text style={styles.fabIcon}>✨</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -2692,6 +3143,265 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#b45309',
     fontWeight: '600',
+  },
+  drawerLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  drawerSchoolLogoBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#1e293b',
+    borderWidth: 1.5,
+    borderColor: '#f59e0b',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  drawerSchoolLogoText: {
+    fontSize: 16,
+  },
+  drawerTopIconsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: 10,
+  },
+  drawerTopIconBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  drawerTopIconText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  drawerTopIconButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  drawerTopIconEmoji: {
+    fontSize: 13,
+  },
+  drawerTopAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#3b82f6',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  drawerAvatarText: {
+    fontSize: 13,
+  },
+  drawerSearchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginBottom: 8,
+  },
+  drawerSearchInput: {
+    flex: 1,
+    fontSize: 11,
+    color: '#0f172a',
+    padding: 0,
+  },
+  drawerSearchIcon: {
+    fontSize: 12,
+    marginLeft: 6,
+  },
+  drawerSessionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  drawerSessionText: {
+    fontSize: 10,
+    color: '#94a3b8',
+    fontWeight: '600',
+  },
+  drawerQuickLinksBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  drawerQuickLinksText: {
+    fontSize: 9,
+    color: '#cbd5e1',
+    fontWeight: '600',
+  },
+  accordionContainer: {
+    marginBottom: 2,
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: '#0f172a',
+  },
+  accordionHeaderExpanded: {
+    backgroundColor: '#1e293b',
+  },
+  accordionHeaderSelected: {
+    backgroundColor: '#1e1b4b',
+  },
+  accordionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  accordionIcon: {
+    fontSize: 14,
+    width: 24,
+    textAlign: 'center',
+    color: '#93c5fd',
+  },
+  accordionTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#e2e8f0',
+    marginLeft: 10,
+  },
+  accordionTitleSelected: {
+    color: '#a5b4fc',
+    fontWeight: 'bold',
+  },
+  accordionTitleExpanded: {
+    color: '#22d3ee',
+  },
+  accordionChevron: {
+    fontSize: 14,
+    color: '#94a3b8',
+    fontWeight: 'bold',
+  },
+  accordionChevronExpanded: {
+    color: '#22d3ee',
+  },
+  accordionDot: {
+    fontSize: 12,
+    color: '#475569',
+  },
+  accordionChildList: {
+    backgroundColor: '#0a0f1d',
+    paddingLeft: 28,
+    paddingRight: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginBottom: 4,
+  },
+  accordionChildRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  accordionChildArrow: {
+    fontSize: 11,
+    color: '#94a3b8',
+    marginRight: 8,
+  },
+  accordionChildLabel: {
+    fontSize: 11,
+    color: '#cbd5e1',
+    fontWeight: '500',
+  },
+  kpiContainer: {
+    backgroundColor: '#ffffff',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  kpiScrollContent: {
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  kpiCard: {
+    width: 220,
+    borderRadius: 14,
+    padding: 14,
+    shadowColor: '#000000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  kpiCardPurple: {
+    backgroundColor: '#5b21b6',
+  },
+  kpiCardTeal: {
+    backgroundColor: '#059669',
+  },
+  kpiCardRose: {
+    backgroundColor: '#e11d48',
+  },
+  kpiBadgeRow: {
+    marginBottom: 6,
+  },
+  kpiBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: 'rgba(255, 255, 255, 0.8)',
+    letterSpacing: 0.8,
+  },
+  kpiAmount: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 2,
+  },
+  kpiSub: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.85)',
+    marginBottom: 8,
+  },
+  kpiFooterRow: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    paddingTop: 6,
+  },
+  kpiFooterText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  floatingFab: {
+    position: 'absolute',
+    bottom: 24,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#4f46e5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#4338ca',
+    shadowOpacity: 0.45,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 10,
+    elevation: 10,
+    zIndex: 99,
+  },
+  fabIcon: {
+    fontSize: 24,
   },
 });
 

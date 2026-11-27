@@ -8,11 +8,11 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-8 border-b border-slate-100 gap-4">
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Phase 1 MVP Active (Sprints 1–5 Hardened)
+              The Rise Public School • Enterprise ERP
             </span>
-            <h1 className="text-3xl font-bold text-slate-900 mt-2">School OS</h1>
+            <h1 className="text-3xl font-bold text-slate-900 mt-2">The Rise Public School</h1>
             <p className="text-slate-600 mt-1">
-              DEMO SCHOOL — Operations Platform
+              DEMO SCHOOL — Boys & Girls Dual-Campus Cloud System
             </p>
           </div>
           <Link
@@ -21,6 +21,39 @@ export default function HomePage() {
           >
             Sign In to Portal
           </Link>
+        </div>
+
+        {/* Pakistani Rupee (PKR) Financial Dashboard Cards (From Reference) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+          <div className="rounded-xl p-5 bg-gradient-to-br from-violet-600 to-purple-800 text-white shadow-sm">
+            <div className="text-xs font-bold uppercase tracking-wider text-purple-200">Total Receivable</div>
+            <div className="text-2xl font-bold mt-2">Rs. 383,000</div>
+            <div className="text-xs text-purple-200 mt-1">Current Month Receivable: Rs. 276,000.00</div>
+            <div className="mt-3 pt-3 border-t border-purple-500/40 text-xs font-medium text-purple-100 flex items-center justify-between">
+              <span>Kuickpay & 1Link Synced</span>
+              <span>Manage Fees →</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl p-5 bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-sm">
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">Monthly Fees Collected</div>
+            <div className="text-2xl font-bold mt-2">Rs. 267,000</div>
+            <div className="text-xs text-emerald-200 mt-1">Collection Efficiency: 96.7% Realized</div>
+            <div className="mt-3 pt-3 border-t border-emerald-500/40 text-xs font-medium text-emerald-100 flex items-center justify-between">
+              <span>142 Verified Challans</span>
+              <span>View Ledger →</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl p-5 bg-gradient-to-br from-rose-600 to-orange-700 text-white shadow-sm">
+            <div className="text-xs font-bold uppercase tracking-wider text-rose-200">Total Remaining Outstanding</div>
+            <div className="text-2xl font-bold mt-2">Rs. 116,000</div>
+            <div className="text-xs text-rose-200 mt-1">28 Defaulter Reminders Queued</div>
+            <div className="mt-3 pt-3 border-t border-rose-500/40 text-xs font-medium text-rose-100 flex items-center justify-between">
+              <span>Automatic WhatsApp SMS</span>
+              <span>Dispatch →</span>
+            </div>
+          </div>
         </div>
 
         {/* Campuses Overview */}
