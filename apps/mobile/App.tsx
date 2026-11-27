@@ -15,6 +15,7 @@ import {
 import { colors } from '@school-os/ui-tokens';
 import { Role } from '@school-os/shared-types';
 import { OfflineAttendanceService } from './src/services/offline-attendance.service';
+import { NotificationService, SchoolNotificationItem } from './src/services/notification.service';
 
 type TabType =
   | 'ATTENDANCE'
@@ -430,6 +431,49 @@ function MainApp() {
   const [studentBoarded, setStudentBoarded] = useState(true);
   const [expandedCategory, setExpandedCategory] = useState<string | null>('STUDENT');
   const [drawerSearch, setDrawerSearch] = useState<string>('');
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [notificationsList, setNotificationsList] = useState<SchoolNotificationItem[]>([
+    {
+      id: 'notif-1',
+      type: 'FEES',
+      title: 'Fees Notification',
+      body: 'Dear parents, we have received Fees Amount Rs.3,000.00 for Zoha Furqan by The Rise Public School .',
+      timestamp: 'Just now',
+      read: false,
+      targetTab: 'FEES',
+    },
+    {
+      id: 'notif-2',
+      type: 'ATTENDANCE',
+      title: 'Absent Student',
+      body: 'Absent Notice :Zoha Furqan was absent on date 12/09/2026 from The Rise Public School .',
+      timestamp: '09:35 AM',
+      read: false,
+      targetTab: 'ATTENDANCE',
+    },
+    {
+      id: 'notif-3',
+      type: 'EXAM',
+      title: 'Exam Result',
+      body: 'Dear Zoha Furqan, your 1st Term Exam August 2026 result has been published.',
+      timestamp: 'Yesterday',
+      read: false,
+      targetTab: 'ACADEMICS',
+    },
+    {
+      id: 'notif-4',
+      type: 'HOMEWORK',
+      title: 'Homework',
+      body: 'New Homework has been created for Zoha Furqan at 12/09/2026 for the class PG ROSE URDU. Kindly submit your homework before 13/09/2026 .Thank you',
+      timestamp: '2 days ago',
+      read: false,
+      targetTab: 'ACADEMICS',
+    },
+  ]);
+
+  useEffect(() => {
+    NotificationService.init();
+  }, []);
 
   // Attendance state
   const [roster, setRoster] = useState<StudentRosterItem[]>([
@@ -528,6 +572,9 @@ function MainApp() {
         'Attendance Submitted',
         `30-second roll call committed! Atomic Outbox generated ${absentCount} absence push alert(s) for guardians.`
       );
+      if (absentCount > 0) {
+        NotificationService.sendAbsentNotice('Demo Student 02');
+      }
     }
   };
 
@@ -655,6 +702,20 @@ function MainApp() {
             <Text style={[styles.statusText, isOffline ? styles.offlineText : styles.onlineText]}>
               {isOffline ? '⚡ Offline' : '● Online'}
             </Text>
+          </TouchableOpacity>
+
+          {/* Real-Time Push Notification Bell Button */}
+          <TouchableOpacity
+            onPress={() => setNotificationModalOpen(true)}
+            style={styles.notificationBellButton}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.notificationBellIcon}>🔔</Text>
+            {notificationsList.filter((n) => !n.read).length > 0 && (
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationBadgeText}>{notificationsList.filter((n) => !n.read).length}</Text>
+              </View>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -984,6 +1045,126 @@ function MainApp() {
             style={styles.drawerBackdropDismiss}
             onPress={() => setMenuOpen(false)}
           />
+        </View>
+      </Modal>
+
+      {/* Push Notification Center Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={notificationModalOpen}
+        onRequestClose={() => setNotificationModalOpen(false)}
+        statusBarTranslucent={true}
+      >
+        <View style={styles.notifModalOverlay}>
+          <Pressable
+            style={styles.notifBackdropDismiss}
+            onPress={() => setNotificationModalOpen(false)}
+          />
+          <View style={styles.notifModalCard}>
+            {/* Notification Center Header */}
+            <View style={styles.notifHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={styles.notifHeaderIcon}>🔔</Text>
+                <View>
+                  <Text style={styles.notifHeaderTitle}>School Notifications</Text>
+                  <Text style={styles.notifHeaderSubtitle}>Icon & The Rise Push Notification Hub</Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                style={styles.notifCloseButton}
+                onPress={() => setNotificationModalOpen(false)}
+              >
+                <Text style={styles.notifCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Test Native Android Push Triggers (As seen in Reference Screenshots) */}
+            <View style={styles.notifTestSection}>
+              <Text style={styles.notifTestSectionLabel}>⚡ TRIGGER NATIVE ANDROID NOTIFICATIONS</Text>
+              <View style={styles.notifTestButtonsRow}>
+                <TouchableOpacity
+                  style={[styles.notifTestBtn, { backgroundColor: '#5b21b6' }]}
+                  onPress={async () => {
+                    await NotificationService.sendFeeReceived('Zoha Furqan', '3,000.00');
+                    Alert.alert('Fee Notification Fired! 💳', 'Native push notification sent to Android notification tray!');
+                  }}
+                >
+                  <Text style={styles.notifTestBtnText}>💳 Fee Rs.3,000</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.notifTestBtn, { backgroundColor: '#e11d48' }]}
+                  onPress={async () => {
+                    await NotificationService.sendAbsentNotice('Zoha Furqan');
+                    Alert.alert('Absence Notice Fired! 📋', 'Native absence notice sent to Android notification tray!');
+                  }}
+                >
+                  <Text style={styles.notifTestBtnText}>📋 Absent Notice</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.notifTestBtn, { backgroundColor: '#0284c7' }]}
+                  onPress={async () => {
+                    await NotificationService.sendExamResult('Zoha Furqan', '1st Term Exam');
+                    Alert.alert('Exam Result Fired! 📖', 'Native exam result notice sent to Android notification tray!');
+                  }}
+                >
+                  <Text style={styles.notifTestBtnText}>📖 Exam Result</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.notifTestBtn, { backgroundColor: '#059669' }]}
+                  onPress={async () => {
+                    await NotificationService.sendHomework('Zoha Furqan', 'PG ROSE URDU');
+                    Alert.alert('Homework Notice Fired! 📑', 'Native homework notice sent to Android notification tray!');
+                  }}
+                >
+                  <Text style={styles.notifTestBtnText}>📑 Homework</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Active Notifications List */}
+            <ScrollView style={styles.notifScroll} showsVerticalScrollIndicator={true}>
+              {notificationsList.map((notif) => (
+                <View key={notif.id} style={styles.notifCard}>
+                  <View style={styles.notifCardHeader}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={styles.notifAppBrand}>The Rise — School OS • {notif.timestamp}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.notifCategoryBadge,
+                        notif.type === 'FEES' && styles.notifCategoryFees,
+                        notif.type === 'ATTENDANCE' && styles.notifCategoryAttendance,
+                        notif.type === 'EXAM' && styles.notifCategoryExam,
+                        notif.type === 'HOMEWORK' && styles.notifCategoryHomework,
+                      ]}
+                    >
+                      <Text style={styles.notifCategoryBadgeText}>{notif.type}</Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.notifTitle}>{notif.title}</Text>
+                  <Text style={styles.notifBody}>{notif.body}</Text>
+
+                  <View style={styles.notifActionRow}>
+                    <TouchableOpacity
+                      style={styles.notifManageBtn}
+                      onPress={() => {
+                        setActiveTab(notif.targetTab as TabType);
+                        setNotificationModalOpen(false);
+                      }}
+                    >
+                      <Text style={styles.notifManageBtnText}>Manage ›</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+              <View style={{ height: 30 }} />
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
@@ -3402,6 +3583,199 @@ const styles = StyleSheet.create({
   },
   fabIcon: {
     fontSize: 24,
+  },
+  notificationBellButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  notificationBellIcon: {
+    fontSize: 15,
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#ef4444',
+    borderRadius: 9,
+    width: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#ffffff',
+  },
+  notificationBadgeText: {
+    color: '#ffffff',
+    fontSize: 9,
+    fontWeight: 'bold',
+  },
+  notifModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    justifyContent: 'flex-end',
+  },
+  notifBackdropDismiss: {
+    flex: 1,
+  },
+  notifModalCard: {
+    backgroundColor: '#f8fafc',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '85%',
+    paddingBottom: 20,
+    shadowColor: '#000000',
+    shadowOpacity: 0.25,
+    shadowOffset: { width: 0, height: -4 },
+    shadowRadius: 10,
+    elevation: 20,
+  },
+  notifHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: '#0f172a',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  notifHeaderIcon: {
+    fontSize: 18,
+  },
+  notifHeaderTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  notifHeaderSubtitle: {
+    fontSize: 10,
+    color: '#94a3b8',
+  },
+  notifCloseButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notifCloseText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  notifTestSection: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  notifTestSectionLabel: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#64748b',
+    letterSpacing: 0.6,
+    marginBottom: 8,
+  },
+  notifTestButtonsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  notifTestBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 6,
+  },
+  notifTestBtnText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  notifScroll: {
+    paddingHorizontal: 14,
+    paddingTop: 10,
+  },
+  notifCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    shadowColor: '#000000',
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  notifCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  notifAppBrand: {
+    fontSize: 10,
+    color: '#64748b',
+    fontWeight: '500',
+  },
+  notifCategoryBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  notifCategoryFees: {
+    backgroundColor: '#ede9fe',
+  },
+  notifCategoryAttendance: {
+    backgroundColor: '#ffe4e6',
+  },
+  notifCategoryExam: {
+    backgroundColor: '#e0f2fe',
+  },
+  notifCategoryHomework: {
+    backgroundColor: '#d1fae5',
+  },
+  notifCategoryBadgeText: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#1e293b',
+  },
+  notifTitle: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#0f172a',
+    marginBottom: 3,
+  },
+  notifBody: {
+    fontSize: 11,
+    color: '#334155',
+    lineHeight: 16,
+  },
+  notifActionRow: {
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    alignItems: 'flex-start',
+  },
+  notifManageBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  notifManageBtnText: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#4f46e5',
   },
 });
 
