@@ -442,29 +442,36 @@ function MainApp() {
         transparent={true}
         visible={menuOpen}
         onRequestClose={() => setMenuOpen(false)}
+        statusBarTranslucent={true}
       >
         <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setMenuOpen(false)} />
+          {/* Drawer Left Container */}
           <View style={styles.drawerCard}>
             {/* Drawer Header */}
             <View style={styles.drawerHeader}>
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.drawerTitle}>School OS</Text>
                 <Text style={styles.drawerSubtitle}>DEMO SCHOOL — Boys Campus</Text>
               </View>
               <TouchableOpacity
                 style={styles.drawerCloseButton}
                 onPress={() => setMenuOpen(false)}
+                activeOpacity={0.7}
               >
                 <Text style={styles.drawerCloseText}>✕</Text>
               </TouchableOpacity>
             </View>
 
-            {/* Role Switcher in Drawer */}
+            {/* Role Switcher in Drawer - Clean 2x2 Grid */}
             <View style={styles.drawerRoleSection}>
               <Text style={styles.drawerSectionLabel}>CURRENT USER ROLE</Text>
-              <View style={styles.drawerRolePills}>
-                {[Role.TEACHER, Role.PARENT, Role.CAMPUS_ADMIN, Role.GATE_GUARD].map((r) => (
+              <View style={styles.drawerRoleGrid}>
+                {[
+                  { role: Role.TEACHER, label: 'Teacher' },
+                  { role: Role.PARENT, label: 'Parent' },
+                  { role: Role.CAMPUS_ADMIN, label: 'Campus Admin' },
+                  { role: Role.GATE_GUARD, label: 'Gate Guard' },
+                ].map(({ role: r, label }) => (
                   <TouchableOpacity
                     key={r}
                     onPress={() => {
@@ -472,6 +479,7 @@ function MainApp() {
                       if (r === Role.GATE_GUARD) setActiveTab('GATE');
                     }}
                     style={[styles.drawerRolePill, activeRole === r && styles.drawerRolePillActive]}
+                    activeOpacity={0.7}
                   >
                     <Text
                       style={[
@@ -479,15 +487,23 @@ function MainApp() {
                         activeRole === r && styles.drawerRolePillTextActive,
                       ]}
                     >
-                      {r}
+                      {label}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
 
-            {/* Categorized Navigation List */}
-            <ScrollView style={styles.drawerScroll} showsVerticalScrollIndicator={false}>
+            {/* Scrollable Navigation List - Fully Scrollable */}
+            <ScrollView
+              style={styles.drawerScroll}
+              contentContainerStyle={styles.drawerScrollContent}
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+              keyboardShouldPersistTaps="handled"
+              bounces={true}
+              overScrollMode="always"
+            >
               {NAV_SECTIONS.map((section) => (
                 <View key={section.title} style={styles.drawerSection}>
                   <Text style={styles.drawerSectionHeader}>{section.title}</Text>
@@ -504,6 +520,7 @@ function MainApp() {
                           setActiveTab(item.id);
                           setMenuOpen(false);
                         }}
+                        activeOpacity={0.7}
                       >
                         <Text style={styles.drawerItemIcon}>{item.icon}</Text>
                         <View style={{ flex: 1, marginLeft: 12 }}>
@@ -523,16 +540,20 @@ function MainApp() {
                   })}
                 </View>
               ))}
-
-              <View style={{ height: 30 }} />
             </ScrollView>
 
             {/* Drawer Footer */}
             <View style={styles.drawerFooter}>
-              <Text style={styles.drawerFooterText}>School OS • v1.0.3 (Build 4)</Text>
-              <Text style={styles.drawerFooterSub}>Cloud Sync & OTA Updates Enabled</Text>
+              <Text style={styles.drawerFooterText}>School OS • v1.0.4 (Build 5)</Text>
+              <Text style={styles.drawerFooterSub}>16 Modules • All Cloud Synced</Text>
             </View>
           </View>
+
+          {/* Right Backdrop (dismisses when tapping outside the drawer) */}
+          <Pressable
+            style={styles.drawerBackdropDismiss}
+            onPress={() => setMenuOpen(false)}
+          />
         </View>
       </Modal>
 
@@ -2239,9 +2260,6 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     flexDirection: 'row',
-  },
-  modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(15, 23, 42, 0.65)',
   },
   drawerCard: {
@@ -2249,18 +2267,25 @@ const styles = StyleSheet.create({
     maxWidth: 340,
     backgroundColor: '#ffffff',
     height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
     shadowColor: '#000000',
     shadowOpacity: 0.35,
     shadowOffset: { width: 4, height: 0 },
     shadowRadius: 10,
     elevation: 16,
   },
+  drawerBackdropDismiss: {
+    flex: 1,
+    height: '100%',
+  },
   drawerHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingTop: 24,
     paddingBottom: 14,
     backgroundColor: '#0f172a',
   },
@@ -2301,14 +2326,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 6,
   },
-  drawerRolePills: {
+  drawerRoleGrid: {
     flexDirection: 'row',
-    gap: 4,
+    flexWrap: 'wrap',
+    gap: 6,
   },
   drawerRolePill: {
-    flex: 1,
-    paddingVertical: 5,
-    borderRadius: 6,
+    width: '48%',
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    borderRadius: 8,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#cbd5e1',
@@ -2319,7 +2346,7 @@ const styles = StyleSheet.create({
     borderColor: '#4338ca',
   },
   drawerRolePillText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: '#475569',
   },
@@ -2328,8 +2355,11 @@ const styles = StyleSheet.create({
   },
   drawerScroll: {
     flex: 1,
+  },
+  drawerScrollContent: {
     paddingHorizontal: 14,
     paddingTop: 8,
+    paddingBottom: 60,
   },
   drawerSection: {
     marginTop: 14,
