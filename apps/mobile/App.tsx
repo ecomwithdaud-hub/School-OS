@@ -16,6 +16,7 @@ import { colors } from '@school-os/ui-tokens';
 import { Role } from '@school-os/shared-types';
 import { OfflineAttendanceService } from './src/services/offline-attendance.service';
 import { NotificationService, SchoolNotificationItem } from './src/services/notification.service';
+import { StudentParentDashboard } from './src/components/StudentParentDashboard';
 
 type TabType =
   | 'ATTENDANCE'
@@ -421,7 +422,8 @@ class ErrorBoundary extends React.Component<
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState<TabType>('ATTENDANCE');
-  const [activeRole, setActiveRole] = useState<Role>(Role.TEACHER);
+  const [activeRole, setActiveRole] = useState<Role>(Role.PARENT);
+  const [portalMode, setPortalMode] = useState<'STUDENT_PARENT' | 'OPERATIONS'>('STUDENT_PARENT');
   const [menuOpen, setMenuOpen] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const [queuedSubmissions, setQueuedSubmissions] = useState<number>(0);
@@ -664,10 +666,25 @@ function MainApp() {
   });
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+    <SafeAreaView style={portalMode === 'STUDENT_PARENT' ? { flex: 1, backgroundColor: '#071e6e' } : styles.container}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={portalMode === 'STUDENT_PARENT' ? '#071e6e' : '#0f172a'}
+      />
 
-      {/* Top Header with Hamburger Button & Context */}
+      {portalMode === 'STUDENT_PARENT' ? (
+        <StudentParentDashboard
+          onOpenMenu={() => setMenuOpen(true)}
+          onOpenNotifications={() => setNotificationModalOpen(true)}
+          onSwitchToOperations={() => {
+            setPortalMode('OPERATIONS');
+            setActiveRole(Role.TEACHER);
+          }}
+          unreadCount={notificationsList.filter((n) => !n.read).length}
+        />
+      ) : (
+        <>
+          {/* Top Header with Hamburger Button & Context */}
       <View style={styles.topBar}>
         <View style={styles.topBarLeft}>
           <TouchableOpacity
@@ -695,6 +712,16 @@ function MainApp() {
         </View>
 
         <View style={styles.topBarRight}>
+          <TouchableOpacity
+            onPress={() => {
+              setPortalMode('STUDENT_PARENT');
+              setActiveRole(Role.PARENT);
+            }}
+            style={{ backgroundColor: '#1d4ed8', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginRight: 6 }}
+            activeOpacity={0.7}
+          >
+            <Text style={{ color: '#ffffff', fontSize: 10, fontWeight: 'bold' }}>👨‍👩‍👧 Parent App</Text>
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setIsOffline(!isOffline)}
             style={[styles.statusBadge, isOffline ? styles.offlineBadge : styles.onlineBadge]}
@@ -934,6 +961,12 @@ function MainApp() {
                     key={r}
                     onPress={() => {
                       setActiveRole(r);
+                      if (r === Role.PARENT) {
+                        setPortalMode('STUDENT_PARENT');
+                        setMenuOpen(false);
+                      } else {
+                        setPortalMode('OPERATIONS');
+                      }
                       if (r === Role.GATE_GUARD) setActiveTab('GATE');
                     }}
                     style={[styles.drawerRolePill, activeRole === r && styles.drawerRolePillActive]}
@@ -2720,6 +2753,9 @@ function MainApp() {
             </View>
           </View>
         </ScrollView>
+      )}
+
+              </>
       )}
 
       {/* Floating AI / Quick Actions FAB (Bottom Right) */}

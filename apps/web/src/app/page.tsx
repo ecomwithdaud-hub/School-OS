@@ -1,498 +1,698 @@
-import Link from 'next/link';
+'use client';
 
-export default function HomePage() {
+import React, { useState } from 'react';
+import Link from 'next/link';
+import {
+  Search,
+  Bell,
+  Calendar,
+  CheckCircle2,
+  MessageCircle,
+  Menu,
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  CreditCard,
+  Users,
+  Grid,
+  DollarSign,
+  UserCheck,
+  CalendarDays,
+  FileText,
+  BookOpen,
+  GraduationCap,
+  Briefcase,
+  Video,
+  Download,
+  BookMarked,
+  Package,
+  Award,
+  BarChart3,
+  Settings,
+  ArrowRight,
+  Clock,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+
+export default function AdminDashboardPage() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [expandedMenu, setExpandedMenu] = useState<string | null>('Attendance');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const sidebarItems = [
+    { name: 'Front Office', icon: Briefcase, href: '/admissions' },
+    { name: 'Student', icon: Users, href: '/students' },
+    { name: 'Fees Collection', icon: CreditCard, href: '/finance' },
+    { name: 'Income', icon: DollarSign, href: '/finance' },
+    { name: 'Expenses', icon: DollarSign, href: '/finance' },
+    {
+      name: 'Attendance',
+      icon: UserCheck,
+      href: '/attendance',
+      subItems: [
+        { name: 'Student Attendance', href: '/attendance' },
+        { name: 'Attendance By Date', href: '/attendance' },
+        { name: 'Approve Leave', href: '/attendance' },
+      ],
+    },
+    { name: 'Examinations', icon: FileText, href: '/academics' },
+    { name: 'Online Examinations', icon: FileText, href: '/academics' },
+    { name: 'Lesson Plan', icon: BookOpen, href: '/academics' },
+    { name: 'Academics', icon: GraduationCap, href: '/academics' },
+    { name: 'Human Resource', icon: Briefcase, href: '/hr' },
+    { name: 'Communicate', icon: MessageCircle, href: '/chat' },
+    { name: 'Zoom Live Classes', icon: Video, href: '/academics' },
+    { name: 'Gmeet', icon: Video, href: '/academics' },
+    { name: 'Download Center', icon: Download, href: '/public' },
+    { name: 'Homework', icon: BookOpen, href: '/academics' },
+    { name: 'Library', icon: BookMarked, href: '/library' },
+    { name: 'Inventory', icon: Package, href: '/inventory' },
+    { name: 'Certificate', icon: Award, href: '/compliance' },
+    { name: 'Alumni', icon: Award, href: '/alumni' },
+    { name: 'Reports', icon: BarChart3, href: '/compliance' },
+    { name: 'System Settings', icon: Settings, href: '/rules' },
+  ];
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-6 sm:p-12 bg-slate-50">
-      <div className="max-w-4xl w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-8 border-b border-slate-100 gap-4">
-          <div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              The Rise Public School • Enterprise ERP
-            </span>
-            <h1 className="text-3xl font-bold text-slate-900 mt-2">The Rise Public School</h1>
-            <p className="text-slate-600 mt-1">
-              DEMO SCHOOL — Boys & Girls Dual-Campus Cloud System
-            </p>
+    <div className="min-h-screen bg-[#f4f6f9] flex flex-col font-sans text-slate-800">
+      {/* ─────────────────────────────────────────────────────────────
+          1. TOP NAVIGATION BAR (Crimson Red #b71c1c / #c62828)
+      ─────────────────────────────────────────────────────────────── */}
+      <header className="bg-[#b71c1c] text-white h-14 flex items-center justify-between px-3 sm:px-4 shadow-md sticky top-0 z-50">
+        {/* Left: Brand Badge & Hamburger & Title */}
+        <div className="flex items-center gap-3">
+          {/* Brand Badge */}
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 bg-white text-[#b71c1c] px-2.5 py-1 rounded-md font-black text-xs tracking-wider shadow-sm hover:bg-slate-100 transition"
+          >
+            <span className="text-base">🎓</span>
+            <span className="uppercase">SMART SCHOOLS</span>
+          </Link>
+
+          {/* Hamburger Menu Toggle */}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-1.5 rounded hover:bg-red-900/50 transition text-white"
+            title="Toggle Sidebar"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {/* School Name Label */}
+          <span className="font-semibold text-sm sm:text-base hidden sm:inline-block">
+            Smart...
+          </span>
+        </div>
+
+        {/* Center: Search By Student Name */}
+        <div className="flex-1 max-w-xs sm:max-w-md mx-3">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search By Student Name"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-8 pl-3 pr-8 rounded-full bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-red-300 shadow-inner"
+            />
+            <button className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600">
+              <Search className="w-4 h-4" />
+            </button>
           </div>
+        </div>
+
+        {/* Right: Quick Action Icons */}
+        <div className="flex items-center gap-2 sm:gap-3 text-white">
+          {/* Language Flag (US) */}
+          <button
+            title="Language: English"
+            className="flex items-center text-xs font-bold px-1.5 py-1 rounded hover:bg-red-900/40 transition"
+          >
+            <span className="text-sm">🇺🇸</span>
+          </button>
+
+          {/* Academic Calendar */}
+          <Link
+            href="/timetable"
+            title="Academic Calendar"
+            className="p-1.5 rounded hover:bg-red-900/40 transition"
+          >
+            <Calendar className="w-4 h-4" />
+          </Link>
+
+          {/* Attendance Checkmark */}
+          <Link
+            href="/attendance"
+            title="Roll Call Attendance"
+            className="p-1.5 rounded hover:bg-red-900/40 transition"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+          </Link>
+
+          {/* WhatsApp Direct */}
+          <a
+            href="https://wa.me/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="WhatsApp Communication Desk"
+            className="p-1.5 rounded hover:bg-red-900/40 transition text-emerald-300"
+          >
+            <MessageCircle className="w-4 h-4" />
+          </a>
+
+          {/* Notification Bell */}
+          <Link
+            href="/announcements"
+            title="Notifications (4 Unread)"
+            className="relative p-1.5 rounded hover:bg-red-900/40 transition"
+          >
+            <Bell className="w-4 h-4" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-amber-400 rounded-full border border-red-700 animate-pulse" />
+          </Link>
+
+          {/* User Profile Avatar */}
           <Link
             href="/login"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-medium text-sm hover:bg-indigo-700 transition"
+            title="Signed in as Campus Administrator"
+            className="flex items-center gap-1.5 pl-2 border-l border-red-700/60"
           >
-            Sign In to Portal
+            <div className="w-7 h-7 rounded-full bg-red-950 border border-white/40 flex items-center justify-center text-xs font-bold text-white shadow-inner">
+              A
+            </div>
           </Link>
         </div>
+      </header>
 
-        {/* Pakistani Rupee (PKR) Financial Dashboard Cards (From Reference) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-          <div className="rounded-xl p-5 bg-gradient-to-br from-violet-600 to-purple-800 text-white shadow-sm">
-            <div className="text-xs font-bold uppercase tracking-wider text-purple-200">Total Receivable</div>
-            <div className="text-2xl font-bold mt-2">Rs. 383,000</div>
-            <div className="text-xs text-purple-200 mt-1">Current Month Receivable: Rs. 276,000.00</div>
-            <div className="mt-3 pt-3 border-t border-purple-500/40 text-xs font-medium text-purple-100 flex items-center justify-between">
-              <span>Kuickpay & 1Link Synced</span>
-              <span>Manage Fees →</span>
-            </div>
-          </div>
-
-          <div className="rounded-xl p-5 bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-sm">
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">Monthly Fees Collected</div>
-            <div className="text-2xl font-bold mt-2">Rs. 267,000</div>
-            <div className="text-xs text-emerald-200 mt-1">Collection Efficiency: 96.7% Realized</div>
-            <div className="mt-3 pt-3 border-t border-emerald-500/40 text-xs font-medium text-emerald-100 flex items-center justify-between">
-              <span>142 Verified Challans</span>
-              <span>View Ledger →</span>
-            </div>
-          </div>
-
-          <div className="rounded-xl p-5 bg-gradient-to-br from-rose-600 to-orange-700 text-white shadow-sm">
-            <div className="text-xs font-bold uppercase tracking-wider text-rose-200">Total Remaining Outstanding</div>
-            <div className="text-2xl font-bold mt-2">Rs. 116,000</div>
-            <div className="text-xs text-rose-200 mt-1">28 Defaulter Reminders Queued</div>
-            <div className="mt-3 pt-3 border-t border-rose-500/40 text-xs font-medium text-rose-100 flex items-center justify-between">
-              <span>Automatic WhatsApp SMS</span>
-              <span>Dispatch →</span>
-            </div>
-          </div>
-        </div>
-
-        {/* SMART SCHOOL MANAGEMENT SYSTEM - 2026 Core Digital Pillars */}
-        <div className="mt-8 bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white border border-indigo-500/30 shadow-xl relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-indigo-800/60 gap-3">
+      {/* ─────────────────────────────────────────────────────────────
+          2. MAIN BODY (SIDEBAR + DASHBOARD CONTENT)
+      ─────────────────────────────────────────────────────────────── */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* ────────── LEFT SIDEBAR ────────── */}
+        <aside
+          className={`${
+            sidebarOpen ? 'w-64' : 'w-0 -translate-x-full'
+          } lg:translate-x-0 transition-all duration-200 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-40 overflow-y-auto shadow-sm`}
+        >
+          {/* Current Session Header */}
+          <div className="p-3 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 bg-slate-50/70">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
-                Upgrade your school with a complete digital solution!
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2 text-white">
-                SMART SCHOOL MANAGEMENT SYSTEM
-              </h2>
+              <span className="font-medium text-slate-500 block text-[11px]">Current Session:</span>
+              <span className="font-bold text-slate-800">2025-26</span>
             </div>
-            <div className="text-sm font-semibold text-cyan-300 italic">
-              Make Your School Smarter & Connected! 🚀
-            </div>
+            <button title="Quick Links Grid" className="p-1 hover:bg-slate-200/60 rounded text-slate-600">
+              <Grid className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* 5 Core Feature Pillars (From Official Poster) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-            {/* 1. WhatsApp Integration */}
-            <div className="bg-slate-800/80 backdrop-blur border border-emerald-500/40 rounded-xl p-4 hover:border-emerald-400 transition">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-emerald-600/30 border border-emerald-500 flex items-center justify-center text-xl">
-                  💬
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-sm">WhatsApp Integration</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">Send Updates to Parents & Students</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
-                Automated absence alerts, fee reminders, homework, and urgent circulars directly via WhatsApp outbox.
-              </p>
-            </div>
-
-            {/* 2. Attendance Machine Integration */}
-            <div className="bg-slate-800/80 backdrop-blur border border-blue-500/40 rounded-xl p-4 hover:border-blue-400 transition">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-600/30 border border-blue-500 flex items-center justify-center text-xl">
-                  🕒
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-sm">Attendance Machine Integration</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">Automatic Sync from Biometric Devices</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
-                Real-time ZKTeco biometric clock-in synchronization with automatic payroll Peshgi integration.
-              </p>
-            </div>
-
-            {/* 3. Smart Notifications */}
-            <div className="bg-slate-800/80 backdrop-blur border border-amber-500/40 rounded-xl p-4 hover:border-amber-400 transition">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-600/30 border border-amber-500 flex items-center justify-center text-xl">
-                  🔔
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-sm">Smart Push Notifications</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">Instant Alerts for Fees, Exams & Events</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
-                High-priority native Android system tray notifications with instant &quot;Manage&quot; action routing.
-              </p>
-            </div>
-
-            {/* 4. QR Scanner Attendance */}
-            <div className="bg-slate-800/80 backdrop-blur border border-cyan-500/40 rounded-xl p-4 hover:border-cyan-400 transition">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-cyan-600/30 border border-cyan-500 flex items-center justify-center text-xl">
-                  📲
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-sm">QR Scanner Attendance</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">Quick & Contactless Check-In</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
-                Gate security CNIC and digital QR pass validation preventing unauthorized student pickups.
-              </p>
-            </div>
-
-            {/* 5. Complete School Control */}
-            <div className="bg-slate-800/80 backdrop-blur border border-indigo-500/40 rounded-xl p-4 hover:border-indigo-400 transition sm:col-span-2 lg:col-span-2">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-indigo-600/30 border border-indigo-500 flex items-center justify-center text-xl">
-                  💻
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-sm">Complete School Control</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">Manage Students, Staff, Fees & Reports</p>
-                </div>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700">
-                End-to-end administration: admissions, 24-module accordion, BISE Matric grading, 1Link banking, and double-entry General Ledger.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Campuses Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-          <div className="border border-blue-100 bg-blue-50/40 rounded-xl p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-blue-900">Boys Campus</h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium">
-                Nishat Colony
-              </span>
-            </div>
-            <p className="text-sm text-slate-600 mt-2">
-              Playgroup through Grade 10 Matriculation (Science, CS, Arts).
-            </p>
-            <div className="mt-4 pt-4 border-t border-blue-100/60 flex items-center justify-between text-xs text-slate-500">
-              <span>RLS Scope: BOYS</span>
-              <span className="font-semibold text-emerald-600">Isolated</span>
-            </div>
+          {/* Quick Links text banner */}
+          <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+            <span>Quick Links</span>
+            <span className="text-slate-400 text-xs">#</span>
           </div>
 
-          <div className="border border-rose-100 bg-rose-50/40 rounded-xl p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-rose-900">Girls Campus</h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-medium">
-                Nishat Colony
-              </span>
-            </div>
-            <p className="text-sm text-slate-600 mt-2">
-              Playgroup through Grade 10 Matriculation (Science, CS, Arts).
-            </p>
-            <div className="mt-4 pt-4 border-t border-rose-100/60 flex items-center justify-between text-xs text-slate-500">
-              <span>RLS Scope: GIRLS</span>
-              <span className="font-semibold text-emerald-600">Isolated</span>
-            </div>
-          </div>
-        </div>
+          {/* Navigation Accordion List */}
+          <nav className="flex-1 py-1 space-y-0.5 text-xs">
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isExpanded = expandedMenu === item.name;
+              const hasSubItems = Boolean(item.subItems?.length);
 
-        {/* Operational Modules Navigation */}
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-            Phase 1 Core Operational Modules
-          </h3>
+              if (hasSubItems) {
+                return (
+                  <div key={item.name} className="flex flex-col">
+                    <button
+                      onClick={() => setExpandedMenu(isExpanded ? null : item.name)}
+                      className={`flex items-center justify-between px-3 py-2 text-left font-medium transition ${
+                        isExpanded
+                          ? 'bg-[#b71c1c] text-white shadow-sm'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4 opacity-80" />
+                        <span>{item.name}</span>
+                      </div>
+                      {isExpanded ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-white/80" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+
+                    {/* Sub-items */}
+                    {isExpanded && item.subItems && (
+                      <div className="bg-slate-50 border-l-2 border-[#b71c1c] ml-3 py-1 space-y-0.5">
+                        {item.subItems.map((sub) => (
+                          <Link
+                            key={sub.name}
+                            href={sub.href}
+                            className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-600 hover:text-[#b71c1c] hover:bg-slate-100 transition font-medium"
+                          >
+                            <span className="text-[#b71c1c] font-bold">»</span>
+                            <span>{sub.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="flex items-center justify-between px-3 py-2 text-slate-700 hover:bg-slate-100 transition font-medium"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 opacity-70 text-slate-500" />
+                    <span>{item.name}</span>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {/* ────────── MAIN DASHBOARD VIEWPORT ────────── */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          {/* ─────────────────────────────────────────────────────────────
+              3. TOP KPI METRIC CARDS (Exact 7 Cards from Reference Image 1)
+          ─────────────────────────────────────────────────────────────── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/students"
-              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 2
+            {/* Card 1: Total Receivable Fee (Purple) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#5b45b2] to-[#4527a0] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <CreditCard className="w-16 h-16" />
               </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Students & Family</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Decoupled siblings, admissions & dry-run CSV bulk import.
-              </p>
-            </Link>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.88,500.00</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-purple-200 mt-0.5">
+                  TOTAL RECEIVEABLE FEE
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-purple-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
 
-            <Link
-              href="/attendance"
-              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 3
+            {/* Card 2: Monthly Fees Collection (Teal / Cyan) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00bcd4] to-[#0097a7] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <DollarSign className="w-16 h-16" />
               </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Daily Attendance</div>
-              <p className="text-xs text-slate-500 mt-1">
-                30-sec roll call, 09:30 lock cutoff, push alert outbox.
-              </p>
-            </Link>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.17000</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-100 mt-0.5">
+                  MONTHLY FEES COLLECTION
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-cyan-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
 
-            <Link
-              href="/finance"
-              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 4
+            {/* Card 3: Total Remaining Balance (Amber / Orange) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#ff9800] to-[#f57c00] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <CreditCard className="w-16 h-16" />
               </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Finance & Ledger</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Integer Paisa, sibling discounts, double-entry verification.
-              </p>
-            </Link>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.71,500.00</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100 mt-0.5">
+                  TOTAL REMAINING BALANCE
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-amber-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
 
-            <Link
-              href="/announcements"
-              className="group p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 5
+            {/* Card 4: Monthly Expenses (Green) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00b074] to-[#008f5d] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <DollarSign className="w-16 h-16" />
               </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Announcements</div>
-              <p className="text-xs text-slate-500 mt-1">
-                School-wide and campus broadcasts with urgent outbox alerts.
-              </p>
-            </Link>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.1000</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 mt-0.5">
+                  MONTHLY EXPENSES
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-emerald-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
+
+            {/* Card 5: Monthly Income (Sky Blue) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#03a9f4] to-[#0288d1] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <DollarSign className="w-16 h-16" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.0</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-sky-100 mt-0.5">
+                  MONTHLY INCOME
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-sky-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
+
+            {/* Card 6: Students Count (Pink / Rose) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#e91e63] to-[#c2185b] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <Users className="w-16 h-16" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">8</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-pink-100 mt-0.5">
+                  STUDENT(S)
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-pink-100 font-medium">
+                <span>Manage</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
+
+            {/* Card 7: Pending Annual Charges (Coral / Red) */}
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#f44336] to-[#d32f2f] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] sm:col-span-2 lg:col-span-2">
+              <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
+                <CalendarDays className="w-16 h-16" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight">Rs.0</h3>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-red-100 mt-0.5">
+                  PENDING ANNUAL CHARGES
+                </p>
+              </div>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-red-100 font-medium">
+                <span>View Report</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Phase 2 Operations & Engagement */}
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              Phase 2: Operations & Engagement Modules (Complete)
-            </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Sprints 6–9 Hardened
-            </span>
+          {/* ─────────────────────────────────────────────────────────────
+              4. MIDDLE ROW: FEES OVERVIEW & STUDENT TODAY'S ATTENDANCE
+          ─────────────────────────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* 4A. Fees Overview Card */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-slate-700" />
+                  <h4 className="font-bold text-slate-800 text-sm">Fees Overview</h4>
+                </div>
+                <Link
+                  href="/finance"
+                  className="px-3 py-1 rounded bg-[#5b45b2] text-white text-xs font-semibold hover:bg-[#4527a0] transition shadow-xs"
+                >
+                  Report
+                </Link>
+              </div>
+
+              <div className="p-5 space-y-5">
+                <div>
+                  <div className="text-xs font-bold text-slate-700 mb-2">Fees Overview</div>
+                  <div className="h-0.5 bg-slate-200 w-full mb-4" />
+                </div>
+
+                {/* 7 UNPAID - 87.5% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>7 UNPAID</span>
+                    <span>87.5%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div className="bg-[#4834d4] h-full rounded-full" style={{ width: '87.5%' }} />
+                  </div>
+                </div>
+
+                {/* 1 PAID - 12.5% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>1 PAID</span>
+                    <span>12.5%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div className="bg-[#00bcd4] h-full rounded-full" style={{ width: '12.5%' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4B. Student Today's Attendance Card */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-slate-700" />
+                  <h4 className="font-bold text-slate-800 text-sm">Student Today's Attendance</h4>
+                </div>
+                <Link
+                  href="/attendance"
+                  className="px-3 py-1 rounded bg-[#5b45b2] text-white text-xs font-semibold hover:bg-[#4527a0] transition shadow-xs"
+                >
+                  Report
+                </Link>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {/* 5 PRESENT - 62.50% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>5 PRESENT</span>
+                    <span>62.50%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div className="bg-[#5b45b2] h-full rounded-full" style={{ width: '62.5%' }} />
+                  </div>
+                </div>
+
+                {/* 0 LATE - 0.00% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                    <span>0 LATE</span>
+                    <span>0.00%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full" />
+                </div>
+
+                {/* 3 ABSENT - 37.50% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>3 ABSENT</span>
+                    <span>37.50%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div className="bg-[#5b45b2] h-full rounded-full" style={{ width: '37.5%' }} />
+                  </div>
+                </div>
+
+                {/* 0 HALF DAY - 0.00% */}
+                <div>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                    <span>0 HALF DAY</span>
+                    <span>0.00%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full" />
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/chat"
-              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 6
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Zero-WhatsApp Chat</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Moderated class channels, teachers-only mode & office hours.
-              </p>
-            </Link>
 
-            <Link
-              href="/gate"
-              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 7
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Gate & Pickup Security</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Digital pickup QR passes, visitor logging & identity verification.
-              </p>
-            </Link>
+          {/* ─────────────────────────────────────────────────────────────
+              5. BOTTOM SECTION: QUICK LINKS (Purple Header Banner + 4 Action Cards)
+          ─────────────────────────────────────────────────────────────── */}
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            {/* Purple Header Banner */}
+            <div className="bg-[#5b45b2] text-white px-5 py-3 flex items-center gap-2 font-bold text-sm">
+              <span className="text-base">🔗</span>
+              <span>Quick Links</span>
+            </div>
 
-            <Link
-              href="/hr"
-              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 8
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Staff HR & Payroll</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Ayahs, Guards, Sweepers registry, biometric sync & integer Paisa payroll ledger.
-              </p>
-            </Link>
+            {/* 4 Action Cards Grid */}
+            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Action 1: Student Login Credential */}
+              <Link
+                href="/students"
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-purple-300 hover:shadow-md transition bg-slate-50/50 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                    <Search className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-xs text-slate-800 group-hover:text-indigo-600 transition">
+                    Student Login Credential
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition" />
+              </Link>
 
-            <Link
-              href="/rules"
-              className="group p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:bg-white hover:border-indigo-300 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 9
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">AI Fee Rules & Exceptions</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Natural language AST compiler, dry-run simulation & SHA-256 cryptographic lock.
-              </p>
-            </Link>
+              {/* Action 2: Collect Fees */}
+              <Link
+                href="/finance"
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-pink-300 hover:shadow-md transition bg-slate-50/50 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-pink-500 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                    <CreditCard className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-xs text-slate-800 group-hover:text-pink-500 transition">
+                    Collect Fees
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-pink-500 transition" />
+              </Link>
+
+              {/* Action 3: Add Income */}
+              <Link
+                href="/finance"
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-cyan-300 hover:shadow-md transition bg-slate-50/50 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-xs text-slate-800 group-hover:text-cyan-500 transition">
+                    Add Income
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 transition" />
+              </Link>
+
+              {/* Action 4: Add Expense */}
+              <Link
+                href="/finance"
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-emerald-300 hover:shadow-md transition bg-slate-50/50 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                    <CreditCard className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-xs text-slate-800 group-hover:text-emerald-500 transition">
+                    Add Expense
+                  </span>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" />
+              </Link>
+            </div>
           </div>
-        </div>
 
-        {/* Phase 3 Academics, Finance Hardening, School Transport & Library */}
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Phase 3: Academics, Verification, Fleet & Library Scale (Active)
-            </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Sprints 10–13 Production Hardened
-            </span>
+          {/* ─────────────────────────────────────────────────────────────
+              6. SMART SCHOOL MANAGEMENT SYSTEM - 2026 CORE PILLARS (Poster)
+          ─────────────────────────────────────────────────────────────── */}
+          <div className="bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 rounded-2xl p-6 text-white border border-indigo-500/30 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-indigo-800/60 gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
+                  Upgrade your school with a complete digital solution!
+                </span>
+                <h3 className="text-xl sm:text-2xl font-black mt-2 text-white flex items-center gap-2">
+                  <span>SMART SCHOOL MANAGEMENT SYSTEM</span>
+                  <Sparkles className="w-5 h-5 text-amber-400" />
+                </h3>
+              </div>
+              <div className="text-xs font-semibold text-cyan-300 italic">
+                Make Your School Smarter & Connected! 🚀
+              </div>
+            </div>
+
+            {/* 5 Core Feature Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-5">
+              {/* 1. WhatsApp Integration */}
+              <div className="bg-slate-800/80 border border-emerald-500/40 rounded-xl p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-600/30 border border-emerald-500 flex items-center justify-center text-lg">
+                    💬
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white text-xs">WhatsApp</h4>
+                    <p className="text-[10px] text-slate-300">Parent Updates</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-700">
+                  Instant absence notices & fee challan alerts.
+                </p>
+              </div>
+
+              {/* 2. Attendance Machine */}
+              <div className="bg-slate-800/80 border border-blue-500/40 rounded-xl p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-600/30 border border-blue-500 flex items-center justify-center text-lg">
+                    🕒
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white text-xs">Biometrics</h4>
+                    <p className="text-[10px] text-slate-300">ZKTeco Sync</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-700">
+                  Real-time clock-in with auto payroll deduction.
+                </p>
+              </div>
+
+              {/* 3. Smart Notifications */}
+              <div className="bg-slate-800/80 border border-amber-500/40 rounded-xl p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-amber-600/30 border border-amber-500 flex items-center justify-center text-lg">
+                    🔔
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white text-xs">Push Alerts</h4>
+                    <p className="text-[10px] text-slate-300">System Tray</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-700">
+                  Real Android notification shade card alerts.
+                </p>
+              </div>
+
+              {/* 4. QR Scanner Attendance */}
+              <div className="bg-slate-800/80 border border-cyan-500/40 rounded-xl p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-600/30 border border-cyan-500 flex items-center justify-center text-lg">
+                    📱
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white text-xs">QR Scanner</h4>
+                    <p className="text-[10px] text-slate-300">Contactless</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-700">
+                  Instant gate pass verification & child pickup.
+                </p>
+              </div>
+
+              {/* 5. Complete Control */}
+              <div className="bg-slate-800/80 border border-purple-500/40 rounded-xl p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-purple-600/30 border border-purple-500 flex items-center justify-center text-lg">
+                    💻
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white text-xs">Complete Control</h4>
+                    <p className="text-[10px] text-slate-300">Multi-Campus</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-700">
+                  Unified SIS, Finance, BISE exams & HR.
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/academics"
-              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
-                Sprint 10
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Academics & Matric BISE</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Playgroup to G10 auto-grading, BISE Lahore roll slips, gazette parser & report cards.
-              </p>
-            </Link>
-
-            <Link
-              href="/finance"
-              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
-                Sprint 11
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">3-Part Challans & Cash Desk</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Authentic Bank/School/Parent challan prints, parent screenshot upload & OTC cash desk.
-              </p>
-            </Link>
-
-            <Link
-              href="/transport"
-              className="group p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-white hover:border-indigo-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 12
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">School Transport & Fleet</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Fleet seating capacity enforcement, QR bus passes, stop networks & balanced fuel ledger.
-              </p>
-            </Link>
-
-            <Link
-              href="/library"
-              className="group p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-white hover:border-indigo-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-                Sprint 13
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Library & Book Lending</div>
-              <p className="text-xs text-slate-500 mt-1">
-                PCTB textbook catalog, accession barcodes, loan quotas & balanced late fine ledger.
-              </p>
-            </Link>
-
-            <Link
-              href="/inventory"
-              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
-                Sprint 14
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Campus Inventory & Fixed Assets</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Fixed asset capitalization, straight-line depreciation, QR labels, room audits & GL balancing.
-              </p>
-            </Link>
-
-            <Link
-              href="/admissions"
-              className="group p-4 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-white hover:border-blue-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-blue-600 group-hover:text-blue-700">
-                Sprint 15
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Student Admissions & Merit Lists</div>
-              <p className="text-xs text-slate-500 mt-1">
-                NADRA B-form intake, entrance test roll slips, merit ranking & 1-click admission challan generation.
-              </p>
-            </Link>
-
-            <Link
-              href="/timetable"
-              className="group p-4 rounded-xl border border-violet-200 bg-violet-50/40 hover:bg-white hover:border-violet-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-violet-600 group-hover:text-violet-700">
-                Sprint 16
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Timetable & Master Class Scheduling</div>
-              <p className="text-xs text-slate-500 mt-1">
-                8-period weekdays, Friday Jummah 5-period half-day schedule, zero teacher/room collisions & automated substitution desk.
-              </p>
-            </Link>
-
-            <Link
-              href="/hostel"
-              className="group p-4 rounded-xl border border-teal-200 bg-teal-50/40 hover:bg-white hover:border-teal-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-teal-600 group-hover:text-teal-700">
-                Sprint 17
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Hostel & Boarding House Management</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Dorm bed matrix, 3-checkpoint daily roll call, QR gate outpasses & balanced General Ledger mess billing engine.
-              </p>
-            </Link>
-
-            <Link
-              href="/alumni"
-              className="group p-4 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-white hover:border-amber-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-amber-600 group-hover:text-amber-700">
-                Sprint 18
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Alumni Network & Endowment Fund</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Matric graduate registry, verified digital SLC & character certificates with QR hashes, and balanced endowment donation ledger.
-              </p>
-            </Link>
-
-            <Link
-              href="/ptm"
-              className="group p-4 rounded-xl border border-cyan-200 bg-cyan-50/40 hover:bg-white hover:border-cyan-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-cyan-600 group-hover:text-cyan-700">
-                Sprint 19
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Parent-Teacher Meeting (PTM) Scheduler</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Term PTM session planner, multi-child sibling slot coordinator, zero-collision booking & teacher academic feedback desk.
-              </p>
-            </Link>
-
-            <Link
-              href="/public"
-              className="group p-4 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-white hover:border-blue-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-blue-600 group-hover:text-blue-700">
-                Sprint 20 • Public Portal
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Multilingual CMS & School Portal</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Bilingual Urdu Nastaliq RTL & English public portal, facilities showcase, official circulars, and transparent notices.
-              </p>
-            </Link>
-
-            <Link
-              href="/compliance"
-              className="group p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-white hover:border-emerald-400 hover:shadow-sm transition"
-            >
-              <div className="text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
-                Sprint 20 • Cantt Compliance
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-1">Cantonment Board Annual Compliance & DR</div>
-              <p className="text-xs text-slate-500 mt-1">
-                Mandatory 10% fee concession quota, student-teacher ratio ≤ 30:1, SHA-256 cryptographic inspection seal & DR runbook drill.
-              </p>
-            </Link>
-          </div>
-        </div>
-
-        {/* Footer info */}
-        <div className="mt-8 rounded-xl bg-slate-100/80 p-5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div>
-            <strong>Architecture Invariants:</strong> Strict PostgreSQL RLS, Balanced Double-Entry Ledgers, Decoupled Family Sibling Links.
-          </div>
-          <span className="font-mono text-slate-500">API: /api/v1</span>
-        </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
