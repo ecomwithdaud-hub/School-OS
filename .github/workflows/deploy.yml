@@ -88,4 +88,4 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
-          npx eas-cli update --branch production --message "Automated update from commit ${{ github.sha }}" --non-interactive
+          npx eas-cli update --auto --message "Automated update from commit ${{ github.sha }}" --non-interactive

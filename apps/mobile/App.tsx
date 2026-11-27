@@ -17,6 +17,7 @@ import { Role } from '@school-os/shared-types';
 import { OfflineAttendanceService } from './src/services/offline-attendance.service';
 import { NotificationService, SchoolNotificationItem } from './src/services/notification.service';
 import { StudentParentDashboard } from './src/components/StudentParentDashboard';
+import * as Updates from 'expo-updates';
 
 type TabType =
   | 'ATTENDANCE'
@@ -475,6 +476,21 @@ function MainApp() {
 
   useEffect(() => {
     NotificationService.init();
+
+    async function checkAutoOTAUpdate() {
+      try {
+        if (!__DEV__) {
+          const update = await Updates.checkForUpdateAsync();
+          if (update.isAvailable) {
+            await Updates.fetchUpdateAsync();
+            await Updates.reloadAsync();
+          }
+        }
+      } catch (_err) {
+        // Continue silently if offline or local network
+      }
+    }
+    checkAutoOTAUpdate();
   }, []);
 
   // Attendance state
