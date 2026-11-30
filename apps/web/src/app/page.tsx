@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import WhatsAppAutomationCenter from '@/components/admin/WhatsAppAutomationCenter';
 import {
   Search,
   Bell,
@@ -40,8 +41,13 @@ export default function AdminDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedMenu, setExpandedMenu] = useState<string | null>('Attendance');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeView, setActiveView] = useState<'automation' | 'kpis'>('automation');
 
   const sidebarItems = [
+    { name: 'WhatsApp Automation', icon: MessageCircle, href: '/' },
+    { name: 'Online Admissions', icon: Briefcase, href: '/admission' },
+    { name: 'Student Results Portal', icon: Award, href: '/results' },
+    { name: 'UPI Fee Portal', icon: CreditCard, href: '/pay/inv-gvs-001' },
     { name: 'Front Office', icon: Briefcase, href: '/admissions' },
     { name: 'Student', icon: Users, href: '/students' },
     { name: 'Fees Collection', icon: CreditCard, href: '/finance' },
@@ -279,6 +285,61 @@ export default function AdminDashboardPage() {
 
         {/* ────────── MAIN DASHBOARD VIEWPORT ────────── */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          {/* Top Control Bar: Automation Center Switcher & Public Portal Links */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <button
+                onClick={() => setActiveView('automation')}
+                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition ${
+                  activeView === 'automation'
+                    ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
+              >
+                <MessageCircle className="w-4 h-4 text-emerald-300" />
+                WhatsApp Office Automation Hub
+              </button>
+              <button
+                onClick={() => setActiveView('kpis')}
+                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition ${
+                  activeView === 'kpis'
+                    ? 'bg-[#b71c1c] text-white shadow-md shadow-red-700/20'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4 text-white/80" />
+                Executive School KPIs
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 w-full md:w-auto justify-end overflow-x-auto text-xs">
+              <Link
+                href="/admission"
+                target="_blank"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-emerald-600" /> Public Admission Form
+              </Link>
+              <Link
+                href="/results"
+                target="_blank"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-teal-600" /> Student Result Portal
+              </Link>
+              <Link
+                href="/pay/inv-gvs-001"
+                target="_blank"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-indigo-600" /> UPI Pay Demo
+              </Link>
+            </div>
+          </div>
+
+          {/* Render Automation Center */}
+          {activeView === 'automation' && <WhatsAppAutomationCenter />}
+
           {/* ─────────────────────────────────────────────────────────────
               3. TOP KPI METRIC CARDS (Exact 7 Cards from Reference Image 1)
           ─────────────────────────────────────────────────────────────── */}
