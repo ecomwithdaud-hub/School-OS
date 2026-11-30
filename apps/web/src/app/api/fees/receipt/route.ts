@@ -1,39 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbManager } from '../../../../lib/db';
-import { pdfService } from '../../../../utils/pdf/pdf.service';
+import { prisma, ensureSeeded } from '@/lib/prisma';
+import { pdfService } from '@/utils/pdf/pdf.service';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureSeeded();
     const { searchParams } = new URL(req.url);
-    const id = searchParams.get('id') || searchParams.get('invoiceId');
-    const format = searchParams.get('format') || 'pdf'; // 'pdf' or 'html'
+    const invoiceId = searchParams.get('invoiceId');
+    const format = searchParams.get('format') || 'pdf';
 
-    if (!id) {
-      return new NextResponse('Invoice ID required', { status: 400 });
+    if (!invoiceId) {
+      return NextResponse.json({ success: false, error: 'invoiceId is required' }, { status: 400 });
     }
 
-    const db = dbManager.getDb();
-    const invoice = db.feeInvoices.find((i) => i.id === id || i.invoiceNumber === id);
+    const invoice = await prisma.feeInvoice.findFirst({
+      where: {
+        OR: [{ id: invoiceId }, { invoiceNumber: invoiceId }],
+      },
+    });
 
     if (!invoice) {
-      return new NextResponse('Invoice not found', { status: 404 });
+      return NextResponse.json({ success: false, error: 'Invoice not found' }, { status: 404 });
     }
 
-    const { filename, buffer, html } = pdfService.generateReceiptPdf(invoice);
+    const mapped = {
+      ...invoice,
+      class: invoice.className,
+      status: invoice.status as 'Pending' | 'Paid' | 'Overdue',
+      paidAt: invoice.paidAt ?? undefined,
+      paymentMode: (invoice.paymentMode as 'UPI' | 'CASH' | 'NET_BANKING') ?? 'UPI',
+      transactionRef: invoice.transactionRef ?? undefined,
+      receiptNumber: invoice.receiptNumber ?? undefined,
+      createdAt: invoice.createdAt.toISOString(),
+    };
 
+    const pdf = pdfService.generateReceiptPdf(mapped);
     if (format === 'html') {
-      return new NextResponse(html, {
+      return new NextResponse(pdf.html, {
         headers: { 'Content-Type': 'text/html; charset=utf-8' },
       });
     }
 
-    return new NextResponse(new Uint8Array(buffer), {
+    return new NextResponse(new Uint8Array(pdf.buffer), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Disposition': `attachment; filename="${pdf.filename}"`,
       },
     });
   } catch (error: any) {
-    return new NextResponse(`Error: ${error.message}`, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

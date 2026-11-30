@@ -1,4 +1,4 @@
-import { dbManager, FeeInvoice } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
 import { whatsappService } from '@/services/whatsapp/whatsapp.service';
 import { pdfService } from '@/utils/pdf/pdf.service';
 
@@ -13,79 +13,91 @@ export interface GenerateInvoiceInput {
 
 export class FeesModule {
   public static async generateInvoice(input: GenerateInvoiceInput) {
-    const db = dbManager.getDb();
-    const student = db.students.find((s) => s.id === input.studentId);
+    await ensureSeeded();
+
+    const student = await prisma.student.findUnique({ where: { id: input.studentId } });
     if (!student) throw new Error('Student not found');
 
     const vpa = process.env.UPI_MERCHANT_VPA || 'greenvalleyschool@upi';
     const merchantName = encodeURIComponent(process.env.UPI_MERCHANT_NAME || 'Green Valley School');
-    const upiLink = `upi://pay?pa=${vpa}&pn=${merchantName}&am=${input.amount}&cu=INR`;
+    const count = await prisma.feeInvoice.count();
+    const invoiceNumber = `INV-GVS-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
+    const upiLink = `upi://pay?pa=${vpa}&pn=${merchantName}&am=${input.amount}&cu=INR&tn=${encodeURIComponent(invoiceNumber)}`;
 
-    const now = new Date().toISOString();
-    const count = (db.feeInvoices?.length || 0) + 1;
-    const invoiceNumber = `INV-${new Date().getFullYear()}-${String(count).padStart(3, '0')}`;
-
-    const invoice: FeeInvoice = {
-      id: `inv-gvs-${Date.now().toString(36)}`,
-      invoiceNumber,
-      studentId: student.id,
-      studentName: student.studentName,
-      class: student.class,
-      rollNo: student.rollNo,
-      parentName: student.parentName,
-      parentWhatsapp: student.parentWhatsapp,
-      month: input.month,
-      feeType: input.feeType,
-      amount: input.amount,
-      dueDate: input.dueDate,
-      status: 'Pending',
-      upiLink,
-      createdAt: now,
-    };
-
-    db.feeInvoices = [invoice, ...(db.feeInvoices || [])];
-    dbManager.saveDb(db);
+    const invoice = await prisma.feeInvoice.create({
+      data: {
+        invoiceNumber,
+        studentId: student.id,
+        studentName: student.studentName,
+        className: student.className,
+        rollNo: student.rollNo,
+        parentName: student.parentName,
+        parentWhatsapp: student.parentWhatsapp,
+        month: input.month,
+        feeType: input.feeType,
+        amount: Number(input.amount),
+        dueDate: input.dueDate,
+        status: 'Pending',
+        upiLink,
+      },
+    });
 
     let whatsappRes;
     if (input.sendReminderNow && student.parentWhatsapp) {
       whatsappRes = await whatsappService.sendFeeReminder(
         student.parentName,
         student.studentName,
-        student.class,
-        input.amount,
+        student.className,
+        Number(input.amount),
         input.dueDate,
         upiLink,
         student.parentWhatsapp
       );
     }
 
-    return { invoice, whatsappRes };
+    return { invoice: { ...invoice, class: invoice.className }, whatsappRes };
   }
 
   public static async markPaid(invoiceId: string, paymentMode: 'UPI' | 'CASH' = 'UPI', transactionRef?: string) {
-    const db = dbManager.getDb();
-    const invoice = db.feeInvoices.find((i) => i.id === invoiceId);
-    if (!invoice) throw new Error('Invoice not found');
+    await ensureSeeded();
 
-    invoice.status = 'Paid';
-    invoice.paidAt = new Date().toISOString();
-    invoice.paymentMode = paymentMode;
-    invoice.transactionRef = transactionRef || `UPI/${Date.now()}`;
-    invoice.receiptNumber = dbManager.generateNextReceiptNumber();
+    const existing = await prisma.feeInvoice.findUnique({ where: { id: invoiceId } });
+    if (!existing) throw new Error('Invoice not found');
 
-    dbManager.saveDb(db);
+    const paidCount = await prisma.feeInvoice.count({ where: { status: 'Paid' } });
+    const receiptNumber = `RCP-GVS-${String(paidCount + 1).padStart(3, '0')}`;
 
-    const receiptPdf = pdfService.generateReceiptPdf(invoice);
+    const invoice = await prisma.feeInvoice.update({
+      where: { id: invoiceId },
+      data: {
+        status: 'Paid',
+        paidAt: new Date().toISOString(),
+        paymentMode,
+        transactionRef: transactionRef || `UPI/${Date.now()}`,
+        receiptNumber,
+      },
+    });
+
+    const receiptPdf = pdfService.generateReceiptPdf({
+      ...invoice,
+      class: invoice.className,
+      status: invoice.status as 'Pending' | 'Paid' | 'Overdue',
+      paidAt: invoice.paidAt ?? undefined,
+      paymentMode: (invoice.paymentMode as 'UPI' | 'CASH' | 'NET_BANKING') ?? 'UPI',
+      transactionRef: invoice.transactionRef ?? undefined,
+      receiptNumber: invoice.receiptNumber ?? undefined,
+      createdAt: invoice.createdAt.toISOString(),
+    });
 
     const whatsappRes = await whatsappService.sendFeeReceipt(
       invoice.parentName,
       invoice.studentName,
-      invoice.class,
+      invoice.className,
       invoice.amount,
-      invoice.receiptNumber,
+      receiptNumber,
       invoice.parentWhatsapp
     );
 
-    return { invoice, receipt: receiptPdf, whatsappRes };
+    return { invoice: { ...invoice, class: invoice.className }, receipt: receiptPdf, whatsappRes };
   }
 }

@@ -1,0 +1,432 @@
+import { PrismaClient } from '@prisma/client';
+import fs from 'fs';
+import path from 'path';
+
+function resolveDatabaseUrl(): string {
+  if (process.env.DATABASE_URL && !process.env.NETLIFY) {
+    return process.env.DATABASE_URL;
+  }
+
+  // On Netlify / read-only serverless, copy bundled dev.db to /tmp so writes succeed
+  const candidates = [
+    path.join(process.cwd(), 'prisma', 'dev.db'),
+    path.join(process.cwd(), 'apps', 'web', 'prisma', 'dev.db'),
+  ];
+  const bundledDb = candidates.find((p) => fs.existsSync(p));
+
+  if (process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    const tmpDb = '/tmp/school-os.db';
+    if (!fs.existsSync(tmpDb) && bundledDb) {
+      try {
+        fs.copyFileSync(bundledDb, tmpDb);
+      } catch {
+        // Ignore copy error; Prisma will create if needed
+      }
+    }
+    return `file:${tmpDb}`;
+  }
+
+  if (bundledDb) {
+    return `file:${bundledDb}`;
+  }
+  return 'file:./prisma/dev.db';
+}
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+  seededPromise: Promise<void> | undefined;
+};
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    datasources: {
+      db: {
+        url: resolveDatabaseUrl(),
+      },
+    },
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
+
+export async function ensureSeeded(): Promise<void> {
+  if (!globalForPrisma.seededPromise) {
+    globalForPrisma.seededPromise = runSeedIfEmpty().catch((err) => {
+      globalForPrisma.seededPromise = undefined;
+      console.error('[Seed Error]', err);
+    });
+  }
+  return globalForPrisma.seededPromise;
+}
+
+async function runSeedIfEmpty(): Promise<void> {
+  const count = await prisma.student.count();
+  if (count > 0) return;
+
+  const today = new Date().toISOString().split('T')[0];
+
+  const studentsData = [
+    {
+      admissionNo: 'GVS-ADM-001',
+      rollNo: '101',
+      studentName: 'Aarav Sharma',
+      className: '5-A',
+      section: 'A',
+      gender: 'Male',
+      dateOfBirth: '2015-04-12',
+      parentName: 'Rajesh Sharma',
+      parentWhatsapp: '+919876543210',
+      address: '14 Green Park, Sector 5',
+      status: 'Active',
+    },
+    {
+      admissionNo: 'GVS-ADM-002',
+      rollNo: '102',
+      studentName: 'Ananya Verma',
+      className: '5-A',
+      section: 'A',
+      gender: 'Female',
+      dateOfBirth: '2015-08-23',
+      parentName: 'Priya Verma',
+      parentWhatsapp: '+919876543211',
+      address: '22 Rose Avenue, Block B',
+      status: 'Active',
+    },
+    {
+      admissionNo: 'GVS-ADM-003',
+      rollNo: '103',
+      studentName: 'Vihaan Patel',
+      className: '5-A',
+      section: 'A',
+      gender: 'Male',
+      dateOfBirth: '2015-01-19',
+      parentName: 'Suresh Patel',
+      parentWhatsapp: '+919876543212',
+      address: '88 Lotus Enclave',
+      status: 'Active',
+    },
+    {
+      admissionNo: 'GVS-ADM-004',
+      rollNo: '104',
+      studentName: 'Diya Nair',
+      className: '5-A',
+      section: 'A',
+      gender: 'Female',
+      dateOfBirth: '2015-11-03',
+      parentName: 'Meera Nair',
+      parentWhatsapp: '+919876543213',
+      address: '9 Lakeview Apartments',
+      status: 'Active',
+    },
+    {
+      admissionNo: 'GVS-ADM-005',
+      rollNo: '105',
+      studentName: 'Kabir Khan',
+      className: '5-A',
+      section: 'A',
+      gender: 'Male',
+      dateOfBirth: '2015-06-27',
+      parentName: 'Imran Khan',
+      parentWhatsapp: '+919876543214',
+      address: '45 Palm Street',
+      status: 'Active',
+    },
+    {
+      admissionNo: 'ADM-001',
+      rollNo: '1',
+      studentName: 'Kainat Fatima',
+      className: 'PREP - YELLOW',
+      section: 'Yellow',
+      gender: 'Female',
+      dateOfBirth: '2021-08-14',
+      parentName: 'Furqan Ali',
+      parentWhatsapp: '+923009876543',
+      address: 'Model Town, Lahore',
+      status: 'Active',
+    },
+  ];
+
+  const createdStudents: Array<{ id: string; rollNo: string; studentName: string; className: string; dateOfBirth: string; parentName: string; parentWhatsapp: string }> = [];
+  for (const s of studentsData) {
+    const created = await prisma.student.create({ data: s });
+    createdStudents.push(created);
+  }
+
+  // Fee Structures
+  await prisma.feeStructure.createMany({
+    data: [
+      { className: '5-A', feeType: 'Monthly Tuition', amount: 2500, frequency: 'Monthly' },
+      { className: '5-A', feeType: 'Exam Fee', amount: 1200, frequency: 'Term' },
+      { className: '5-A', feeType: 'Admission Fee', amount: 5000, frequency: 'One-Time' },
+      { className: 'PREP - YELLOW', feeType: 'Monthly Tuition', amount: 3000, frequency: 'Monthly' },
+    ],
+  });
+
+  // Fee Invoices
+  const aarav = createdStudents[0];
+  const ananya = createdStudents[1];
+  const vihaan = createdStudents[2];
+  const kainat = createdStudents[5];
+
+  const makeUpi = (amount: number, invNo: string) =>
+    `upi://pay?pa=greenvalleyschool@upi&pn=Green%20Valley%20School&am=${amount}&cu=INR&tn=${encodeURIComponent(invNo)}`;
+
+  await prisma.feeInvoice.createMany({
+    data: [
+      {
+        invoiceNumber: 'INV-GVS-2026-001',
+        studentId: aarav.id,
+        studentName: aarav.studentName,
+        className: aarav.className,
+        rollNo: aarav.rollNo,
+        parentName: aarav.parentName,
+        parentWhatsapp: aarav.parentWhatsapp,
+        month: 'December 2026',
+        feeType: 'Monthly Tuition',
+        amount: 2500,
+        dueDate: '2026-12-10',
+        status: 'Pending',
+        upiLink: makeUpi(2500, 'INV-GVS-2026-001'),
+      },
+      {
+        invoiceNumber: 'INV-GVS-2026-002',
+        studentId: ananya.id,
+        studentName: ananya.studentName,
+        className: ananya.className,
+        rollNo: ananya.rollNo,
+        parentName: ananya.parentName,
+        parentWhatsapp: ananya.parentWhatsapp,
+        month: 'November 2026',
+        feeType: 'Monthly Tuition',
+        amount: 2500,
+        dueDate: '2026-11-10',
+        status: 'Overdue',
+        upiLink: makeUpi(2500, 'INV-GVS-2026-002'),
+      },
+      {
+        invoiceNumber: 'INV-GVS-2026-003',
+        studentId: vihaan.id,
+        studentName: vihaan.studentName,
+        className: vihaan.className,
+        rollNo: vihaan.rollNo,
+        parentName: vihaan.parentName,
+        parentWhatsapp: vihaan.parentWhatsapp,
+        month: 'November 2026',
+        feeType: 'Monthly Tuition',
+        amount: 2500,
+        dueDate: '2026-11-10',
+        status: 'Paid',
+        upiLink: makeUpi(2500, 'INV-GVS-2026-003'),
+        paidAt: '2026-11-08T10:15:00.000Z',
+        paymentMode: 'UPI',
+        transactionRef: 'UPI4829103847',
+        receiptNumber: 'RCP-GVS-003',
+      },
+      {
+        invoiceNumber: 'TRP-2026-0912',
+        studentId: kainat.id,
+        studentName: kainat.studentName,
+        className: kainat.className,
+        rollNo: kainat.rollNo,
+        parentName: kainat.parentName,
+        parentWhatsapp: kainat.parentWhatsapp,
+        month: 'November 2026',
+        feeType: 'Monthly Tuition',
+        amount: 3000,
+        dueDate: '2026-11-25',
+        status: 'Pending',
+        upiLink: makeUpi(3000, 'TRP-2026-0912'),
+      },
+    ],
+  });
+
+  // Finance Ledger (Income & Expenses)
+  await prisma.financeTransaction.createMany({
+    data: [
+      {
+        type: 'INCOME',
+        title: 'Book Fair & Uniform Sales',
+        category: 'Miscellaneous',
+        amount: 4500,
+        date: today,
+        notes: 'Term 1 uniform distribution',
+      },
+      {
+        type: 'EXPENSE',
+        title: 'Campus Electricity & Generator Fuel',
+        category: 'Utilities',
+        amount: 1200,
+        date: today,
+        notes: 'Monthly campus utility bill',
+      },
+    ],
+  });
+
+  // Attendance for today
+  await prisma.attendanceRecord.createMany({
+    data: [
+      {
+        date: today,
+        className: '5-A',
+        studentId: aarav.id,
+        studentName: aarav.studentName,
+        rollNo: aarav.rollNo,
+        parentName: aarav.parentName,
+        parentWhatsapp: aarav.parentWhatsapp,
+        status: 'Present',
+        alertSent: false,
+      },
+      {
+        date: today,
+        className: '5-A',
+        studentId: ananya.id,
+        studentName: ananya.studentName,
+        rollNo: ananya.rollNo,
+        parentName: ananya.parentName,
+        parentWhatsapp: ananya.parentWhatsapp,
+        status: 'Present',
+        alertSent: false,
+      },
+      {
+        date: today,
+        className: '5-A',
+        studentId: vihaan.id,
+        studentName: vihaan.studentName,
+        rollNo: vihaan.rollNo,
+        parentName: vihaan.parentName,
+        parentWhatsapp: vihaan.parentWhatsapp,
+        status: 'Absent',
+        alertSent: true,
+        alertSentAt: new Date().toISOString(),
+      },
+      {
+        date: today,
+        className: 'PREP - YELLOW',
+        studentId: kainat.id,
+        studentName: kainat.studentName,
+        rollNo: kainat.rollNo,
+        parentName: kainat.parentName,
+        parentWhatsapp: kainat.parentWhatsapp,
+        status: 'Present',
+        alertSent: false,
+      },
+    ],
+  });
+
+  // Sample Admission Application
+  await prisma.admissionApplication.create({
+    data: {
+      applicationNumber: 'GVS-0146',
+      studentName: 'Rohan Malhotra',
+      dateOfBirth: '2016-03-15',
+      gender: 'Male',
+      classApplying: '5-A',
+      parentName: 'Vikram Malhotra',
+      parentWhatsapp: '+919876500111',
+      address: '101 Sunrise Villa',
+      previousSchool: 'Sunshine Public School',
+      status: 'Pending',
+    },
+  });
+
+  // Sample Exam Results
+  await prisma.studentResult.createMany({
+    data: [
+      {
+        studentId: aarav.id,
+        rollNo: '101',
+        studentName: aarav.studentName,
+        className: '5-A',
+        dateOfBirth: aarav.dateOfBirth,
+        examName: 'Final Exam 2026',
+        subjectsJson: JSON.stringify([
+          { subject: 'English', maxMarks: 100, marksObtained: 88, grade: 'A' },
+          { subject: 'Mathematics', maxMarks: 100, marksObtained: 94, grade: 'A+' },
+          { subject: 'Science', maxMarks: 100, marksObtained: 90, grade: 'A+' },
+          { subject: 'Social Studies', maxMarks: 100, marksObtained: 82, grade: 'A' },
+          { subject: 'Hindi', maxMarks: 100, marksObtained: 85, grade: 'A' },
+        ]),
+        totalMaxMarks: 500,
+        totalObtained: 439,
+        percentage: 87.8,
+        grade: 'A+',
+        status: 'PASS',
+        published: true,
+        publishedAt: new Date().toISOString(),
+      },
+      {
+        studentId: ananya.id,
+        rollNo: '102',
+        studentName: ananya.studentName,
+        className: '5-A',
+        dateOfBirth: ananya.dateOfBirth,
+        examName: 'Final Exam 2026',
+        subjectsJson: JSON.stringify([
+          { subject: 'English', maxMarks: 100, marksObtained: 92, grade: 'A+' },
+          { subject: 'Mathematics', maxMarks: 100, marksObtained: 89, grade: 'A' },
+          { subject: 'Science', maxMarks: 100, marksObtained: 95, grade: 'A+' },
+          { subject: 'Social Studies', maxMarks: 100, marksObtained: 91, grade: 'A+' },
+          { subject: 'Hindi', maxMarks: 100, marksObtained: 87, grade: 'A' },
+        ]),
+        totalMaxMarks: 500,
+        totalObtained: 454,
+        percentage: 90.8,
+        grade: 'A+',
+        status: 'PASS',
+        published: true,
+        publishedAt: new Date().toISOString(),
+      },
+    ],
+  });
+
+  // Sample Notices
+  await prisma.notice.createMany({
+    data: [
+      {
+        title: 'Winter Uniform Advisory',
+        message: 'Winter navy blue sweaters and standard coats are mandatory starting Monday.',
+        audienceType: 'ALL',
+        totalRecipients: 6,
+        sentCount: 6,
+        failedCount: 0,
+      },
+      {
+        title: 'Annual Sports Day',
+        message: 'Green Valley School Annual Sports Gala will take place on 15th December at Main Campus Ground.',
+        audienceType: 'ALL',
+        totalRecipients: 6,
+        sentCount: 6,
+        failedCount: 0,
+      },
+    ],
+  });
+
+  // Sample Daily Diary
+  await prisma.diaryEntry.createMany({
+    data: [
+      {
+        className: 'PREP - YELLOW',
+        subject: 'English',
+        task: 'Trace and write capital letters A to Z on homework worksheet #4.',
+        dueDate: 'Tomorrow 08:30 AM',
+        date: today,
+      },
+      {
+        className: 'PREP - YELLOW',
+        subject: 'Mathematics',
+        task: 'Numbers 1 to 20 count & match object shapes in workbook.',
+        dueDate: 'Monday',
+        date: today,
+      },
+      {
+        className: '5-A',
+        subject: 'Mathematics',
+        task: 'Complete Exercise 4.2 fractions problems #1-10 in notebook.',
+        dueDate: 'Tomorrow',
+        date: today,
+      },
+    ],
+  });
+}

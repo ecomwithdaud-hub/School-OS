@@ -1,51 +1,57 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbManager } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
 import { pdfService } from '@/utils/pdf/pdf.service';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureSeeded();
     const { searchParams } = new URL(req.url);
     const resultId = searchParams.get('resultId');
     const rollNo = searchParams.get('rollNo');
-    const examName = searchParams.get('exam');
-    const format = searchParams.get('format') || 'pdf'; // 'pdf' or 'html'
+    const format = searchParams.get('format') || 'pdf';
 
-    const db = dbManager.getDb();
-    let result = db.results.find((r) => {
-      if (resultId) return r.id === resultId;
-      if (rollNo && examName) return r.rollNo === rollNo && r.examName === examName;
-      if (rollNo) return r.rollNo === rollNo;
-      return false;
+    const match = await prisma.studentResult.findFirst({
+      where: resultId ? { id: resultId } : rollNo ? { rollNo } : undefined,
     });
 
-    if (!result) {
-      return NextResponse.json(
-        { success: false, error: 'Report card result record not found.' },
-        { status: 404 }
-      );
+    if (!match) {
+      return NextResponse.json({ success: false, error: 'Result record not found' }, { status: 404 });
     }
 
-    const reportCard = pdfService.generateReportCardPdf(result);
+    const mapped = {
+      id: match.id,
+      rollNo: match.rollNo,
+      studentName: match.studentName,
+      class: match.className,
+      dateOfBirth: match.dateOfBirth,
+      examName: match.examName,
+      subjects: JSON.parse(match.subjectsJson),
+      totalMaxMarks: match.totalMaxMarks,
+      totalMarksObtained: match.totalObtained,
+      percentage: match.percentage,
+      grade: match.grade,
+      resultStatus: match.status as 'PASS' | 'FAIL',
+      isPublished: match.published,
+      publishedAt: match.publishedAt ?? undefined,
+      createdAt: match.createdAt.toISOString(),
+    };
 
+    const pdf = pdfService.generateReportCardPdf(mapped);
     if (format === 'html') {
-      return new NextResponse(reportCard.html, {
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-        },
+      return new NextResponse(pdf.html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
       });
     }
 
-    return new NextResponse(new Uint8Array(reportCard.buffer), {
+    return new NextResponse(new Uint8Array(pdf.buffer), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${reportCard.filename}"`,
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Content-Disposition': `attachment; filename="${pdf.filename}"`,
       },
     });
   } catch (error: any) {
-    console.error('Error generating report card:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to generate report card' },
       { status: 500 }

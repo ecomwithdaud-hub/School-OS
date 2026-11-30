@@ -1,20 +1,29 @@
-import { dbManager, StudentResult, SubjectMark } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
 import { pdfService } from '@/utils/pdf/pdf.service';
+
+export interface SubjectMarkInput {
+  subject: string;
+  maxMarks: number;
+  marksObtained: number;
+}
 
 export class ResultsModule {
   public static async enterMarks(
     rollNo: string,
     examName: string,
-    subjects: { subject: string; maxMarks: number; marksObtained: number }[],
+    subjects: SubjectMarkInput[],
     options?: { studentName?: string; class?: string; dateOfBirth?: string; isPublished?: boolean }
   ) {
-    const db = dbManager.getDb();
-    const student = db.students.find((s) => s.rollNo === String(rollNo));
+    await ensureSeeded();
+
+    const student = await prisma.student.findFirst({
+      where: { rollNo: String(rollNo) },
+    });
 
     let totalMax = 0;
     let totalObtained = 0;
 
-    const formattedSubjects: SubjectMark[] = subjects.map((sub) => {
+    const formattedSubjects = subjects.map((sub) => {
       const maxMarks = Number(sub.maxMarks) || 100;
       const marksObtained = Number(sub.marksObtained) || 0;
       const pct = (marksObtained / maxMarks) * 100;
@@ -28,12 +37,7 @@ export class ResultsModule {
       else if (pct >= 60) grade = 'C';
       else if (pct >= 40) grade = 'D';
 
-      return {
-        subject: sub.subject,
-        maxMarks,
-        marksObtained,
-        grade,
-      };
+      return { subject: sub.subject, maxMarks, marksObtained, grade };
     });
 
     const percentage = totalMax > 0 ? Math.round((totalObtained / totalMax) * 100 * 10) / 10 : 0;
@@ -45,56 +49,76 @@ export class ResultsModule {
     else if (percentage >= 40) overallGrade = 'D';
 
     const resultStatus: 'PASS' | 'FAIL' = percentage >= 40 ? 'PASS' : 'FAIL';
-    const now = new Date().toISOString();
     const isPublished = options?.isPublished ?? true;
+    const now = new Date().toISOString();
 
-    const existingIdx = db.results.findIndex(
-      (r) => r.rollNo === String(rollNo) && r.examName === examName
-    );
-
-    let saved: StudentResult;
-    if (existingIdx >= 0) {
-      saved = {
-        ...db.results[existingIdx],
-        subjects: formattedSubjects,
+    const saved = await prisma.studentResult.upsert({
+      where: {
+        rollNo_examName: {
+          rollNo: String(rollNo),
+          examName,
+        },
+      },
+      update: {
+        subjectsJson: JSON.stringify(formattedSubjects),
         totalMaxMarks: totalMax,
-        totalMarksObtained: totalObtained,
+        totalObtained,
         percentage,
         grade: overallGrade,
-        resultStatus,
-        isPublished,
-        publishedAt: isPublished ? now : undefined,
-      };
-      db.results[existingIdx] = saved;
-    } else {
-      saved = {
-        id: `res-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        status: resultStatus,
+        published: isPublished,
+        publishedAt: isPublished ? now : null,
+      },
+      create: {
+        studentId: student?.id ?? null,
         rollNo: String(rollNo),
         studentName: options?.studentName || student?.studentName || `Student ${rollNo}`,
-        class: options?.class || student?.class || '5-A',
+        className: options?.class || student?.className || '5-A',
         dateOfBirth: options?.dateOfBirth || student?.dateOfBirth || '2016-01-01',
         examName,
-        subjects: formattedSubjects,
+        subjectsJson: JSON.stringify(formattedSubjects),
         totalMaxMarks: totalMax,
-        totalMarksObtained: totalObtained,
+        totalObtained,
         percentage,
         grade: overallGrade,
-        resultStatus,
-        isPublished,
-        publishedAt: isPublished ? now : undefined,
-        createdAt: now,
-      };
-      db.results.push(saved);
-    }
+        status: resultStatus,
+        published: isPublished,
+        publishedAt: isPublished ? now : null,
+      },
+    });
 
-    dbManager.saveDb(db);
-    return saved;
+    return {
+      ...saved,
+      class: saved.className,
+      subjects: formattedSubjects,
+      totalMarksObtained: saved.totalObtained,
+      resultStatus: saved.status as 'PASS' | 'FAIL',
+      isPublished: saved.published,
+      createdAt: saved.createdAt.toISOString(),
+    };
   }
 
-  public static getReportCard(resultId: string) {
-    const db = dbManager.getDb();
-    const result = db.results.find((r) => r.id === resultId);
+  public static async getReportCard(resultId: string) {
+    await ensureSeeded();
+    const result = await prisma.studentResult.findUnique({ where: { id: resultId } });
     if (!result) throw new Error('Result not found');
-    return pdfService.generateReportCardPdf(result);
+
+    return pdfService.generateReportCardPdf({
+      id: result.id,
+      rollNo: result.rollNo,
+      studentName: result.studentName,
+      class: result.className,
+      dateOfBirth: result.dateOfBirth,
+      examName: result.examName,
+      subjects: JSON.parse(result.subjectsJson),
+      totalMaxMarks: result.totalMaxMarks,
+      totalMarksObtained: result.totalObtained,
+      percentage: result.percentage,
+      grade: result.grade,
+      resultStatus: result.status as 'PASS' | 'FAIL',
+      isPublished: result.published,
+      publishedAt: result.publishedAt ?? undefined,
+      createdAt: result.createdAt.toISOString(),
+    });
   }
 }

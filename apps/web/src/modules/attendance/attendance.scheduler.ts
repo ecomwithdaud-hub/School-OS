@@ -1,83 +1,87 @@
-import { dbManager } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
 import { whatsappService } from '@/services/whatsapp/whatsapp.service';
 
-export interface AttendanceAlertRunResult {
-  date: string;
+export interface SchedulerResult {
+  dateChecked: string;
   totalAbsentFound: number;
   alertsSent: number;
-  errors: string[];
-  details: {
-    studentId: string;
-    studentName: string;
-    parentPhone: string;
-    status: string;
-  }[];
+  alertsFailed: number;
+  details: { studentName: string; parentPhone: string; status: string }[];
 }
 
-/**
- * Daily 10:00 AM Attendance Alert Scheduler
- * Finds any student marked 'Absent' for the target date who has not yet received an alert,
- * and sends an automated WhatsApp message to their parent.
- */
-export async function checkAttendanceAndSendAlerts(
-  targetDate?: string
-): Promise<AttendanceAlertRunResult> {
-  const db = dbManager.getDb();
+export async function checkAttendanceAndSendAlerts(targetDate?: string): Promise<SchedulerResult> {
+  await ensureSeeded();
   const dateStr = targetDate || new Date().toISOString().split('T')[0];
-  const errors: string[] = [];
-  const details: AttendanceAlertRunResult['details'] = [];
+
+  const unalertedAbsents = await prisma.attendanceRecord.findMany({
+    where: {
+      date: dateStr,
+      status: 'Absent',
+      alertSent: false,
+    },
+  });
+
   let alertsSent = 0;
+  let alertsFailed = 0;
+  const details: { studentName: string; parentPhone: string; status: string }[] = [];
 
-  // Find all attendance records for the target date marked Absent with !alertSent
-  const absentRecords = db.attendance.filter(
-    (rec) => rec.date === dateStr && rec.status === 'Absent' && !rec.alertSent
-  );
+  for (const record of unalertedAbsents) {
+    if (!record.parentWhatsapp) {
+      alertsFailed++;
+      details.push({
+        studentName: record.studentName,
+        parentPhone: 'N/A',
+        status: 'FAILED (No WhatsApp Number)',
+      });
+      continue;
+    }
 
-  for (const record of absentRecords) {
     try {
-      const student = db.students.find((s) => s.id === record.studentId);
-      const parentName = student?.parentName || record.parentName || 'Parent';
-      const studentName = student?.studentName || record.studentName;
-      const className = student?.class || record.class;
-      const parentPhone = student?.parentWhatsapp || record.parentWhatsapp;
-
-      if (!parentPhone) {
-        errors.push(`No WhatsApp phone number found for student ${studentName} (${record.studentId})`);
-        continue;
-      }
-
       const res = await whatsappService.sendAbsentAlert(
-        parentName,
-        studentName,
-        className,
-        dateStr,
-        parentPhone
+        record.parentName,
+        record.studentName,
+        record.className,
+        record.date,
+        record.parentWhatsapp
       );
 
-      record.alertSent = true;
-      record.alertSentAt = new Date().toISOString();
-      alertsSent++;
-
-      details.push({
-        studentId: record.studentId,
-        studentName,
-        parentPhone,
-        status: res.status,
-      });
+      if (res.success) {
+        await prisma.attendanceRecord.update({
+          where: { id: record.id },
+          data: {
+            alertSent: true,
+            alertSentAt: new Date().toISOString(),
+          },
+        });
+        alertsSent++;
+        details.push({
+          studentName: record.studentName,
+          parentPhone: record.parentWhatsapp,
+          status: res.status,
+        });
+      } else {
+        alertsFailed++;
+        details.push({
+          studentName: record.studentName,
+          parentPhone: record.parentWhatsapp,
+          status: `FAILED: ${res.error}`,
+        });
+      }
     } catch (err: any) {
-      errors.push(`Failed sending absent alert to ${record.studentName}: ${err.message}`);
+      alertsFailed++;
+      details.push({
+        studentName: record.studentName,
+        parentPhone: record.parentWhatsapp,
+        status: `ERROR: ${err.message}`,
+      });
     }
   }
 
-  if (alertsSent > 0) {
-    dbManager.saveDb(db);
-  }
-
   return {
-    date: dateStr,
-    totalAbsentFound: absentRecords.length,
+    dateChecked: dateStr,
+    totalAbsentFound: unalertedAbsents.length,
     alertsSent,
-    errors,
+    alertsFailed,
     details,
   };
 }

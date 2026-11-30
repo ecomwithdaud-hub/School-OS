@@ -1,4 +1,17 @@
-import { dbManager, WhatsAppMessageLog } from '../../lib/db';
+import { prisma, ensureSeeded } from '../../lib/prisma';
+
+export interface WhatsAppMessageLog {
+  id: string;
+  recipientPhone: string;
+  recipientName?: string;
+  messageType: 'text' | 'template' | 'document';
+  templateName?: string;
+  content: string;
+  status: 'SENT' | 'SIMULATED' | 'FAILED';
+  metaMessageId?: string;
+  error?: string;
+  timestamp: string;
+}
 
 export interface SendWhatsAppResult {
   success: boolean;
@@ -69,18 +82,18 @@ export class WhatsAppService {
         if (response.ok && data.messages?.[0]?.id) {
           logEntry.status = 'SENT';
           logEntry.metaMessageId = data.messages[0].id;
-          this.recordLog(logEntry);
+          await this.recordLog(logEntry);
           return { success: true, messageId: data.messages[0].id, status: 'SENT', recipient: to, timestamp };
         } else {
           logEntry.status = 'FAILED';
           logEntry.error = data.error?.message || 'Meta API error';
-          this.recordLog(logEntry);
+          await this.recordLog(logEntry);
           return { success: false, status: 'FAILED', error: logEntry.error, recipient: to, timestamp };
         }
       } catch (err: any) {
         logEntry.status = 'FAILED';
         logEntry.error = err.message || 'Network error connecting to Meta WhatsApp Cloud API';
-        this.recordLog(logEntry);
+        await this.recordLog(logEntry);
         return { success: false, status: 'FAILED', error: logEntry.error, recipient: to, timestamp };
       }
     }
@@ -88,7 +101,7 @@ export class WhatsAppService {
     // Simulation / Sandbox Mode
     console.log(`[WHATSAPP-SIMULATOR] To: ${to} | Text: "${message}"`);
     logEntry.status = 'SIMULATED';
-    this.recordLog(logEntry);
+    await this.recordLog(logEntry);
     return {
       success: true,
       messageId: logEntry.id,
@@ -146,7 +159,7 @@ export class WhatsAppService {
         if (response.ok && data.messages?.[0]?.id) {
           logEntry.status = 'SENT';
           logEntry.metaMessageId = data.messages[0].id;
-          this.recordLog(logEntry);
+          await this.recordLog(logEntry);
           return { success: true, messageId: data.messages[0].id, status: 'SENT', recipient: to, timestamp };
         } else {
           // Fallback to text if template is unapproved in sandbox
@@ -156,20 +169,20 @@ export class WhatsAppService {
           }
           logEntry.status = 'FAILED';
           logEntry.error = data.error?.message || 'Template rejected';
-          this.recordLog(logEntry);
+          await this.recordLog(logEntry);
           return { success: false, status: 'FAILED', error: logEntry.error, recipient: to, timestamp };
         }
       } catch (err: any) {
         logEntry.status = 'FAILED';
         logEntry.error = err.message;
-        this.recordLog(logEntry);
+        await this.recordLog(logEntry);
         return { success: false, status: 'FAILED', error: logEntry.error, recipient: to, timestamp };
       }
     }
 
     // Simulation / Sandbox Mode
     console.log(`[WHATSAPP-SIMULATOR] Template: ${templateName} | To: ${to} | Fallback: "${fallbackText}"`);
-    this.recordLog(logEntry);
+    await this.recordLog(logEntry);
     return {
       success: true,
       messageId: logEntry.id,
@@ -225,19 +238,19 @@ export class WhatsAppService {
         if (response.ok && data.messages?.[0]?.id) {
           logEntry.status = 'SENT';
           logEntry.metaMessageId = data.messages[0].id;
-          this.recordLog(logEntry);
+          await this.recordLog(logEntry);
           return { success: true, messageId: data.messages[0].id, status: 'SENT', recipient: to, timestamp };
         }
       } catch (err: any) {
         logEntry.status = 'FAILED';
         logEntry.error = err.message;
-        this.recordLog(logEntry);
+        await this.recordLog(logEntry);
         return { success: false, status: 'FAILED', error: logEntry.error, recipient: to, timestamp };
       }
     }
 
     console.log(`[WHATSAPP-SIMULATOR] Document: ${filename} to ${to} | Caption: "${caption}"`);
-    this.recordLog(logEntry);
+    await this.recordLog(logEntry);
     return { success: true, messageId: logEntry.id, status: 'SIMULATED', recipient: to, timestamp };
   }
 
@@ -370,23 +383,43 @@ export class WhatsAppService {
     return this.sendText(parentPhone, text, parentName);
   }
 
-  // Record outbox log in the persistent database
-  private recordLog(log: WhatsAppMessageLog) {
+  // Record outbox log in SQLite database via Prisma
+  private async recordLog(log: WhatsAppMessageLog) {
     try {
-      const db = dbManager.getDb();
-      db.whatsappLogs = [log, ...(db.whatsappLogs || [])];
-      // Keep last 200 logs
-      if (db.whatsappLogs.length > 200) {
-        db.whatsappLogs = db.whatsappLogs.slice(0, 200);
-      }
-      dbManager.saveDb(db);
+      await ensureSeeded();
+      await prisma.whatsAppLog.create({
+        data: {
+          to: log.recipientPhone,
+          type: log.messageType,
+          templateName: log.templateName ?? null,
+          message: log.content,
+          status: log.status,
+          metaMessageId: log.metaMessageId ?? null,
+          error: log.error ?? null,
+        },
+      });
     } catch (e) {
       console.warn('Could not record whatsapp log:', e);
     }
   }
 
-  public getLogs(): WhatsAppMessageLog[] {
-    return dbManager.getDb().whatsappLogs || [];
+  public async getLogs(): Promise<WhatsAppMessageLog[]> {
+    await ensureSeeded();
+    const rows = await prisma.whatsAppLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      recipientPhone: r.to,
+      messageType: (r.type as 'text' | 'template' | 'document') || 'text',
+      templateName: r.templateName ?? undefined,
+      content: r.message,
+      status: (r.status as 'SENT' | 'SIMULATED' | 'FAILED') || 'SIMULATED',
+      metaMessageId: r.metaMessageId ?? undefined,
+      error: r.error ?? undefined,
+      timestamp: r.createdAt.toISOString(),
+    }));
   }
 }
 

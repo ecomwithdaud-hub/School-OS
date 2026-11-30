@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import WhatsAppAutomationCenter from '@/components/admin/WhatsAppAutomationCenter';
 import {
@@ -31,17 +31,126 @@ import {
   BarChart3,
   Settings,
   ArrowRight,
-  Clock,
-  QrCode,
-  ShieldCheck,
   Sparkles,
+  RefreshCw,
+  X,
 } from 'lucide-react';
+
+interface DashboardData {
+  kpis: {
+    totalReceivableFee: number;
+    monthlyFeesCollection: number;
+    totalRemainingBalance: number;
+    monthlyExpenses: number;
+    monthlyIncome: number;
+    studentCount: number;
+    pendingAnnualCharges: number;
+    pendingAdmissions: number;
+    whatsappLogsCount: number;
+  };
+  feesOverview: {
+    totalInvoices: number;
+    paidCount: number;
+    unpaidCount: number;
+    paidPct: number;
+    unpaidPct: number;
+  };
+  attendanceToday: {
+    date: string;
+    totalMarked: number;
+    presentCount: number;
+    lateCount: number;
+    absentCount: number;
+    halfDayCount: number;
+    presentPct: string;
+    latePct: string;
+    absentPct: string;
+    halfDayPct: string;
+  };
+}
 
 export default function AdminDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedMenu, setExpandedMenu] = useState<string | null>('Attendance');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeView, setActiveView] = useState<'automation' | 'kpis'>('automation');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [activeView, setActiveView] = useState<'automation' | 'kpis'>('kpis');
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [loadingDashboard, setLoadingDashboard] = useState(true);
+
+  // Quick Ledger Modal (Add Income / Add Expense)
+  const [ledgerModal, setLedgerModal] = useState<'INCOME' | 'EXPENSE' | null>(null);
+  const [txTitle, setTxTitle] = useState('');
+  const [txAmount, setTxAmount] = useState('');
+  const [txCategory, setTxCategory] = useState('General');
+  const [savingTx, setSavingTx] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    setLoadingDashboard(true);
+    try {
+      const res = await fetch('/api/dashboard', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setDashboard(data);
+      }
+    } catch (e) {
+      console.error('Failed to fetch dashboard:', e);
+    } finally {
+      setLoadingDashboard(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/students?search=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data.success) setSearchResults(data.data || []);
+      } catch {
+        // ignore
+      }
+    }, 200);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const handleSaveTransaction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ledgerModal || !txTitle || !txAmount) return;
+    setSavingTx(true);
+    try {
+      const res = await fetch('/api/finance/ledger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: ledgerModal,
+          title: txTitle,
+          amount: Number(txAmount),
+          category: txCategory,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLedgerModal(null);
+        setTxTitle('');
+        setTxAmount('');
+        await loadDashboard();
+      }
+    } finally {
+      setSavingTx(false);
+    }
+  };
+
+  const fmt = (n: number | undefined) =>
+    `Rs.${(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const sidebarItems = [
     { name: 'WhatsApp Automation', icon: MessageCircle, href: '/' },
@@ -114,11 +223,11 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Center: Search By Student Name */}
-        <div className="flex-1 max-w-xs sm:max-w-md mx-3">
+        <div className="flex-1 max-w-xs sm:max-w-md mx-3 relative">
           <div className="relative">
             <input
               type="text"
-              placeholder="Search By Student Name"
+              placeholder="Search By Student Name / Roll No"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-8 pl-3 pr-8 rounded-full bg-white text-slate-800 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-red-300 shadow-inner"
@@ -127,6 +236,26 @@ export default function AdminDashboardPage() {
               <Search className="w-4 h-4" />
             </button>
           </div>
+          {searchResults.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 z-50 max-h-64 overflow-y-auto text-slate-800">
+              {searchResults.map((st) => (
+                <Link
+                  key={st.id}
+                  href={`/students?search=${encodeURIComponent(st.studentName)}`}
+                  onClick={() => setSearchQuery('')}
+                  className="flex items-center justify-between px-3 py-2 hover:bg-slate-50 border-b border-slate-100 last:border-0 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">{st.studentName}</div>
+                    <div className="text-[11px] text-slate-500">
+                      Class {st.className} • Roll #{st.rollNo} • {st.admissionNo}
+                    </div>
+                  </div>
+                  <span className="text-indigo-600 font-semibold">View ›</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right: Quick Action Icons */}
@@ -341,33 +470,46 @@ export default function AdminDashboardPage() {
           {activeView === 'automation' && <WhatsAppAutomationCenter />}
 
           {/* ─────────────────────────────────────────────────────────────
-              3. TOP KPI METRIC CARDS (Exact 7 Cards from Reference Image 1)
+              3. TOP KPI METRIC CARDS (Live SQLite Database Metrics)
           ─────────────────────────────────────────────────────────────── */}
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Live School Metrics {loadingDashboard ? '(Syncing...)' : ''}
+            </span>
+            <button
+              onClick={loadDashboard}
+              className="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-xs"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingDashboard ? 'animate-spin' : ''}`} />
+              Refresh Live Data
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Total Receivable Fee (Purple) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#5b45b2] to-[#4527a0] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <Link href="/finance" className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#5b45b2] to-[#4527a0] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <CreditCard className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.88,500.00</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.totalReceivableFee)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-purple-200 mt-0.5">
-                  TOTAL RECEIVEABLE FEE
+                  TOTAL RECEIVABLE FEE
                 </p>
               </div>
               <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-purple-100 font-medium">
                 <span>Manage</span>
                 <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
               </div>
-            </div>
+            </Link>
 
             {/* Card 2: Monthly Fees Collection (Teal / Cyan) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00bcd4] to-[#0097a7] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <Link href="/finance" className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00bcd4] to-[#0097a7] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <DollarSign className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.17000</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.monthlyFeesCollection)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-100 mt-0.5">
                   MONTHLY FEES COLLECTION
                 </p>
@@ -376,15 +518,15 @@ export default function AdminDashboardPage() {
                 <span>Manage</span>
                 <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
               </div>
-            </div>
+            </Link>
 
             {/* Card 3: Total Remaining Balance (Amber / Orange) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#ff9800] to-[#f57c00] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <Link href="/finance" className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#ff9800] to-[#f57c00] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <CreditCard className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.71,500.00</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.totalRemainingBalance)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100 mt-0.5">
                   TOTAL REMAINING BALANCE
                 </p>
@@ -393,49 +535,49 @@ export default function AdminDashboardPage() {
                 <span>Manage</span>
                 <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
               </div>
-            </div>
+            </Link>
 
             {/* Card 4: Monthly Expenses (Green) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00b074] to-[#008f5d] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <button onClick={() => setLedgerModal('EXPENSE')} className="text-left relative overflow-hidden rounded-xl bg-gradient-to-br from-[#00b074] to-[#008f5d] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <DollarSign className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.1000</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.monthlyExpenses)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 mt-0.5">
                   MONTHLY EXPENSES
                 </p>
               </div>
-              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-emerald-100 font-medium">
-                <span>Manage</span>
-                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-emerald-100 font-medium w-full">
+                <span>Add Expense</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">+</span>
               </div>
-            </div>
+            </button>
 
             {/* Card 5: Monthly Income (Sky Blue) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#03a9f4] to-[#0288d1] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <button onClick={() => setLedgerModal('INCOME')} className="text-left relative overflow-hidden rounded-xl bg-gradient-to-br from-[#03a9f4] to-[#0288d1] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <DollarSign className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.0</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.monthlyIncome)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-sky-100 mt-0.5">
                   MONTHLY INCOME
                 </p>
               </div>
-              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-sky-100 font-medium">
-                <span>Manage</span>
-                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
+              <div className="pt-3 mt-2 border-t border-white/20 flex items-center justify-between text-xs text-sky-100 font-medium w-full">
+                <span>Add Income</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">+</span>
               </div>
-            </div>
+            </button>
 
             {/* Card 6: Students Count (Pink / Rose) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#e91e63] to-[#c2185b] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px]">
+            <Link href="/students" className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#e91e63] to-[#c2185b] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <Users className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">8</h3>
+                <h3 className="text-2xl font-black tracking-tight">{dashboard?.kpis.studentCount ?? 0}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-pink-100 mt-0.5">
                   STUDENT(S)
                 </p>
@@ -444,15 +586,15 @@ export default function AdminDashboardPage() {
                 <span>Manage</span>
                 <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
               </div>
-            </div>
+            </Link>
 
             {/* Card 7: Pending Annual Charges (Coral / Red) */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#f44336] to-[#d32f2f] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] sm:col-span-2 lg:col-span-2">
+            <Link href="/finance" className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#f44336] to-[#d32f2f] text-white p-4 shadow-sm flex flex-col justify-between min-h-[110px] sm:col-span-2 lg:col-span-2 hover:opacity-95 transition">
               <div className="absolute right-2 bottom-6 opacity-15 text-white pointer-events-none">
                 <CalendarDays className="w-16 h-16" />
               </div>
               <div>
-                <h3 className="text-2xl font-black tracking-tight">Rs.0</h3>
+                <h3 className="text-2xl font-black tracking-tight">{fmt(dashboard?.kpis.pendingAnnualCharges)}</h3>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-red-100 mt-0.5">
                   PENDING ANNUAL CHARGES
                 </p>
@@ -461,7 +603,7 @@ export default function AdminDashboardPage() {
                 <span>View Report</span>
                 <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">›</span>
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* ─────────────────────────────────────────────────────────────
@@ -485,29 +627,35 @@ export default function AdminDashboardPage() {
 
               <div className="p-5 space-y-5">
                 <div>
-                  <div className="text-xs font-bold text-slate-700 mb-2">Fees Overview</div>
+                  <div className="text-xs font-bold text-slate-700 mb-2">Fees Overview ({dashboard?.feesOverview.totalInvoices ?? 0} Invoices)</div>
                   <div className="h-0.5 bg-slate-200 w-full mb-4" />
                 </div>
 
-                {/* 7 UNPAID - 87.5% */}
+                {/* UNPAID */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>7 UNPAID</span>
-                    <span>87.5%</span>
+                    <span>{dashboard?.feesOverview.unpaidCount ?? 0} UNPAID</span>
+                    <span>{dashboard?.feesOverview.unpaidPct ?? 0}%</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-[#4834d4] h-full rounded-full" style={{ width: '87.5%' }} />
+                    <div
+                      className="bg-[#4834d4] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.feesOverview.unpaidPct ?? 0}%` }}
+                    />
                   </div>
                 </div>
 
-                {/* 1 PAID - 12.5% */}
+                {/* PAID */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
-                    <span>1 PAID</span>
-                    <span>12.5%</span>
+                    <span>{dashboard?.feesOverview.paidCount ?? 0} PAID</span>
+                    <span>{dashboard?.feesOverview.paidPct ?? 0}%</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-[#00bcd4] h-full rounded-full" style={{ width: '12.5%' }} />
+                    <div
+                      className="bg-[#00bcd4] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.feesOverview.paidPct ?? 0}%` }}
+                    />
                   </div>
                 </div>
               </div>
@@ -518,7 +666,9 @@ export default function AdminDashboardPage() {
               <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-slate-700" />
-                  <h4 className="font-bold text-slate-800 text-sm">Student Today's Attendance</h4>
+                  <h4 className="font-bold text-slate-800 text-sm">
+                    Student Today&apos;s Attendance ({dashboard?.attendanceToday.date ?? 'Today'})
+                  </h4>
                 </div>
                 <Link
                   href="/attendance"
@@ -529,44 +679,56 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="p-5 space-y-4">
-                {/* 5 PRESENT - 62.50% */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
-                    <span>5 PRESENT</span>
-                    <span>62.50%</span>
+                    <span>{dashboard?.attendanceToday.presentCount ?? 0} PRESENT</span>
+                    <span>{dashboard?.attendanceToday.presentPct ?? '0.00'}%</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div className="bg-[#5b45b2] h-full rounded-full" style={{ width: '62.5%' }} />
+                    <div
+                      className="bg-[#5b45b2] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.attendanceToday.presentPct ?? 0}%` }}
+                    />
                   </div>
                 </div>
 
-                {/* 0 LATE - 0.00% */}
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
-                    <span>0 LATE</span>
-                    <span>0.00%</span>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1">
+                    <span>{dashboard?.attendanceToday.lateCount ?? 0} LATE</span>
+                    <span>{dashboard?.attendanceToday.latePct ?? '0.00'}%</span>
                   </div>
-                  <div className="w-full bg-slate-100 h-1.5 rounded-full" />
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-amber-500 h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.attendanceToday.latePct ?? 0}%` }}
+                    />
+                  </div>
                 </div>
 
-                {/* 3 ABSENT - 37.50% */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
-                    <span>3 ABSENT</span>
-                    <span>37.50%</span>
+                    <span>{dashboard?.attendanceToday.absentCount ?? 0} ABSENT</span>
+                    <span>{dashboard?.attendanceToday.absentPct ?? '0.00'}%</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div className="bg-[#5b45b2] h-full rounded-full" style={{ width: '37.5%' }} />
+                    <div
+                      className="bg-rose-500 h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.attendanceToday.absentPct ?? 0}%` }}
+                    />
                   </div>
                 </div>
 
-                {/* 0 HALF DAY - 0.00% */}
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
-                    <span>0 HALF DAY</span>
-                    <span>0.00%</span>
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1">
+                    <span>{dashboard?.attendanceToday.halfDayCount ?? 0} HALF DAY</span>
+                    <span>{dashboard?.attendanceToday.halfDayPct ?? '0.00'}%</span>
                   </div>
-                  <div className="w-full bg-slate-100 h-1.5 rounded-full" />
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-sky-500 h-full rounded-full transition-all duration-500"
+                      style={{ width: `${dashboard?.attendanceToday.halfDayPct ?? 0}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -594,7 +756,7 @@ export default function AdminDashboardPage() {
                     <Search className="w-5 h-5" />
                   </div>
                   <span className="font-bold text-xs text-slate-800 group-hover:text-indigo-600 transition">
-                    Student Login Credential
+                    Student Directory
                   </span>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition" />
@@ -617,9 +779,9 @@ export default function AdminDashboardPage() {
               </Link>
 
               {/* Action 3: Add Income */}
-              <Link
-                href="/finance"
-                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-cyan-300 hover:shadow-md transition bg-slate-50/50 group"
+              <button
+                onClick={() => setLedgerModal('INCOME')}
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-cyan-300 hover:shadow-md transition bg-slate-50/50 group text-left"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-xs">
@@ -630,12 +792,12 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 transition" />
-              </Link>
+              </button>
 
               {/* Action 4: Add Expense */}
-              <Link
-                href="/finance"
-                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-emerald-300 hover:shadow-md transition bg-slate-50/50 group"
+              <button
+                onClick={() => setLedgerModal('EXPENSE')}
+                className="flex items-center justify-between p-4 rounded-xl border border-slate-200/80 hover:border-emerald-300 hover:shadow-md transition bg-slate-50/50 group text-left"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-lg shadow-xs">
@@ -646,9 +808,77 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" />
-              </Link>
+              </button>
             </div>
           </div>
+
+          {/* Add Income / Expense Modal */}
+          {ledgerModal && (
+            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <h3 className="font-bold text-base text-slate-900">
+                    {ledgerModal === 'INCOME' ? 'Record School Income' : 'Record School Expense'}
+                  </h3>
+                  <button onClick={() => setLedgerModal(null)} className="p-1 text-slate-400 hover:text-slate-700">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form onSubmit={handleSaveTransaction} className="mt-4 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Title / Description</label>
+                    <input
+                      type="text"
+                      required
+                      value={txTitle}
+                      onChange={(e) => setTxTitle(e.target.value)}
+                      placeholder={ledgerModal === 'INCOME' ? 'e.g., Book Sales' : 'e.g., Lab Equipment'}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Amount (Rs.)</label>
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        value={txAmount}
+                        onChange={(e) => setTxAmount(e.target.value)}
+                        placeholder="1500"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                      <input
+                        type="text"
+                        value={txCategory}
+                        onChange={(e) => setTxCategory(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setLedgerModal(null)}
+                      className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingTx}
+                      className="px-4 py-2 rounded-lg bg-[#5b45b2] text-white text-xs font-bold hover:bg-[#4527a0] disabled:opacity-50"
+                    >
+                      {savingTx ? 'Saving...' : 'Save Transaction'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
 
           {/* ─────────────────────────────────────────────────────────────
               6. SMART SCHOOL MANAGEMENT SYSTEM - 2026 CORE PILLARS (Poster)

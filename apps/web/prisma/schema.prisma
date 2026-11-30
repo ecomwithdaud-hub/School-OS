@@ -1,0 +1,194 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id             String   @id @default(cuid())
+  admissionNo    String   @unique
+  rollNo         String
+  studentName    String
+  className      String
+  section        String   @default("A")
+  gender         String   @default("Male")
+  dateOfBirth    String
+  parentName     String
+  parentWhatsapp String
+  address        String   @default("")
+  status         String   @default("Active")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  invoices          FeeInvoice[]
+  attendanceRecords AttendanceRecord[]
+  leaveApplications LeaveApplication[]
+  results           StudentResult[]
+
+  @@index([className])
+  @@index([rollNo])
+}
+
+model AdmissionApplication {
+  id                String   @id @default(cuid())
+  applicationNumber String   @unique
+  studentName       String
+  dateOfBirth       String
+  gender            String
+  classApplying     String
+  parentName        String
+  parentWhatsapp    String
+  address           String
+  previousSchool    String?
+  status            String   @default("Pending") // Pending | Approved | Rejected
+  studentId         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model FeeStructure {
+  id        String   @id @default(cuid())
+  className String
+  feeType   String
+  amount    Float
+  frequency String   @default("Monthly") // Monthly | One-Time | Term
+  createdAt DateTime @default(now())
+}
+
+model FeeInvoice {
+  id              String   @id @default(cuid())
+  invoiceNumber   String   @unique
+  studentId       String
+  studentName     String
+  className       String
+  rollNo          String
+  parentName      String
+  parentWhatsapp  String
+  month           String
+  feeType         String
+  amount          Float
+  dueDate         String
+  status          String   @default("Pending") // Pending | Paid | Overdue
+  upiLink         String
+  paidAt          String?
+  paymentMode     String?
+  transactionRef  String?
+  receiptNumber   String?
+  reminderTwoDays String?
+  reminderDueDate String?
+  reminderOverdue String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([studentId])
+}
+
+model FinanceTransaction {
+  id        String   @id @default(cuid())
+  type      String   // INCOME | EXPENSE
+  title     String
+  category  String
+  amount    Float
+  date      String
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model AttendanceRecord {
+  id             String   @id @default(cuid())
+  date           String   // YYYY-MM-DD
+  className      String
+  studentId      String
+  studentName    String
+  rollNo         String
+  parentName     String
+  parentWhatsapp String
+  status         String   // Present | Absent | Late | HalfDay
+  alertSent      Boolean  @default(false)
+  alertSentAt    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@index([date, className])
+}
+
+model StudentResult {
+  id            String   @id @default(cuid())
+  studentId     String?
+  rollNo        String
+  studentName   String
+  className     String
+  dateOfBirth   String
+  examName      String
+  subjectsJson  String   // JSON array of { subject, maxMarks, marksObtained, grade }
+  totalMaxMarks Float
+  totalObtained Float
+  percentage    Float
+  grade         String
+  status        String   // PASS | FAIL
+  published     Boolean  @default(false)
+  publishedAt   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  student Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@unique([rollNo, examName])
+}
+
+model Notice {
+  id              String   @id @default(cuid())
+  title           String
+  message         String
+  audienceType    String   // ALL | CLASS | STUDENT
+  targetClass     String?
+  totalRecipients Int      @default(0)
+  sentCount       Int      @default(0)
+  failedCount     Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model WhatsAppLog {
+  id            String   @id @default(cuid())
+  to            String
+  type          String   // text | template | document
+  templateName  String?
+  message       String
+  status        String   // SENT | FAILED | SIMULATED
+  metaMessageId String?
+  error         String?
+  createdAt     DateTime @default(now())
+}
+
+model DiaryEntry {
+  id        String   @id @default(cuid())
+  className String
+  subject   String
+  task      String
+  dueDate   String
+  date      String
+  createdAt DateTime @default(now())
+}
+
+model LeaveApplication {
+  id          String   @id @default(cuid())
+  studentId   String
+  studentName String
+  className   String
+  days        Int      @default(1)
+  reason      String
+  status      String   @default("Pending") // Pending | Approved | Rejected
+  createdAt   DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}

@@ -1,275 +1,339 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
 interface StudentItem {
   id: string;
   admissionNo: string;
-  fullName: string;
-  gender: string;
-  campusCode: 'BOYS' | 'GIRLS';
-  gradeTier: string;
-  sectionName: string;
   rollNo: string;
-  familyCode: string;
+  studentName: string;
+  className: string;
+  section: string;
+  gender: string;
+  dateOfBirth: string;
+  parentName: string;
+  parentWhatsapp: string;
+  address: string;
+  status: string;
 }
 
 export default function StudentsDirectoryPage() {
-  const [selectedCampus, setSelectedCampus] = useState<'ALL' | 'BOYS' | 'GIRLS'>('ALL');
+  const [students, setStudents] = useState<StudentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedClass, setSelectedClass] = useState('ALL');
   const [search, setSearch] = useState('');
-  const [showImportModal, setShowImportModal] = useState(false);
-  const [importCsv, setImportCsv] = useState('');
-  const [importReport, setImportReport] = useState<any | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // Mock initial demo roster
-  const mockStudents: StudentItem[] = [
-    {
-      id: '1',
-      admissionNo: 'DEMO-B-101',
-      fullName: 'Demo Student 01',
-      gender: 'MALE',
-      campusCode: 'BOYS',
-      gradeTier: 'G9',
-      sectionName: 'A',
-      rollNo: '14',
-      familyCode: 'FAM-123456',
-    },
-    {
-      id: '2',
-      admissionNo: 'DEMO-G-102',
-      fullName: 'Demo Student 02',
-      gender: 'FEMALE',
-      campusCode: 'GIRLS',
-      gradeTier: 'G7',
-      sectionName: 'Rose',
-      rollNo: '08',
-      familyCode: 'FAM-123456', // Cross-campus sibling!
-    },
-    {
-      id: '3',
-      admissionNo: 'DEMO-B-103',
-      fullName: 'Demo Student 03',
-      gender: 'MALE',
-      campusCode: 'BOYS',
-      gradeTier: 'G10',
-      sectionName: 'Science',
-      rollNo: '02',
-      familyCode: 'FAM-987654',
-    },
-  ];
-
-  const filtered = mockStudents.filter((s) => {
-    const campusMatch = selectedCampus === 'ALL' || s.campusCode === selectedCampus;
-    const searchMatch =
-      s.fullName.toLowerCase().includes(search.toLowerCase()) ||
-      s.admissionNo.toLowerCase().includes(search.toLowerCase()) ||
-      s.familyCode.toLowerCase().includes(search.toLowerCase());
-    return campusMatch && searchMatch;
+  const [form, setForm] = useState({
+    studentName: '',
+    className: '5-A',
+    section: 'A',
+    gender: 'Male',
+    dateOfBirth: '2015-05-10',
+    parentName: '',
+    parentWhatsapp: '+91',
+    address: '',
   });
 
-  const handleSimulateImport = () => {
-    setImporting(true);
-    setTimeout(() => {
-      // Simulate dry run report
-      setImportReport({
-        totalRows: 2,
-        validRowsCount: 2,
-        errorRowsCount: 0,
-        errors: [],
-        dryRun: true,
+  const loadStudents = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedClass !== 'ALL') params.set('class', selectedClass);
+      if (search.trim()) params.set('search', search.trim());
+      const res = await fetch(`/api/students?${params.toString()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setStudents(data.data || []);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedClass, search]);
+
+  useEffect(() => {
+    loadStudents();
+  }, [loadStudents]);
+
+  const handleAddStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
-      setImporting(false);
-    }, 600);
+      const data = await res.json();
+      if (!data.success) {
+        setErrorMsg(data.error || 'Failed to add student');
+        return;
+      }
+      setShowAddModal(false);
+      setForm({
+        studentName: '',
+        className: '5-A',
+        section: 'A',
+        gender: 'Male',
+        dateOfBirth: '2015-05-10',
+        parentName: '',
+        parentWhatsapp: '+91',
+        address: '',
+      });
+      await loadStudents();
+    } catch (e: any) {
+      setErrorMsg(e.message || 'Network error');
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Remove ${name} from student directory?`)) return;
+    await fetch(`/api/students?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await loadStudents();
+  };
+
+  const uniqueClasses = Array.from(new Set(students.map((s) => s.className)));
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 sm:p-10 font-sans">
       <div className="max-w-6xl mx-auto">
-        {/* Navigation & Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Link href="/" className="text-xs text-indigo-600 hover:underline">
-                ← Back to Overview
+              <Link href="/" className="text-xs text-indigo-600 hover:underline font-medium">
+                ← Back to Dashboard
               </Link>
               <span className="text-slate-300">/</span>
-              <span className="text-xs text-slate-500 font-medium">Students Registry</span>
+              <span className="text-xs text-slate-500 font-medium">Student Directory</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900 mt-1">
-              Students & Decoupled Family Directory
+              Student Registry ({students.length})
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Dual-campus student roster with cross-campus sibling linking
+              Live SQLite student database synced with Attendance, Fees, Results &amp; Mobile App
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => {
-                setShowImportModal(true);
-                setImportReport(null);
-              }}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
-            >
-              Bulk CSV Import (Dry-Run)
-            </button>
-          </div>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 rounded-lg bg-[#b71c1c] text-white text-xs font-bold hover:bg-red-800 transition shadow-sm"
+          >
+            + Add New Student
+          </button>
         </div>
 
-        {/* Filters bar */}
-        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs">
+        <div className="mt-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
-              onClick={() => setSelectedCampus('ALL')}
-              className={`px-3 py-1.5 rounded-md font-medium transition ${
-                selectedCampus === 'ALL'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+              onClick={() => setSelectedClass('ALL')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                selectedClass === 'ALL'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              All Campuses
+              All Classes
             </button>
-            <button
-              onClick={() => setSelectedCampus('BOYS')}
-              className={`px-3 py-1.5 rounded-md font-medium transition ${
-                selectedCampus === 'BOYS'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-600 hover:text-blue-600'
-              }`}
-            >
-              Boys Campus
-            </button>
-            <button
-              onClick={() => setSelectedCampus('GIRLS')}
-              className={`px-3 py-1.5 rounded-md font-medium transition ${
-                selectedCampus === 'GIRLS'
-                  ? 'bg-rose-600 text-white'
-                  : 'text-slate-600 hover:text-rose-600'
-              }`}
-            >
-              Girls Campus
-            </button>
+            {['5-A', 'PREP - YELLOW', ...uniqueClasses.filter((c) => c !== '5-A' && c !== 'PREP - YELLOW')].map((cls) => (
+              <button
+                key={cls}
+                onClick={() => setSelectedClass(cls)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  selectedClass === cls
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {cls}
+              </button>
+            ))}
           </div>
 
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search by name, admission # or family code..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, roll no, admission no..."
+            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
         </div>
 
-        {/* Directory Table */}
-        <div className="mt-6 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700 uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="px-5 py-3.5">Admission #</th>
-                <th className="px-5 py-3.5">Student Name</th>
-                <th className="px-5 py-3.5">Campus</th>
-                <th className="px-5 py-3.5">Grade & Section</th>
-                <th className="px-5 py-3.5">Roll #</th>
-                <th className="px-5 py-3.5">Family / Sibling Anchor</th>
+        <div className="mt-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider">
+                <th className="py-3 px-4 font-bold">Adm No</th>
+                <th className="py-3 px-4 font-bold">Roll No</th>
+                <th className="py-3 px-4 font-bold">Student Name</th>
+                <th className="py-3 px-4 font-bold">Class</th>
+                <th className="py-3 px-4 font-bold">Parent / Guardian</th>
+                <th className="py-3 px-4 font-bold">WhatsApp</th>
+                <th className="py-3 px-4 font-bold">Status</th>
+                <th className="py-3 px-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((student) => (
-                <tr key={student.id} className="hover:bg-slate-50/60 transition">
-                  <td className="px-5 py-3.5 font-mono font-medium text-slate-900">
-                    {student.admissionNo}
-                  </td>
-                  <td className="px-5 py-3.5 font-medium text-slate-900">
-                    {student.fullName}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        student.campusCode === 'BOYS'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'bg-rose-50 text-rose-700 border border-rose-200'
-                      }`}
-                    >
-                      {student.campusCode === 'BOYS' ? 'Boys Campus' : 'Girls Campus'}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 font-medium">
-                    {student.gradeTier} — Section {student.sectionName}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono">{student.rollNo}</td>
-                  <td className="px-5 py-3.5">
-                    <span className="font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-[11px] font-semibold">
-                      {student.familyCode}
-                    </span>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-slate-400">
+                    Loading live student records...
                   </td>
                 </tr>
-              ))}
+              ) : students.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-slate-400">
+                    No students found. Click &quot;+ Add New Student&quot; to enroll one.
+                  </td>
+                </tr>
+              ) : (
+                students.map((st) => (
+                  <tr key={st.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-700">{st.admissionNo}</td>
+                    <td className="py-3 px-4 font-bold text-slate-700">#{st.rollNo}</td>
+                    <td className="py-3 px-4 font-bold text-slate-900">{st.studentName}</td>
+                    <td className="py-3 px-4">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                        {st.className}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-slate-700">{st.parentName}</td>
+                    <td className="py-3 px-4 font-mono text-emerald-700">{st.parentWhatsapp}</td>
+                    <td className="py-3 px-4">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        {st.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => handleDelete(st.id, st.studentName)}
+                        className="text-rose-600 hover:underline font-semibold"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+      </div>
 
-        {/* CSV Import Modal */}
-        {showImportModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-              <h2 className="text-lg font-bold text-slate-900">
-                Bulk CSV Student Onboarding
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Upload or paste student roster CSV. By default, dry-run mode validates data
-                without committing to the database.
-              </p>
-
-              <div className="mt-4">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  CSV Data (Sample headers: admissionNo,fullName,dateOfBirth,gender,campusCode,gradeTier,sectionName,rollNo,guardianPhone,guardianName,guardianRelation)
-                </label>
-                <textarea
-                  rows={4}
-                  placeholder="admissionNo,fullName,dateOfBirth,gender,campusCode,gradeTier,sectionName,rollNo,guardianPhone,guardianName,guardianRelation&#10;B-101,Demo Student 01,2012-05-10,MALE,BOYS,G9,A,01,03000000001,Demo Parent 01,FATHER"
-                  value={importCsv}
-                  onChange={(e) => setImportCsv(e.target.value)}
-                  className="w-full p-3 font-mono text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
+              Enroll New Student
+            </h2>
+            {errorMsg && (
+              <div className="mt-3 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {errorMsg}
+              </div>
+            )}
+            <form onSubmit={handleAddStudent} className="mt-4 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Student Full Name *</label>
+                  <input
+                    required
+                    value={form.studentName}
+                    onChange={(e) => setForm({ ...form, studentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    placeholder="e.g. Sara Ali"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Class *</label>
+                  <input
+                    required
+                    value={form.className}
+                    onChange={(e) => setForm({ ...form, className: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    placeholder="e.g. 5-A"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Gender</label>
+                  <select
+                    value={form.gender}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Date of Birth</label>
+                  <input
+                    type="date"
+                    value={form.dateOfBirth}
+                    onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Parent / Guardian Name *</label>
+                  <input
+                    required
+                    value={form.parentName}
+                    onChange={(e) => setForm({ ...form, parentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    placeholder="e.g. Tariq Ali"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Parent WhatsApp *</label>
+                  <input
+                    required
+                    value={form.parentWhatsapp}
+                    onChange={(e) => setForm({ ...form, parentWhatsapp: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                    placeholder="+919876543210"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Address</label>
+                <input
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                  placeholder="Home address"
                 />
               </div>
-
-              {importReport && (
-                <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                  <div className="font-bold">✓ Dry-Run Validation Passed:</div>
-                  <div className="mt-1">
-                    Valid Rows: {importReport.validRowsCount} / {importReport.totalRows}
-                  </div>
-                  <div className="text-[11px] text-emerald-700 mt-0.5">
-                    Zero errors detected. Ready for actual database commit.
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-6 flex items-center justify-end gap-3">
+              <div className="flex justify-end gap-2 pt-3">
                 <button
                   type="button"
-                  onClick={() => setShowImportModal(false)}
-                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 rounded-lg border border-slate-200 font-bold text-slate-600"
                 >
-                  Close
+                  Cancel
                 </button>
                 <button
-                  type="button"
-                  disabled={importing}
-                  onClick={handleSimulateImport}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
+                  type="submit"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-lg bg-[#b71c1c] text-white font-bold hover:bg-red-800 disabled:opacity-50"
                 >
-                  {importing ? 'Validating...' : 'Run Dry-Run Check'}
+                  {submitting ? 'Saving...' : 'Save Student'}
                 </button>
               </div>
-            </div>
+            </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

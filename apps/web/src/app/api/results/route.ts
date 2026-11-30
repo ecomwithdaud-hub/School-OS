@@ -1,44 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbManager, StudentResult, SubjectMark } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
+import { ResultsModule } from '@/modules/results';
 
 export const dynamic = 'force-dynamic';
 
-function calculateGrade(percentage: number): string {
-  if (percentage >= 90) return 'A+';
-  if (percentage >= 80) return 'A';
-  if (percentage >= 70) return 'B';
-  if (percentage >= 60) return 'C';
-  if (percentage >= 40) return 'D';
-  return 'F';
-}
-
 export async function GET(req: NextRequest) {
   try {
+    await ensureSeeded();
     const { searchParams } = new URL(req.url);
     const rollNo = searchParams.get('rollNo');
     const dob = searchParams.get('dob');
     const className = searchParams.get('class');
     const examName = searchParams.get('exam');
 
-    const db = dbManager.getDb();
-
-    // 1. Public Student Verification Portal Query
     if (rollNo) {
       const trimmedRoll = rollNo.trim();
-      const match = db.results.find((r) => {
-        const rollMatch = r.rollNo.toLowerCase() === trimmedRoll.toLowerCase();
-        if (!rollMatch) return false;
-
-        // If DOB provided, verify DOB
-        if (dob && r.dateOfBirth) {
-          return r.dateOfBirth === dob.trim();
-        }
-
-        // If Class provided, verify Class
-        if (className && r.class) {
-          return r.class.toLowerCase() === className.trim().toLowerCase();
-        }
-
+      const allResults = await prisma.studentResult.findMany();
+      const match = allResults.find((r) => {
+        if (r.rollNo.toLowerCase() !== trimmedRoll.toLowerCase()) return false;
+        if (dob && r.dateOfBirth) return r.dateOfBirth === dob.trim();
+        if (className && r.className) return r.className.toLowerCase() === className.trim().toLowerCase();
         return true;
       });
 
@@ -49,12 +30,12 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      if (!match.isPublished) {
+      if (!match.published) {
         return NextResponse.json({
           success: true,
           isPublished: false,
           studentName: match.studentName,
-          class: match.class,
+          class: match.className,
           examName: match.examName,
           message: 'Result Not Declared Yet. Please contact the school administration or check back soon.',
         });
@@ -63,29 +44,42 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         success: true,
         isPublished: true,
-        result: match,
+        result: {
+          ...match,
+          class: match.className,
+          subjects: JSON.parse(match.subjectsJson),
+          totalMarksObtained: match.totalObtained,
+          resultStatus: match.status,
+          isPublished: match.published,
+        },
       });
     }
 
-    // 2. Admin / Teacher List Query
-    let filtered = [...db.results];
-    if (className) {
-      filtered = filtered.filter((r) => r.class === className);
-    }
-    if (examName) {
-      filtered = filtered.filter((r) => r.examName === examName);
-    }
+    const where: any = {};
+    if (className) where.className = className;
+    if (examName) where.examName = examName;
 
-    const availableExams = Array.from(new Set(db.results.map((r) => r.examName)));
+    const results = await prisma.studentResult.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const availableExams = Array.from(new Set(results.map((r) => r.examName)));
 
     return NextResponse.json({
       success: true,
-      total: filtered.length,
+      total: results.length,
       availableExams,
-      results: filtered,
+      results: results.map((r) => ({
+        ...r,
+        class: r.className,
+        subjects: JSON.parse(r.subjectsJson),
+        totalMarksObtained: r.totalObtained,
+        resultStatus: r.status,
+        isPublished: r.published,
+      })),
     });
   } catch (error: any) {
-    console.error('Error fetching results:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to fetch results' },
       { status: 500 }
@@ -99,104 +93,35 @@ export async function POST(req: NextRequest) {
     const {
       rollNo,
       studentName,
-      class: className,
+      class: className = '5-A',
       dateOfBirth,
-      examName,
-      subjects,
-      isPublished = true,
+      examName = 'Final Exam 2026',
+      subjects = [],
+      isPublished = false,
     } = body;
 
-    if (!rollNo || !examName || !subjects || !Array.isArray(subjects) || subjects.length === 0) {
+    if (!rollNo || !Array.isArray(subjects) || subjects.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Roll number, exam name, and subjects list are required.' },
+        { success: false, error: 'Roll Number and subjects marks are required' },
         { status: 400 }
       );
     }
 
-    const db = dbManager.getDb();
-    const student = db.students.find((s) => s.rollNo === String(rollNo));
-
-    const finalStudentName = studentName || student?.studentName || `Student ${rollNo}`;
-    const finalClass = className || student?.class || '5-A';
-    const finalDob = dateOfBirth || student?.dateOfBirth || '2016-01-01';
-
-    let totalMax = 0;
-    let totalObtained = 0;
-
-    const formattedSubjects: SubjectMark[] = subjects.map((sub: any) => {
-      const maxMarks = Number(sub.maxMarks) || 100;
-      const marksObtained = Number(sub.marksObtained) || 0;
-      const subPct = (marksObtained / maxMarks) * 100;
-      totalMax += maxMarks;
-      totalObtained += marksObtained;
-
-      return {
-        subject: sub.subject,
-        maxMarks,
-        marksObtained,
-        grade: calculateGrade(subPct),
-      };
+    const saved = await ResultsModule.enterMarks(rollNo, examName, subjects, {
+      studentName,
+      class: className,
+      dateOfBirth,
+      isPublished,
     });
-
-    const percentage = totalMax > 0 ? Math.round((totalObtained / totalMax) * 100 * 10) / 10 : 0;
-    const overallGrade = calculateGrade(percentage);
-    const resultStatus: 'PASS' | 'FAIL' = percentage >= 40 ? 'PASS' : 'FAIL';
-    const now = new Date().toISOString();
-
-    const existingIndex = db.results.findIndex(
-      (r) => r.rollNo === String(rollNo) && r.examName === examName
-    );
-
-    let savedResult: StudentResult;
-
-    if (existingIndex >= 0) {
-      savedResult = {
-        ...db.results[existingIndex],
-        studentName: finalStudentName,
-        class: finalClass,
-        dateOfBirth: finalDob,
-        subjects: formattedSubjects,
-        totalMaxMarks: totalMax,
-        totalMarksObtained: totalObtained,
-        percentage,
-        grade: overallGrade,
-        resultStatus,
-        isPublished,
-        publishedAt: isPublished ? now : undefined,
-      };
-      db.results[existingIndex] = savedResult;
-    } else {
-      savedResult = {
-        id: `res-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        rollNo: String(rollNo),
-        studentName: finalStudentName,
-        class: finalClass,
-        dateOfBirth: finalDob,
-        examName,
-        subjects: formattedSubjects,
-        totalMaxMarks: totalMax,
-        totalMarksObtained: totalObtained,
-        percentage,
-        grade: overallGrade,
-        resultStatus,
-        isPublished,
-        publishedAt: isPublished ? now : undefined,
-        createdAt: now,
-      };
-      db.results.push(savedResult);
-    }
-
-    dbManager.saveDb(db);
 
     return NextResponse.json({
       success: true,
-      message: 'Student marks entered and result generated successfully.',
-      result: savedResult,
+      message: 'Marks saved successfully.',
+      result: saved,
     });
   } catch (error: any) {
-    console.error('Error saving result:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to save student result' },
+      { success: false, error: error.message || 'Failed to save marks' },
       { status: 500 }
     );
   }
@@ -204,41 +129,47 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    await ensureSeeded();
     const body = await req.json();
-    const { resultId, examName, class: className, isPublished } = body;
+    const { resultId, isPublished, action, examName } = body;
 
-    const db = dbManager.getDb();
-    const now = new Date().toISOString();
-    let updatedCount = 0;
-
-    if (resultId) {
-      const match = db.results.find((r) => r.id === resultId);
-      if (match) {
-        match.isPublished = Boolean(isPublished);
-        match.publishedAt = match.isPublished ? now : undefined;
-        updatedCount++;
-      }
-    } else if (examName) {
-      db.results.forEach((r) => {
-        if (r.examName === examName && (!className || r.class === className)) {
-          r.isPublished = Boolean(isPublished);
-          r.publishedAt = r.isPublished ? now : undefined;
-          updatedCount++;
-        }
+    if (action === 'PUBLISH_EXAM' && examName) {
+      await prisma.studentResult.updateMany({
+        where: { examName },
+        data: {
+          published: Boolean(isPublished),
+          publishedAt: isPublished ? new Date().toISOString() : null,
+        },
+      });
+      return NextResponse.json({
+        success: true,
+        message: `Results for ${examName} ${isPublished ? 'Published' : 'Unpublished'}`,
       });
     }
 
-    dbManager.saveDb(db);
+    if (!resultId) {
+      return NextResponse.json({ success: false, error: 'resultId is required' }, { status: 400 });
+    }
+
+    const updated = await prisma.studentResult.update({
+      where: { id: resultId },
+      data: {
+        published: Boolean(isPublished),
+        publishedAt: isPublished ? new Date().toISOString() : null,
+      },
+    });
 
     return NextResponse.json({
       success: true,
-      message: `Results ${isPublished ? 'PUBLISHED' : 'UNPUBLISHED'} successfully.`,
-      updatedCount,
+      result: {
+        ...updated,
+        class: updated.className,
+        isPublished: updated.published,
+      },
     });
   } catch (error: any) {
-    console.error('Error toggling result publish state:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to update result publish status' },
+      { success: false, error: error.message || 'Failed to update result' },
       { status: 500 }
     );
   }

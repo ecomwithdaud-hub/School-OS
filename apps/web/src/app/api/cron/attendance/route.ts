@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: `Attendance alert scheduler executed for date ${result.date}`,
+      message: `Attendance alert scheduler executed for date ${result.dateChecked}`,
       result,
     });
   } catch (error: any) {

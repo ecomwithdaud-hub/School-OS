@@ -1,4 +1,4 @@
-import { dbManager, BulkNotice } from '@/lib/db';
+import { prisma, ensureSeeded } from '@/lib/prisma';
 import { whatsappService } from '@/services/whatsapp/whatsapp.service';
 
 export interface BroadcastNoticeInput {
@@ -11,13 +11,14 @@ export interface BroadcastNoticeInput {
 
 export class NoticesModule {
   public static async broadcastNotice(input: BroadcastNoticeInput) {
-    const db = dbManager.getDb();
-    let targetStudents = [...db.students];
+    await ensureSeeded();
+
+    let targetStudents = await prisma.student.findMany({ where: { status: 'Active' } });
 
     if (input.audience === 'SPECIFIC_CLASS' && input.targetClass) {
-      targetStudents = db.students.filter((s) => s.class === input.targetClass);
+      targetStudents = targetStudents.filter((s) => s.className === input.targetClass);
     } else if (input.audience === 'SPECIFIC_STUDENTS' && Array.isArray(input.targetStudentIds)) {
-      targetStudents = db.students.filter((s) => input.targetStudentIds!.includes(s.id));
+      targetStudents = targetStudents.filter((s) => input.targetStudentIds!.includes(s.id));
     }
 
     const recipientMap = new Map<string, { parentName: string; phone: string }>();
@@ -44,22 +45,24 @@ export class NoticesModule {
       }
     }
 
-    const notice: BulkNotice = {
-      id: `not-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      title: input.title,
-      message: input.message,
-      audience: input.audience,
-      targetClass: input.targetClass,
-      targetStudentIds: input.targetStudentIds,
-      totalRecipients: recipients.length,
-      sentCount,
-      failedCount,
-      status: failedCount === 0 ? 'Sent' : sentCount > 0 ? 'Partial' : 'Failed',
-      createdAt: new Date().toISOString(),
-    };
+    const audienceType =
+      input.audience === 'SPECIFIC_CLASS'
+        ? 'CLASS'
+        : input.audience === 'SPECIFIC_STUDENTS'
+        ? 'STUDENT'
+        : 'ALL';
 
-    db.notices = [notice, ...(db.notices || [])];
-    dbManager.saveDb(db);
+    const notice = await prisma.notice.create({
+      data: {
+        title: input.title,
+        message: input.message,
+        audienceType,
+        targetClass: input.targetClass || null,
+        totalRecipients: recipients.length,
+        sentCount,
+        failedCount,
+      },
+    });
 
     return { notice, sentCount, failedCount };
   }
