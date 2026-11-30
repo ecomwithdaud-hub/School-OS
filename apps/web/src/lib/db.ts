@@ -369,14 +369,21 @@ function getInitialSeedData(): SchoolDatabaseSchema {
 class DatabaseManager {
   private memoryDb: SchoolDatabaseSchema | null = null;
 
-  private ensureDir() {
-    try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
+  private getDbFilePath(): string {
+    const candidates = [
+      path.join(process.cwd(), 'data', 'green_valley_db.json'),
+      path.join(process.cwd(), 'apps', 'web', 'data', 'green_valley_db.json'),
+      path.join(__dirname, '..', '..', '..', 'data', 'green_valley_db.json'),
+      path.join(__dirname, '..', '..', 'data', 'green_valley_db.json'),
+    ];
+    for (const p of candidates) {
+      try {
+        if (fs.existsSync(p)) return p;
+      } catch {
+        // Continue
       }
-    } catch {
-      // Ignore directory check failures in read-only environments
     }
+    return candidates[0];
   }
 
   public getDb(): SchoolDatabaseSchema {
@@ -385,9 +392,9 @@ class DatabaseManager {
     }
 
     try {
-      this.ensureDir();
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const dbFile = this.getDbFilePath();
+      if (fs.existsSync(dbFile)) {
+        const raw = fs.readFileSync(dbFile, 'utf-8');
         this.memoryDb = JSON.parse(raw);
         return this.memoryDb!;
       }
@@ -403,8 +410,12 @@ class DatabaseManager {
   public saveDb(data: SchoolDatabaseSchema): void {
     this.memoryDb = data;
     try {
-      this.ensureDir();
-      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+      const dbFile = this.getDbFilePath();
+      const dbDir = path.dirname(dbFile);
+      if (!fs.existsSync(dbDir)) {
+        fs.mkdirSync(dbDir, { recursive: true });
+      }
+      fs.writeFileSync(dbFile, JSON.stringify(data, null, 2), 'utf-8');
     } catch (e) {
       console.warn('Warning: could not write to disk, using in-memory db:', e);
     }
