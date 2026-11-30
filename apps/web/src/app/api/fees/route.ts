@@ -45,7 +45,14 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      invoices,
       data: invoices,
+      summary: {
+        totalCollected,
+        totalPending,
+        totalOverdue,
+        count: allInvoices.length,
+      },
       stats: {
         totalCollected,
         totalPending,

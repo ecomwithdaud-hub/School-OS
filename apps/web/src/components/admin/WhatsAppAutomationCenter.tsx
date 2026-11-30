@@ -91,8 +91,15 @@ export default function WhatsAppAutomationCenter() {
       const feeRes = await fetch('/api/fees');
       const feeData = await feeRes.json();
       if (feeData.success) {
-        setFeeInvoices(feeData.invoices || []);
-        setFeeSummary(feeData.summary || { totalCollected: 0, totalPending: 0, totalOverdue: 0, count: 0 });
+        setFeeInvoices(feeData.invoices || feeData.data || []);
+        setFeeSummary(
+          feeData.summary || {
+            totalCollected: feeData.stats?.totalCollected || 0,
+            totalPending: feeData.stats?.totalPending || 0,
+            totalOverdue: feeData.stats?.totalOverdue || 0,
+            count: feeData.stats?.totalInvoicesCount || 0,
+          }
+        );
       }
 
       // 3. Attendance
