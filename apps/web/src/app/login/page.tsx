@@ -33,7 +33,10 @@ export default function LoginPage() {
         payload.password = password;
       }
 
-      const res = await fetch('/api/v1/auth/login', {
+      // Sign-in lives on the NestJS API, not on this Next.js server, so call
+      // the configured API base URL instead of a relative path that 404s.
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      const res = await fetch(`${apiBase}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
