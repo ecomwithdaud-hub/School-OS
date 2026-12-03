@@ -41,7 +41,7 @@ interface ResultData {
 
 export default function StudentResultPortal() {
   const [rollNo, setRollNo] = useState('101');
-  const [dob, setDob] = useState('2016-04-12');
+  const [dob, setDob] = useState('2015-04-12');
   const [className, setClassName] = useState('5-A');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
