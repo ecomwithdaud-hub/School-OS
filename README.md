@@ -1,99 +1,153 @@
-# School OS 🏫
-> **Enterprise-Grade, Dual-Campus Multi-Tenant Educational Operating System**
+# School OS — Smart School Operating System
 
-School OS is an all-in-one educational platform engineered for dual-campus schools and multi-tenant institutions. It provides offline-first classroom attendance, automated fee challan generation, integer-Paisa double-entry general ledger accounting, gate security dismissal passes, parent-teacher messaging, staff biometric sync & payroll, and statutory regulatory compliance reporting.
+> **All-in-One School Management Web Portal, Automated WhatsApp Office, and Synced Android Parent/Student App**
+
+School OS replaces manual school office work with an integrated platform backed by a real relational database (**Prisma ORM + SQLite**, ready to switch to **PostgreSQL** for cloud production).
 
 ---
 
-## ⚡ Quickstart: Run Locally with Demo Seed
+## Part 1: For Schools & End Users (What It Does)
 
-Run the entire system locally in under 3 minutes:
+### 1. Admin Web Dashboard (`/`)
+- **Live School KPIs**: Real-time Total Receivable Fee, Monthly Fees Collection, Remaining Balance, Monthly Income & Expenses, Active Student Count, Fees Paid/Unpaid Overview, and Today's Attendance breakdown.
+- **Student Registry (`/students`)**: Enroll new students, filter by class, search by name/roll number/admission number, and remove records.
+- **Quick Income & Expense Ledger**: Record school income or expenses directly from the dashboard or `/finance`.
 
-### 1. Prerequisites
-- **Node.js:** `v20.0.0` or higher
-- **pnpm:** `v10+` or `v12+` (`npm install -g pnpm`)
-- **PostgreSQL 16** and **Redis 7** (local service or `docker compose up -d`)
+### 2. Automated WhatsApp Office Modules
+- **Online Admission (`/admission`)**:
+  - Public mobile-friendly admission form.
+  - Auto-generates Application Numbers (e.g., `GVS-0147`), saves as `Pending`, and dispatches an instant WhatsApp confirmation to the parent.
+  - Admin approval automatically creates the `Student` record and sends an "Admission Confirmed" WhatsApp message with Roll Number.
+- **Fee Management, UPI & PDF Receipts (`/finance`, `/pay/[invoiceId]`)**:
+  - Generate student fee invoices with automatic `upi://pay?...` deep links.
+  - Send WhatsApp fee reminders, accept payment, and auto-generate & download **PDF Fee Receipts** (`/api/fees/receipt`).
+- **Attendance & Auto Absent Alerts (`/attendance`)**:
+  - Select class & date, mark `Present` / `Absent` / `Late` / `HalfDay` in one click.
+  - Automatically dispatches WhatsApp absent alerts to parents (plus `/api/cron/attendance` scheduler endpoint).
+- **Results & Report Card PDF (`/results`)**:
+  - Public verification portal (Roll Number + Date of Birth / Class).
+  - Admin can publish/unpublish results; parents can download **PDF Report Cards** (`/api/results/report-card`).
+- **Bulk Notice Broadcast**:
+  - Send 1-click WhatsApp broadcasts to All Parents, a Specific Class, or Specific Students, and sync notices to the mobile app.
 
-### 2. Install & Setup Environment
+### 3. Mobile App for Parents & Students (`apps/mobile`)
+- Synced with the web backend via `/api/mobile/portal`.
+- Features: Student Profile Card, Live Attendance Stats, Fee Challan & Online UPI Payment, Daily Diary, Exam Results, Leave Application submission, Notice Board, and **OTA Auto-Updates** (`expo-updates`) so parents don't need to reinstall APKs for UI/feature updates.
+
+---
+
+## Part 2: For Developers & Programmers (Setup & Handover)
+
+### Tech Stack
+- **Monorepo**: `pnpm` workspaces + Turborepo
+- **Web & REST API (`apps/web`)**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide Icons
+- **Database**: Prisma ORM (`@prisma/client` v6.19.3) + SQLite (`apps/web/prisma/dev.db`)
+- **Mobile (`apps/mobile`)**: React Native + Expo (`expo-updates` enabled for OTA sync)
+- **PDF Generation**: Pure TypeScript PDF 1.4 generator (`apps/web/src/utils/pdf/pdf.service.ts`)
+- **WhatsApp Integration**: Meta WhatsApp Cloud API (`apps/web/src/services/whatsapp/whatsapp.service.ts`, runs in `SANDBOX_SIMULATOR` mode if tokens are omitted)
+- **Legacy / Enterprise API (`apps/api`)**: NestJS + PostgreSQL Prisma schema (available for future multi-tenant microservices expansion)
+
+### Repository Structure
+```text
+school-os/
+├── apps/
+│   ├── web/                    # Main Next.js 14 Web Portal + REST APIs + Prisma SQLite
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma   # Relational schema (11 models)
+│   │   │   └── dev.db          # Local SQLite database
+│   │   └── src/
+│   │       ├── app/            # Pages (/, /students, /finance, /attendance, /admission, /results, /pay/[invoiceId])
+│   │       ├── app/api/        # REST APIs (/api/dashboard, /api/students, /api/admission, /api/fees, /api/attendance, /api/results, /api/notices, /api/whatsapp, /api/mobile/portal)
+│   │       ├── lib/prisma.ts   # Prisma singleton + automatic idempotent seed
+│   │       ├── modules/        # Business logic modules
+│   │       ├── services/       # Meta WhatsApp Cloud API service
+│   │       └── utils/pdf/      # Receipt & Report Card PDF generator
+│   ├── mobile/                 # Expo React Native Android/iOS app
+│   └── api/                    # Optional NestJS enterprise backend
+├── packages/                   # Shared workspace packages (i18n, rbac, shared-types, ui-tokens, validation)
+├── netlify.toml                # Netlify build config for apps/web
+└── .github/workflows/          # CI/CD workflows (Expo OTA publish on push to main)
+```
+
+---
+
+### Local Development Setup (3 Minutes)
+
+#### 1. Prerequisites
+- **Node.js** `v20+`
+- **pnpm** `v10+` (`npm install -g pnpm`)
+
+#### 2. Clone & Install
 ```bash
-# 1. Clone the repository
 git clone https://github.com/ecomwithdaud-hub/School-OS.git
 cd School-OS
-
-# 2. Copy environment templates
-cp .env.staging.example .env
-cp apps/api/.env.staging.example apps/api/.env
-
-# 3. Install all workspace dependencies
 pnpm install
 ```
 
-### 3. Database Migration & Idempotent Demo Seed
-```bash
-# Generate Prisma Client
-pnpm --filter @school-os/api exec prisma generate
+#### 3. Configure Environment Variables
+Create `apps/web/.env` from `apps/web/.env.example`:
+```env
+DATABASE_URL="file:./dev.db"
 
-# Apply PostgreSQL database migrations
-pnpm --filter @school-os/api exec prisma migrate deploy
+# Meta WhatsApp Cloud API (optional — runs in SANDBOX_SIMULATOR mode if empty)
+WHATSAPP_TOKEN=""
+WHATSAPP_PHONE_NUMBER_ID=""
+WHATSAPP_VERIFY_TOKEN="green_valley_verify_secret"
 
-# Apply PostgreSQL Row-Level Security (RLS) DDL policies
-psql -d "postgresql://school_app:password@localhost:5432/school_os_staging?schema=public" -f apps/api/prisma/rls.sql
-
-# Seed demo data (1 school, 2 campuses, 13 grades, 50 students, 21 role accounts)
-pnpm --filter @school-os/api exec prisma db seed
+# UPI Fee Payment Config
+UPI_MERCHANT_VPA="greenvalleyschool@upi"
+UPI_MERCHANT_NAME="Green Valley School"
 ```
 
-### 4. Start Development Servers
+#### 4. Initialize Database & Run
 ```bash
-# Starts API (port 4000), Web Portal (port 3000), and Mobile Metro Bundler
-pnpm dev
-```
-- **Web Portal:** Open [http://localhost:3000](http://localhost:3000)
-- **API Documentation (Swagger):** Open [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
-- **Health & Readiness Check:** [http://localhost:4000/api/v1/health/ready](http://localhost:4000/api/v1/health/ready)
+# Push Prisma schema & generate client
+cd apps/web
+npx prisma db push
+npx prisma generate
 
----
-
-## 🔑 Pre-Seeded Demo Logins
-
-The demo seed generates **21 role accounts** (one login per role) using password: `DemoPassword123!`  
-For the complete credentials matrix, see [docs/DEMO_LOGINS.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/DEMO_LOGINS.md).
-
-| Role | Demo Phone Login | Primary Access Area |
-|---|---|---|
-| **Super Admin** | `03000000001` | System Administration & Multi-School Tenant Provisioning |
-| **Board Member** | `03000000002` | Cantonment Board Regulatory Compliance & Financial Overview |
-| **Principal** | `03000000003` | Institutional Dashboards, Circulars, Staff Payroll Approval |
-| **Accounts Officer** | `03000000007` | Fee Challans, OTC Cash Desk (CRV), Bank Payment Verification |
-| **Teacher (Boys)** | `03000000008` | 30-Sec Roll Call, Classroom Rosters, Offline Attendance Sync |
-| **Teacher (Girls)** | `03000000009` | Attendance, Homework Notices, Office-Hour Parent Chat |
-| **Parent (Cross-Campus)** | `03000000010` | 2 Sibling Children (Boys & Girls), 25% Sibling Discount |
-| **Gate Guard** | `03000000012` | Dismissal Gate Pass Scan, Visitor Log, Emergency Lockdown |
-
----
-
-## 🧪 Testing & CI Verification
-
-```bash
-# Run all automated unit and integration tests across monorepo (208+ tests)
-pnpm test
-
-# Run Hardcoded Sensitive Data CI Guard (ensures zero real PII or bank numbers)
-pnpm guard:check
-
-# Typecheck mobile application
-pnpm --filter @school-os/mobile exec tsc --noEmit
-
-# Build production web portal (prerenders all 24 routes)
+# Build & start production server (or use `pnpm dev` for hot-reload)
 pnpm --filter @school-os/web build
+pnpm --filter @school-os/web start
 ```
+Open **[http://localhost:3000](http://localhost:3000)**. On the first request, `ensureSeeded()` in `apps/web/src/lib/prisma.ts` automatically populates initial seed data (6 demo students, fee structures, 4 invoices, sample attendance, results, notices, and diary entries) if the database is empty.
 
 ---
 
-## 📚 Essential Documentation
+### Production Deployment Guide
 
-- **Production Deployment Plan:** [docs/DEPLOYMENT_PLAN.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/DEPLOYMENT_PLAN.md)
-- **Tester Guide & APK Flow:** [docs/TESTER_INSTALL_GUIDE.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/TESTER_INSTALL_GUIDE.md)
-- **Privacy & Children's Data:** [docs/PRIVACY_NOTES.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/PRIVACY_NOTES.md)
-- **Disaster Recovery Runbook:** [docs/runbooks/BACKUP_AND_RESTORE.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/runbooks/BACKUP_AND_RESTORE.md)
-- **Deploy & Rollback SOPs:** [docs/runbooks/DEPLOY.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/runbooks/DEPLOY.md) | [docs/runbooks/ROLLBACK.md](file:///C:/Users/user/.gemini/antigravity/scratch/school-os/docs/runbooks/ROLLBACK.md)
+#### Important: Database Persistence in Production
+- **VPS / Railway / Render (with persistent disk)**: SQLite (`file:./dev.db`) works out of the box.
+- **Serverless (Netlify / Vercel)**: Serverless containers have an ephemeral `/tmp` filesystem. Before deploying to production on Netlify/Vercel for a live school, switch `provider = "sqlite"` in `apps/web/prisma/schema.prisma` to `provider = "postgresql"` and point `DATABASE_URL` to a managed PostgreSQL database (e.g., **Neon** or **Supabase**), then run `npx prisma db push`.
+
+#### Deploying Web Portal to Netlify
+1. Connect this GitHub repository in Netlify (uses root `netlify.toml`: `pnpm --filter @school-os/web build`, publish `apps/web/.next`).
+2. Add environment variables (`DATABASE_URL`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `UPI_MERCHANT_VPA`, `UPI_MERCHANT_NAME`) in **Site Settings → Environment Variables**.
+3. Ensure Site Password Protection is disabled if parents/students need public access to `/admission` and `/results`.
+
+#### Mobile App (APK & OTA Auto-Updates)
+- Set `EXPO_PUBLIC_WEB_API_URL="https://your-live-domain.com"` in `apps/mobile/.env`.
+- Build APK via EAS:
+  ```bash
+  cd apps/mobile
+  npx eas build --platform android --profile preview
+  ```
+- Push instant OTA updates without rebuilding APK (requires `EXPO_TOKEN` secret in GitHub Actions or local EAS login):
+  ```bash
+  cd apps/mobile
+  npx eas update --branch preview --message "Sync latest updates"
+  ```
+
+---
+
+### Quick Verification Checklist
+```bash
+# 1. Build Web Portal & Generate Prisma Client
+pnpm --filter @school-os/web build
+
+# 2. Verify Live Endpoints (when server is running on port 3000)
+curl http://localhost:3000/api/dashboard
+curl http://localhost:3000/api/students
+curl http://localhost:3000/api/fees
+curl http://localhost:3000/api/mobile/portal
+```
