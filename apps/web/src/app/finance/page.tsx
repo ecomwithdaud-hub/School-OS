@@ -172,7 +172,7 @@ export default function FinanceDashboardPage() {
                 ) : (
                   invoices.map((inv) => (
                     <tr key={inv.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono font-bold text-indigo-700">{inv.invoiceNumber}</td>
+                      <td className="py-3 px-4 font-mono font-bold text-indigo-700 whitespace-nowrap">{inv.invoiceNumber}</td>
                       <td className="py-3 px-4 font-bold text-slate-900">
                         {inv.studentName} <span className="text-slate-400 font-normal">({inv.className})</span>
                       </td>
@@ -180,7 +180,7 @@ export default function FinanceDashboardPage() {
                         {inv.month} • {inv.feeType}
                       </td>
                       <td className="py-3 px-4 font-bold text-slate-900">Rs.{inv.amount}</td>
-                      <td className="py-3 px-4 text-slate-600">{inv.dueDate}</td>
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">{inv.dueDate}</td>
                       <td className="py-3 px-4">
                         <span
                           className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
@@ -194,7 +194,7 @@ export default function FinanceDashboardPage() {
                           {inv.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right space-x-2">
+                      <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
                         {inv.status !== 'Paid' ? (
                           <>
                             <button
