@@ -156,7 +156,7 @@ export default function AdminDashboardPage() {
     { name: 'WhatsApp Automation', icon: MessageCircle, href: '/' },
     { name: 'Online Admissions', icon: Briefcase, href: '/admission' },
     { name: 'Student Results Portal', icon: Award, href: '/results' },
-    { name: 'UPI Fee Portal', icon: CreditCard, href: '/pay/inv-gvs-001' },
+    { name: 'UPI Fee Portal', icon: CreditCard, href: '/pay/INV-GVS-2026-001' },
     { name: 'Front Office', icon: Briefcase, href: '/admissions' },
     { name: 'Student', icon: Users, href: '/students' },
     { name: 'Fees Collection', icon: CreditCard, href: '/finance' },
@@ -457,7 +457,7 @@ export default function AdminDashboardPage() {
                 <ExternalLink className="w-3.5 h-3.5 text-teal-600" /> Student Result Portal
               </Link>
               <Link
-                href="/pay/inv-gvs-001"
+                href="/pay/INV-GVS-2026-001"
                 target="_blank"
                 className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
               >
