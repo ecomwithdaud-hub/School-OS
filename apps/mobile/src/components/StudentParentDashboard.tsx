@@ -420,7 +420,7 @@ export function StudentParentDashboard({
                   <TouchableOpacity
                     style={[styles.actionBtnPrimary, { backgroundColor: '#dc2626' }]}
                     onPress={async () => {
-                      await NotificationService.sendAbsentStudent('Kainat Fatima', '27/11/2026');
+                      await NotificationService.sendAbsentNotice('Kainat Fatima', '27/11/2026');
                       Alert.alert('Absent Notice Fired! 📋', 'Test absence alert sent to notification shade!');
                     }}
                   >
