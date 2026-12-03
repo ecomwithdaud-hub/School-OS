@@ -71,6 +71,11 @@ interface DashboardData {
 
 export default function AdminDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // On phones the sidebar is an overlay drawer, so start with it closed
+  // there; on desktop it stays open in the normal page flow.
+  useEffect(() => {
+    if (window.innerWidth < 1024) setSidebarOpen(false);
+  }, []);
   const [expandedMenu, setExpandedMenu] = useState<string | null>('Attendance');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -327,8 +332,8 @@ export default function AdminDashboardPage() {
         {/* ────────── LEFT SIDEBAR ────────── */}
         <aside
           className={`${
-            sidebarOpen ? 'w-64' : 'w-0 -translate-x-full'
-          } lg:translate-x-0 transition-all duration-200 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-40 overflow-y-auto shadow-sm`}
+            sidebarOpen ? 'w-64 translate-x-0' : 'w-64 lg:w-0 -translate-x-full'
+          } fixed lg:static left-0 top-14 lg:top-auto bottom-0 lg:bottom-auto lg:translate-x-0 transition-all duration-200 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-40 overflow-y-auto shadow-sm`}
         >
           {/* Current Session Header */}
           <div className="p-3 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 bg-slate-50/70">
@@ -441,7 +446,7 @@ export default function AdminDashboardPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 w-full md:w-auto justify-end overflow-x-auto text-xs">
+            <div className="flex items-center gap-2 w-full md:w-auto justify-start md:justify-end overflow-x-auto text-xs">
               <Link
                 href="/admission"
                 target="_blank"

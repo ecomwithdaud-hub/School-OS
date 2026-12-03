@@ -196,7 +196,7 @@ export default function StudentsDirectoryPage() {
               ) : (
                 students.map((st) => (
                   <tr key={st.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-mono font-bold text-indigo-700">{st.admissionNo}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-700 whitespace-nowrap">{st.admissionNo}</td>
                     <td className="py-3 px-4 font-bold text-slate-700">#{st.rollNo}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{st.studentName}</td>
                     <td className="py-3 px-4">
