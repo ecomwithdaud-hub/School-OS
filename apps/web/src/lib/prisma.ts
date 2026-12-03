@@ -3,8 +3,24 @@ import fs from 'fs';
 import path from 'path';
 
 function resolveDatabaseUrl(): string {
-  if (process.env.DATABASE_URL && !process.env.NETLIFY) {
-    return process.env.DATABASE_URL;
+  const envUrl = process.env.DATABASE_URL;
+  if (envUrl && !process.env.NETLIFY) {
+    // Prisma resolves a relative file: URL against the schema folder, not the
+    // working directory, so "file:./prisma/dev.db" from .env.example looks for
+    // apps/web/prisma/prisma/dev.db and fails with error code 14. Resolve any
+    // relative file: URL to an absolute path first.
+    if (envUrl.startsWith('file:')) {
+      const rawPath = envUrl.slice('file:'.length);
+      if (!path.isAbsolute(rawPath)) {
+        const bases = [process.cwd(), path.join(process.cwd(), 'apps', 'web')];
+        for (const base of bases) {
+          const abs = path.resolve(base, rawPath);
+          if (fs.existsSync(abs)) return `file:${abs}`;
+        }
+        return `file:${path.resolve(process.cwd(), rawPath)}`;
+      }
+    }
+    return envUrl;
   }
 
   // On Netlify / read-only serverless, copy bundled dev.db to /tmp so writes succeed
@@ -29,7 +45,7 @@ function resolveDatabaseUrl(): string {
   if (bundledDb) {
     return `file:${bundledDb}`;
   }
-  return 'file:./prisma/dev.db';
+  return `file:${path.join(process.cwd(), 'prisma', 'dev.db')}`;
 }
 
 const globalForPrisma = globalThis as unknown as {
