@@ -85,7 +85,7 @@ export default function WhatsAppAutomationCenter() {
       // 1. Admissions
       const admRes = await fetch('/api/admission');
       const admData = await admRes.json();
-      if (admData.success) setApplications(admData.applications || []);
+      if (admData.success) setApplications(admData.applications || admData.data || []);
 
       // 2. Fees
       const feeRes = await fetch('/api/fees');
