@@ -35,7 +35,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
         setInvoice(json.data);
         if (json.data.status === 'Paid') {
           setPaymentSuccess(true);
-          setReceiptUrl(`/api/fees/receipt?id=${json.data.id}`);
+          setReceiptUrl(`/api/fees/receipt?invoiceId=${json.data.id}`);
         }
       } catch (err: any) {
         setError(err.message);
@@ -74,7 +74,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
 
       setInvoice(json.data);
       setPaymentSuccess(true);
-      setReceiptUrl(json.receiptDownloadUrl || `/api/fees/receipt?id=${json.data.id}`);
+      setReceiptUrl(json.receiptDownloadUrl || `/api/fees/receipt?invoiceId=${json.data.id}`);
     } catch (err: any) {
       alert(`Error: ${err.message}`);
     } finally {
@@ -230,7 +230,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
 
                 <div className="pt-2 flex flex-col gap-2">
                   <a
-                    href={`/api/fees/receipt?id=${invoice.id}&format=pdf`}
+                    href={`/api/fees/receipt?invoiceId=${invoice.id}&format=pdf`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-xs hover:bg-emerald-800 transition"
@@ -240,7 +240,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
                   </a>
 
                   <a
-                    href={`/api/fees/receipt?id=${invoice.id}&format=html`}
+                    href={`/api/fees/receipt?invoiceId=${invoice.id}&format=html`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-xs hover:bg-slate-50 transition"
