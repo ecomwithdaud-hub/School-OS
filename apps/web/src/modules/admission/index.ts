@@ -16,8 +16,18 @@ export class AdmissionModule {
   public static async submitApplication(input: SubmitAdmissionInput) {
     await ensureSeeded();
 
-    const existingCount = await prisma.admissionApplication.count();
-    const appNumber = `GVS-${String(147 + existingCount).padStart(4, '0')}`;
+    // Next number comes from the highest existing application number, not
+    // the row count, so deleting an application can never reuse a number
+    // and violate the unique constraint.
+    const existingApps = await prisma.admissionApplication.findMany({
+      select: { applicationNumber: true },
+    });
+    let maxApp = 146;
+    for (const row of existingApps) {
+      const m = row.applicationNumber.match(/GVS-(\d+)$/);
+      if (m) maxApp = Math.max(maxApp, parseInt(m[1], 10));
+    }
+    const appNumber = `GVS-${String(maxApp + 1).padStart(4, '0')}`;
 
     const application = await prisma.admissionApplication.create({
       data: {

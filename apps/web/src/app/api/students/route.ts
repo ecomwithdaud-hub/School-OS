@@ -64,7 +64,19 @@ export async function POST(req: NextRequest) {
     }
 
     const totalCount = await prisma.student.count();
-    const admissionNo = body.admissionNo || `GVS-ADM-${String(totalCount + 1).padStart(3, '0')}`;
+    // Next admission number comes from the highest existing one, not the row
+    // count, so deleting a student can never reuse a number and violate the
+    // unique constraint.
+    const existingNos = await prisma.student.findMany({
+      where: { admissionNo: { startsWith: 'GVS-ADM-' } },
+      select: { admissionNo: true },
+    });
+    let maxAdm = 0;
+    for (const row of existingNos) {
+      const n = Number(row.admissionNo.slice('GVS-ADM-'.length));
+      if (!Number.isNaN(n)) maxAdm = Math.max(maxAdm, n);
+    }
+    const admissionNo = body.admissionNo || `GVS-ADM-${String(maxAdm + 1).padStart(3, '0')}`;
     const generatedRollNo = rollNo || String(100 + totalCount + 1);
 
     const student = await prisma.student.create({

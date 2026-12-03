@@ -20,8 +20,21 @@ export class FeesModule {
 
     const vpa = process.env.UPI_MERCHANT_VPA || 'greenvalleyschool@upi';
     const merchantName = encodeURIComponent(process.env.UPI_MERCHANT_NAME || 'Green Valley School');
-    const count = await prisma.feeInvoice.count();
-    const invoiceNumber = `INV-GVS-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
+    // Next number comes from the highest existing invoice number, not the row
+    // count, so deleting an invoice can never reuse a number and violate the
+    // unique constraint.
+    const year = new Date().getFullYear();
+    const prefix = `INV-GVS-${year}-`;
+    const existing = await prisma.feeInvoice.findMany({
+      where: { invoiceNumber: { startsWith: prefix } },
+      select: { invoiceNumber: true },
+    });
+    let maxNum = 0;
+    for (const row of existing) {
+      const n = Number(row.invoiceNumber.slice(prefix.length));
+      if (!Number.isNaN(n)) maxNum = Math.max(maxNum, n);
+    }
+    const invoiceNumber = `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
     const upiLink = `upi://pay?pa=${vpa}&pn=${merchantName}&am=${input.amount}&cu=INR&tn=${encodeURIComponent(invoiceNumber)}`;
 
     const invoice = await prisma.feeInvoice.create({
@@ -64,8 +77,20 @@ export class FeesModule {
     const existing = await prisma.feeInvoice.findUnique({ where: { id: invoiceId } });
     if (!existing) throw new Error('Invoice not found');
 
-    const paidCount = await prisma.feeInvoice.count({ where: { status: 'Paid' } });
-    const receiptNumber = `RCP-GVS-${String(paidCount + 1).padStart(3, '0')}`;
+    // Next receipt number comes from the highest existing receipt number,
+    // not the count of paid invoices, so receipts stay unique even after a
+    // paid invoice is deleted. The seeded paid invoice already holds
+    // RCP-GVS-003, which the old count-based number would have reused.
+    const withReceipt = await prisma.feeInvoice.findMany({
+      where: { receiptNumber: { not: null } },
+      select: { receiptNumber: true },
+    });
+    let maxReceipt = 0;
+    for (const row of withReceipt) {
+      const m = row.receiptNumber?.match(/RCP-GVS-(\d+)$/);
+      if (m) maxReceipt = Math.max(maxReceipt, parseInt(m[1], 10));
+    }
+    const receiptNumber = `RCP-GVS-${String(maxReceipt + 1).padStart(3, '0')}`;
 
     const invoice = await prisma.feeInvoice.update({
       where: { id: invoiceId },
