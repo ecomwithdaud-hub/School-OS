@@ -1,6 +1,10 @@
 generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+  // Own output folder: apps/api has a different (PostgreSQL) schema, and both
+  // apps resolve the default @prisma/client to the same shared store entry,
+  // so generating one overwrote the other. Each app must generate its own.
+  output        = "../src/generated/prisma"
 }
 
 datasource db {

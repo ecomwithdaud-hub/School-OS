@@ -48,3 +48,6 @@ android/
 ios/
 apps/mobile/android/
 apps/mobile/ios/
+
+# Generated Prisma clients (per-app output, see schema.prisma)
+apps/web/src/generated/
