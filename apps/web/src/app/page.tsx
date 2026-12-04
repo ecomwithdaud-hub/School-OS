@@ -291,25 +291,13 @@ export default function AdminDashboardPage() {
             <CheckCircle2 className="w-4 h-4 text-emerald-300" />
           </Link>
 
-          {/* WhatsApp Direct */}
-          <a
-            href="https://wa.me/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="WhatsApp Communication Desk"
-            className="p-1.5 rounded hover:bg-red-900/40 transition text-emerald-300"
-          >
-            <MessageCircle className="w-4 h-4" />
-          </a>
-
           {/* Notification Bell */}
           <Link
             href="/announcements"
-            title="Notifications (4 Unread)"
+            title="Notifications"
             className="relative p-1.5 rounded hover:bg-red-900/40 transition"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-amber-400 rounded-full border border-red-700 animate-pulse" />
           </Link>
 
           {/* User Profile Avatar */}
