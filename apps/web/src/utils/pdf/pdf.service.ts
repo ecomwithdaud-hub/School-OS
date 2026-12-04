@@ -45,7 +45,6 @@ export class PdfService {
     <div class="header">
       <div class="logo-badge">🏫</div>
       <h1 class="school-name">GREEN VALLEY SCHOOL</h1>
-      <p class="school-sub">Affiliated to CBSE | Sector 14, Green Valley Enclave, New Delhi - 110001<br>Helpline: +91 11 2899 4400 | WhatsApp: +91 98765 43210</p>
       <div class="receipt-title">OFFICIAL FEE RECEIPT</div>
     </div>
 
@@ -161,7 +160,7 @@ export class PdfService {
     <div class="header">
       <div style="font-size: 32px; margin-bottom: 4px;">🎓</div>
       <h1 class="school-name">GREEN VALLEY SCHOOL</h1>
-      <p class="school-sub">Affiliated to CBSE | Sector 14, Green Valley Enclave, New Delhi - 110001<br>Annual Performance & Progress Report Card</p>
+      <p class="school-sub">Annual Performance & Progress Report Card</p>
       <div class="card-title">${result.examName.toUpperCase()}</div>
     </div>
 
