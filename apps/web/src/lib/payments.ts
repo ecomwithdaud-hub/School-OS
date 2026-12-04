@@ -8,12 +8,8 @@
 
 export type PaymentMethod = 'JAZZCASH' | 'EASYPAISA' | 'BANK_TRANSFER' | 'CASH';
 
-// Legacy values still sent by the mobile app (apps/mobile), which has not
-// been updated yet. The web UI never sends these. Remove them when the
-// mobile pay button is updated.
-export type LegacyPaymentMethod = 'UPI' | 'NET_BANKING';
-
-export type AnyPaymentMethod = PaymentMethod | LegacyPaymentMethod;
+// Kept as an alias: older code imports AnyPaymentMethod for stored modes.
+export type AnyPaymentMethod = PaymentMethod;
 
 export interface PaymentOption {
   id: PaymentMethod;
@@ -85,13 +81,11 @@ export function formatPkr(amount: number): string {
   })}`;
 }
 
-export function isPaymentMethod(value: unknown): value is AnyPaymentMethod {
+export function isPaymentMethod(value: unknown): value is PaymentMethod {
   return (
     value === 'JAZZCASH' ||
     value === 'EASYPAISA' ||
     value === 'BANK_TRANSFER' ||
-    value === 'CASH' ||
-    value === 'UPI' ||
-    value === 'NET_BANKING'
+    value === 'CASH'
   );
 }
