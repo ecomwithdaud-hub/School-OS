@@ -24,7 +24,7 @@ export default function PublicAdmissionPage() {
     gender: 'Male',
     classApplying: '5-A',
     parentName: '',
-    parentWhatsapp: '+91 ',
+    parentWhatsapp: '+92 ',
     address: '',
     previousSchool: '',
   });
@@ -124,7 +124,7 @@ export default function PublicAdmissionPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Aarav Sharma"
+                      placeholder="e.g. Ahmed Raza"
                       value={form.studentName}
                       onChange={(e) => setForm({ ...form, studentName: e.target.value })}
                       className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50"
@@ -201,7 +201,7 @@ export default function PublicAdmissionPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Rajesh Sharma"
+                      placeholder="e.g. Muhammad Raza"
                       value={form.parentName}
                       onChange={(e) => setForm({ ...form, parentName: e.target.value })}
                       className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50"
@@ -216,7 +216,7 @@ export default function PublicAdmissionPage() {
                       <input
                         type="text"
                         required
-                        placeholder="+91 9876543210"
+                        placeholder="+92 300 1234567"
                         value={form.parentWhatsapp}
                         onChange={(e) => setForm({ ...form, parentWhatsapp: e.target.value })}
                         className="w-full text-xs px-3.5 py-2.5 pl-8 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50"
@@ -224,7 +224,7 @@ export default function PublicAdmissionPage() {
                       <span className="absolute left-2.5 top-2.5 text-sm">💬</span>
                     </div>
                     <span className="text-[10px] text-slate-500 mt-1 block">
-                      Include country code (e.g. +91 for India). Confirmation will be sent here.
+                      Include country code (e.g. +92 for Pakistan). Confirmation will be sent here.
                     </span>
                   </div>
 
@@ -367,7 +367,7 @@ export default function PublicAdmissionPage() {
                     gender: 'Male',
                     classApplying: '5-A',
                     parentName: '',
-                    parentWhatsapp: '+91 ',
+                    parentWhatsapp: '+92 ',
                     address: '',
                     previousSchool: '',
                   });

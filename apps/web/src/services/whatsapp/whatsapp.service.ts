@@ -38,9 +38,12 @@ export class WhatsAppService {
   // Normalize phone number (removes spaces, ensures country code)
   private normalizePhone(phone: string): string {
     let cleaned = phone.replace(/[^0-9]/g, '');
-    // If 10-digit Indian phone without 91, prepend 91
-    if (cleaned.length === 10) {
-      cleaned = '91' + cleaned;
+    // Pakistani mobile: 10 digits starting with 3 (e.g. 3001234567) gets +92.
+    // 11 digits starting with 0 (e.g. 03001234567) drop the 0 and get +92.
+    if (cleaned.length === 11 && cleaned.startsWith('0')) {
+      cleaned = '92' + cleaned.slice(1);
+    } else if (cleaned.length === 10) {
+      cleaned = '92' + cleaned;
     }
     return cleaned;
   }

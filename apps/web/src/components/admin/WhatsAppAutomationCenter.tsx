@@ -43,9 +43,10 @@ export default function WhatsAppAutomationCenter() {
   // Module 2: Fees state
   const [feeInvoices, setFeeInvoices] = useState<any[]>([]);
   const [feeSummary, setFeeSummary] = useState({ totalCollected: 0, totalPending: 0, totalOverdue: 0, count: 0 });
+  const [feeStudents, setFeeStudents] = useState<any[]>([]);
   const [showNewInvoiceModal, setShowNewInvoiceModal] = useState(false);
   const [newInvoiceData, setNewInvoiceData] = useState({
-    studentId: 'stu-101',
+    studentId: '',
     month: 'December 2026',
     feeType: 'Monthly Tuition Fee',
     amount: 2500,
@@ -75,7 +76,7 @@ export default function WhatsAppAutomationCenter() {
   // WhatsApp Logs
   const [logs, setLogs] = useState<any[]>([]);
   const [whatsappStats, setWhatsappStats] = useState<any>({});
-  const [testPhone, setTestPhone] = useState('+919876543210');
+  const [testPhone, setTestPhone] = useState('+923001234567');
   const [testText, setTestText] = useState('Hello from Green Valley School WhatsApp Automation System!');
 
   // Fetch initial data
@@ -100,6 +101,10 @@ export default function WhatsAppAutomationCenter() {
             count: feeData.stats?.totalInvoicesCount || 0,
           }
         );
+        if (feeData.students?.length) {
+          setFeeStudents(feeData.students);
+          setNewInvoiceData((d) => (d.studentId ? d : { ...d, studentId: feeData.students[0].id }));
+        }
       }
 
       // 3. Attendance
@@ -792,11 +797,11 @@ export default function WhatsAppAutomationCenter() {
                         onChange={(e) => setNewInvoiceData({ ...newInvoiceData, studentId: e.target.value })}
                         className="w-full px-3 py-2 rounded-xl border border-slate-200"
                       >
-                        <option value="stu-101">Aarav Sharma (5-A, Roll 101)</option>
-                        <option value="stu-102">Ananya Patel (5-A, Roll 102)</option>
-                        <option value="stu-103">Vihaan Verma (5-A, Roll 103)</option>
-                        <option value="stu-104">Diya Gupta (5-A, Roll 104)</option>
-                        <option value="stu-105">Kabir Singh (5-A, Roll 105)</option>
+                        {feeStudents.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.studentName} ({s.className}, Roll {s.rollNo})
+                          </option>
+                        ))}
                       </select>
                     </div>
 

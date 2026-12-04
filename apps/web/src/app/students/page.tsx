@@ -34,7 +34,7 @@ export default function StudentsDirectoryPage() {
     gender: 'Male',
     dateOfBirth: '2015-05-10',
     parentName: '',
-    parentWhatsapp: '+91',
+    parentWhatsapp: '+92',
     address: '',
   });
 
@@ -83,7 +83,7 @@ export default function StudentsDirectoryPage() {
         gender: 'Male',
         dateOfBirth: '2015-05-10',
         parentName: '',
-        parentWhatsapp: '+91',
+        parentWhatsapp: '+92',
         address: '',
       });
       await loadStudents();
@@ -301,7 +301,7 @@ export default function StudentsDirectoryPage() {
                     value={form.parentWhatsapp}
                     onChange={(e) => setForm({ ...form, parentWhatsapp: e.target.value })}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300"
-                    placeholder="+919876543210"
+                    placeholder="+92 300 1234567"
                   />
                 </div>
               </div>

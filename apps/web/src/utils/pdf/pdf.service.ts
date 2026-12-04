@@ -222,7 +222,6 @@ export class PdfService {
         <div class="sign-text">Class Teacher</div>
       </div>
       <div class="sign-box">
-        <div style="font-family: 'Brush Script MT', cursive; font-size: 20px; color: #1e3a8a; margin-bottom: 2px;">Dr. K. Sharma</div>
         <div class="sign-line"></div>
         <div class="sign-text">Principal</div>
       </div>
