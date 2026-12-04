@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, data: { ...structure, class: structure.className } }, { status: 201 });
     }
 
-    const { studentId, amount, dueDate, month, feeType, sendImmediateReminder } = body;
+    const { studentId, amount, dueDate, month, feeType, sendImmediateReminder, sendReminderNow } = body;
 
     if (!studentId || !amount || !dueDate || !month || !feeType) {
       return NextResponse.json(
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
       dueDate,
       month,
       feeType,
-      sendReminderNow: Boolean(sendImmediateReminder),
+      sendReminderNow: Boolean(sendImmediateReminder || sendReminderNow),
     });
 
     return NextResponse.json({
