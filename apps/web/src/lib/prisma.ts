@@ -1,4 +1,5 @@
 import { PrismaClient } from '@/generated/prisma';
+import { buildPaymentLink } from '@/lib/payments';
 import fs from 'fs';
 import path from 'path';
 
@@ -186,8 +187,9 @@ async function runSeedIfEmpty(): Promise<void> {
   const vihaan = createdStudents[2];
   const kainat = createdStudents[5];
 
-  const makeUpi = (amount: number, invNo: string) =>
-    `upi://pay?pa=greenvalleyschool@upi&pn=Green%20Valley%20School&am=${amount}&cu=INR&tn=${encodeURIComponent(invNo)}`;
+  // The link stored on a seeded invoice: this portal's pay page, where the
+  // parent picks JazzCash, Easypaisa or bank transfer.
+  const makePaymentLink = (invNo: string) => buildPaymentLink(invNo);
 
   await prisma.feeInvoice.createMany({
     data: [
@@ -204,7 +206,7 @@ async function runSeedIfEmpty(): Promise<void> {
         amount: 2500,
         dueDate: '2026-12-10',
         status: 'Pending',
-        upiLink: makeUpi(2500, 'INV-GVS-2026-001'),
+        paymentLink: makePaymentLink('INV-GVS-2026-001'),
       },
       {
         invoiceNumber: 'INV-GVS-2026-002',
@@ -219,7 +221,7 @@ async function runSeedIfEmpty(): Promise<void> {
         amount: 2500,
         dueDate: '2026-11-10',
         status: 'Overdue',
-        upiLink: makeUpi(2500, 'INV-GVS-2026-002'),
+        paymentLink: makePaymentLink('INV-GVS-2026-002'),
       },
       {
         invoiceNumber: 'INV-GVS-2026-003',
@@ -234,10 +236,10 @@ async function runSeedIfEmpty(): Promise<void> {
         amount: 2500,
         dueDate: '2026-11-10',
         status: 'Paid',
-        upiLink: makeUpi(2500, 'INV-GVS-2026-003'),
+        paymentLink: makePaymentLink('INV-GVS-2026-003'),
         paidAt: '2026-11-08T10:15:00.000Z',
-        paymentMode: 'UPI',
-        transactionRef: 'UPI4829103847',
+        paymentMode: 'JAZZCASH',
+        transactionRef: 'JC4829103847',
         receiptNumber: 'RCP-GVS-003',
       },
       {
@@ -253,7 +255,7 @@ async function runSeedIfEmpty(): Promise<void> {
         amount: 3000,
         dueDate: '2026-11-25',
         status: 'Pending',
-        upiLink: makeUpi(3000, 'TRP-2026-0912'),
+        paymentLink: makePaymentLink('TRP-2026-0912'),
       },
     ],
   });

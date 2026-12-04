@@ -1,4 +1,5 @@
 import { prisma, ensureSeeded } from '@/lib/prisma';
+import { buildPaymentLink, type AnyPaymentMethod } from '@/lib/payments';
 import { whatsappService } from '@/services/whatsapp/whatsapp.service';
 import { pdfService } from '@/utils/pdf/pdf.service';
 
@@ -18,8 +19,6 @@ export class FeesModule {
     const student = await prisma.student.findUnique({ where: { id: input.studentId } });
     if (!student) throw new Error('Student not found');
 
-    const vpa = process.env.UPI_MERCHANT_VPA || 'greenvalleyschool@upi';
-    const merchantName = encodeURIComponent(process.env.UPI_MERCHANT_NAME || 'Green Valley School');
     // Next number comes from the highest existing invoice number, not the row
     // count, so deleting an invoice can never reuse a number and violate the
     // unique constraint.
@@ -35,7 +34,9 @@ export class FeesModule {
       if (!Number.isNaN(n)) maxNum = Math.max(maxNum, n);
     }
     const invoiceNumber = `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
-    const upiLink = `upi://pay?pa=${vpa}&pn=${merchantName}&am=${input.amount}&cu=INR&tn=${encodeURIComponent(invoiceNumber)}`;
+    // The link parents open to pay: this portal's pay page, where they pick
+    // JazzCash, Easypaisa or bank transfer. No wallet deep link is stored.
+    const paymentLink = buildPaymentLink(invoiceNumber);
 
     const invoice = await prisma.feeInvoice.create({
       data: {
@@ -51,7 +52,7 @@ export class FeesModule {
         amount: Number(input.amount),
         dueDate: input.dueDate,
         status: 'Pending',
-        upiLink,
+        paymentLink,
       },
     });
 
@@ -63,7 +64,7 @@ export class FeesModule {
         student.className,
         Number(input.amount),
         input.dueDate,
-        upiLink,
+        paymentLink,
         student.parentWhatsapp
       );
     }
@@ -71,7 +72,7 @@ export class FeesModule {
     return { invoice: { ...invoice, class: invoice.className }, whatsappRes };
   }
 
-  public static async markPaid(invoiceId: string, paymentMode: 'UPI' | 'CASH' = 'UPI', transactionRef?: string) {
+  public static async markPaid(invoiceId: string, paymentMode: AnyPaymentMethod = 'CASH', transactionRef?: string) {
     await ensureSeeded();
 
     const existing = await prisma.feeInvoice.findUnique({ where: { id: invoiceId } });
@@ -98,7 +99,9 @@ export class FeesModule {
         status: 'Paid',
         paidAt: new Date().toISOString(),
         paymentMode,
-        transactionRef: transactionRef || `UPI/${Date.now()}`,
+        // No reference is invented: when the parent or office gives none,
+        // the column stays empty and the receipt says "Not provided".
+        transactionRef: transactionRef || undefined,
         receiptNumber,
       },
     });
@@ -108,7 +111,7 @@ export class FeesModule {
       class: invoice.className,
       status: invoice.status as 'Pending' | 'Paid' | 'Overdue',
       paidAt: invoice.paidAt ?? undefined,
-      paymentMode: (invoice.paymentMode as 'UPI' | 'CASH' | 'NET_BANKING') ?? 'UPI',
+      paymentMode: (invoice.paymentMode as AnyPaymentMethod) ?? 'CASH',
       transactionRef: invoice.transactionRef ?? undefined,
       receiptNumber: invoice.receiptNumber ?? undefined,
       createdAt: invoice.createdAt.toISOString(),

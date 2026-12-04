@@ -54,9 +54,9 @@ export interface FeeInvoice {
   amount: number;
   dueDate: string;
   status: 'Pending' | 'Paid' | 'Overdue';
-  upiLink: string;
+  paymentLink: string;
   paidAt?: string;
-  paymentMode?: 'UPI' | 'CASH' | 'NET_BANKING';
+  paymentMode?: 'JAZZCASH' | 'EASYPAISA' | 'BANK_TRANSFER' | 'CASH' | 'UPI' | 'NET_BANKING';
   transactionRef?: string;
   receiptNumber?: string;
   remindersSent?: {
@@ -227,7 +227,7 @@ function getInitialSeedData(): SchoolDatabaseSchema {
     },
   ];
 
-  const upiLink = 'upi://pay?pa=greenvalleyschool@upi&pn=Green%20Valley%20School&am=2500&cu=INR';
+  const paymentLink = '/pay/INV-2026-DEC-001';
 
   const feeInvoices: FeeInvoice[] = [
     {
@@ -244,7 +244,7 @@ function getInitialSeedData(): SchoolDatabaseSchema {
       amount: 2500,
       dueDate: '2026-12-10',
       status: 'Pending',
-      upiLink,
+      paymentLink,
       createdAt: now,
     },
     {
@@ -262,10 +262,10 @@ function getInitialSeedData(): SchoolDatabaseSchema {
       dueDate: '2026-12-10',
       status: 'Paid',
       paidAt: '2026-11-28T10:15:00Z',
-      paymentMode: 'UPI',
-      transactionRef: 'UPI/983948271039',
+      paymentMode: 'JAZZCASH',
+      transactionRef: 'JC/983948271039',
       receiptNumber: 'REC-2026-0042',
-      upiLink,
+      paymentLink,
       createdAt: now,
     },
   ];

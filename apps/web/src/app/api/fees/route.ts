@@ -139,7 +139,7 @@ export async function PATCH(req: NextRequest) {
         invoice.className,
         invoice.amount,
         invoice.dueDate,
-        invoice.upiLink,
+        invoice.paymentLink,
         invoice.parentWhatsapp
       );
       return NextResponse.json({ success: true, whatsappStatus: res.status, messageId: res.messageId });

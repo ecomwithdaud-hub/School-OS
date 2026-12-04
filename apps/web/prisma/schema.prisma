@@ -77,7 +77,7 @@ model FeeInvoice {
   amount          Float
   dueDate         String
   status          String   @default("Pending") // Pending | Paid | Overdue
-  upiLink         String
+  paymentLink     String
   paidAt          String?
   paymentMode     String?
   transactionRef  String?
