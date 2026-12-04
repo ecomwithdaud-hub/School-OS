@@ -155,13 +155,13 @@ export default function AdminDashboardPage() {
   };
 
   const fmt = (n: number | undefined) =>
-    `Rs.${(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    `Rs.${(n ?? 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const sidebarItems = [
     { name: 'WhatsApp Automation', icon: MessageCircle, href: '/' },
     { name: 'Online Admissions', icon: Briefcase, href: '/admission' },
     { name: 'Student Results Portal', icon: Award, href: '/results' },
-    { name: 'UPI Fee Portal', icon: CreditCard, href: '/pay/INV-GVS-2026-001' },
+    { name: 'Pay School Fee', icon: CreditCard, href: '/pay/INV-GVS-2026-001' },
     { name: 'Front Office', icon: Briefcase, href: '/admissions' },
     { name: 'Student', icon: Users, href: '/students' },
     { name: 'Fees Collection', icon: CreditCard, href: '/finance' },
@@ -466,7 +466,7 @@ export default function AdminDashboardPage() {
                 target="_blank"
                 className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-indigo-600" /> UPI Pay Demo
+                <ExternalLink className="w-3.5 h-3.5 text-indigo-600" /> Pay Fee Demo
               </Link>
             </div>
           </div>

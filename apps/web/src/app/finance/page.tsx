@@ -72,7 +72,7 @@ export default function FinanceDashboardPage() {
     const res = await fetch('/api/fees', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invoiceId, action: 'MARK_PAID', paymentMode: 'UPI' }),
+      body: JSON.stringify({ invoiceId, action: 'MARK_PAID', paymentMode: 'CASH' }),
     });
     const data = await res.json();
     if (data.success) {
@@ -106,7 +106,7 @@ export default function FinanceDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">Fees &amp; Finance</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-900 mt-1">
-              Fees Management, UPI Collection &amp; Ledger
+              Fees Management, Payments &amp; Ledger
             </h1>
           </div>
 
@@ -214,7 +214,7 @@ export default function FinanceDashboardPage() {
                               target="_blank"
                               className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 font-bold text-[11px]"
                             >
-                              UPI Link
+                              Pay Page
                             </Link>
                           </>
                         ) : (

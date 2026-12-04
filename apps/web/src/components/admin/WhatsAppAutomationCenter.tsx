@@ -200,7 +200,7 @@ export default function WhatsAppAutomationCenter() {
       const res = await fetch('/api/fees', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'MARK_PAID', invoiceId, paymentMode: 'UPI' }),
+        body: JSON.stringify({ action: 'MARK_PAID', invoiceId, paymentMode: 'CASH' }),
       });
       const data = await res.json();
       if (data.success) {
@@ -452,7 +452,7 @@ export default function WhatsAppAutomationCenter() {
           }`}
         >
           <CreditCard className="w-4 h-4 text-emerald-600" />
-          Module 2: Fees & UPI ({feeInvoices.length})
+          Module 2: Fees & Payments ({feeInvoices.length})
         </button>
 
         <button
@@ -645,7 +645,7 @@ export default function WhatsAppAutomationCenter() {
         )}
 
         {/* ─────────────────────────────────────────────────────────────
-            MODULE 2: FEES & UPI
+            MODULE 2: FEES & PAYMENTS
         ─────────────────────────────────────────────────────────────── */}
         {activeTab === 'fees' && (
           <div className="space-y-5">
@@ -653,24 +653,24 @@ export default function WhatsAppAutomationCenter() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-4 rounded-xl bg-purple-50 border border-purple-200">
                 <span className="text-[11px] font-bold text-purple-700 uppercase">Total Collected</span>
-                <p className="text-xl font-black text-purple-900 mt-0.5">₹{feeSummary.totalCollected.toLocaleString()}</p>
+                <p className="text-xl font-black text-purple-900 mt-0.5">Rs. {feeSummary.totalCollected.toLocaleString()}</p>
               </div>
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
                 <span className="text-[11px] font-bold text-amber-700 uppercase">Pending Invoices</span>
-                <p className="text-xl font-black text-amber-900 mt-0.5">₹{feeSummary.totalPending.toLocaleString()}</p>
+                <p className="text-xl font-black text-amber-900 mt-0.5">Rs. {feeSummary.totalPending.toLocaleString()}</p>
               </div>
               <div className="p-4 rounded-xl bg-red-50 border border-red-200">
                 <span className="text-[11px] font-bold text-red-700 uppercase">Overdue Amount</span>
-                <p className="text-xl font-black text-red-900 mt-0.5">₹{feeSummary.totalOverdue.toLocaleString()}</p>
+                <p className="text-xl font-black text-red-900 mt-0.5">Rs. {feeSummary.totalOverdue.toLocaleString()}</p>
               </div>
             </div>
 
             {/* Invoices Table Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
               <div>
-                <h4 className="font-extrabold text-base text-slate-800">Fee Invoices & UPI Pay Links</h4>
+                <h4 className="font-extrabold text-base text-slate-800">Fee Invoices & Pay Links</h4>
                 <p className="text-xs text-slate-500">
-                  Auto sends WhatsApp reminders with UPI deep link (<span className="font-mono text-emerald-700">upi://pay?pa=...</span>).
+                  Auto sends WhatsApp reminders with a link to the fee pay page (JazzCash, Easypaisa, bank transfer).
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -711,7 +711,7 @@ export default function WhatsAppAutomationCenter() {
                         {inv.month}
                         <span className="block text-[10px] text-slate-400">{inv.feeType}</span>
                       </td>
-                      <td className="py-3 px-3 font-black text-slate-900">₹{inv.amount}</td>
+                      <td className="py-3 px-3 font-black text-slate-900">Rs. {inv.amount}</td>
                       <td className="py-3 px-3 text-slate-600">{inv.dueDate}</td>
                       <td className="py-3 px-3">
                         <span
@@ -733,7 +733,7 @@ export default function WhatsAppAutomationCenter() {
                               <button
                                 onClick={() => handleSendReminder(inv.id)}
                                 className="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] flex items-center gap-1 transition"
-                                title="Send WhatsApp reminder with UPI Link"
+                                title="Send WhatsApp reminder with Pay Link"
                               >
                                 <MessageSquare className="w-3 h-3 text-emerald-600" /> WhatsApp Reminder
                               </button>
@@ -823,7 +823,7 @@ export default function WhatsAppAutomationCenter() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-semibold text-slate-600 mb-1">Amount (₹)</label>
+                        <label className="block font-semibold text-slate-600 mb-1">Amount (Rs.)</label>
                         <input
                           type="number"
                           value={newInvoiceData.amount}
@@ -851,7 +851,7 @@ export default function WhatsAppAutomationCenter() {
                         className="rounded text-emerald-600"
                       />
                       <label htmlFor="sendReminder" className="text-slate-700 font-medium">
-                        Immediately send WhatsApp reminder with UPI Link
+                        Immediately send WhatsApp reminder with Pay Link
                       </label>
                     </div>
 
