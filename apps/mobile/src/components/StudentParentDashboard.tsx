@@ -43,6 +43,9 @@ export function StudentParentDashboard({
   const [syncing, setSyncing] = useState(false);
   const [feePaid, setFeePaid] = useState(false);
 
+  // Selected fee payment method: JazzCash, Easypaisa or bank transfer
+  const [payMethod, setPayMethod] = useState<'JAZZCASH' | 'EASYPAISA' | 'BANK_TRANSFER'>('JAZZCASH');
+
   const syncPortal = useCallback(async () => {
     setSyncing(true);
     try {
@@ -459,7 +462,7 @@ export function StudentParentDashboard({
                       <Text style={styles.paymentStatusLabel}>Status:</Text>
                       <View style={[styles.statusBadge, feePaid ? styles.paidBadge : styles.unpaidBadge]}>
                         <Text style={[styles.statusBadgeText, feePaid ? styles.paidText : styles.unpaidText]}>
-                          {feePaid ? '● PAID (Kuickpay Synced)' : '● DUE'}
+                          {feePaid ? '● PAID' : '● DUE'}
                         </Text>
                       </View>
                     </View>
@@ -468,12 +471,29 @@ export function StudentParentDashboard({
                   <TouchableOpacity
                     style={styles.actionBtnPrimary}
                     onPress={async () => {
-                      await NotificationService.sendFeeReceived('Kainat Fatima', '3,000.00');
+                      await NotificationService.sendFeeReceived(
+                        student?.studentName || 'Student',
+                        activeInvoice ? Number(activeInvoice.amount).toFixed(2) : '0.00'
+                      );
                       Alert.alert('Fee Received Notice! 💵', 'Receipt notice sent to Android system tray!');
                     }}
                   >
                     <Text style={styles.actionBtnPrimaryText}>🔔 Test Push Fee Received Alert</Text>
                   </TouchableOpacity>
+
+                  <View style={styles.payMethodRow}>
+                    {(['JAZZCASH', 'EASYPAISA', 'BANK_TRANSFER'] as const).map((m) => (
+                      <TouchableOpacity
+                        key={m}
+                        style={[styles.payMethodBtn, payMethod === m && styles.payMethodBtnActive]}
+                        onPress={() => setPayMethod(m)}
+                      >
+                        <Text style={[styles.payMethodBtnText, payMethod === m && styles.payMethodBtnTextActive]}>
+                          {m === 'JAZZCASH' ? 'JazzCash' : m === 'EASYPAISA' ? 'Easypaisa' : 'Bank Transfer'}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
 
                   <TouchableOpacity
                     style={[styles.actionBtnPrimary, { backgroundColor: '#10b981', marginTop: 10 }]}
@@ -483,7 +503,7 @@ export function StudentParentDashboard({
                           const res = await fetch(`${API_BASE}/api/fees/pay`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ invoiceId: activeInvoice.id, paymentMode: 'UPI' }),
+                            body: JSON.stringify({ invoiceId: activeInvoice.id, paymentMode: payMethod }),
                           });
                           const data = await res.json();
                           if (data.success) {
@@ -500,7 +520,9 @@ export function StudentParentDashboard({
                       Alert.alert('Payment Status', feePaid ? 'Marked as DUE' : 'Marked as PAID');
                     }}
                   >
-                    <Text style={styles.actionBtnPrimaryText}>💳 Pay Online (UPI / 1Link)</Text>
+                    <Text style={styles.actionBtnPrimaryText}>
+                      💳 Pay with {payMethod === 'JAZZCASH' ? 'JazzCash' : payMethod === 'EASYPAISA' ? 'Easypaisa' : 'Bank Transfer'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -1234,6 +1256,32 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 6,
+  },
+  payMethodRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+  },
+  payMethodBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    backgroundColor: '#f8fafc',
+    alignItems: 'center',
+  },
+  payMethodBtnActive: {
+    borderColor: '#10b981',
+    backgroundColor: '#ecfdf5',
+  },
+  payMethodBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  payMethodBtnTextActive: {
+    color: '#047857',
   },
   actionBtnPrimaryText: {
     color: '#ffffff',
