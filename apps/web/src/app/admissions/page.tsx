@@ -1,26 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
 interface ApplicationItem {
   id: string;
-  applicationNumber: string; // e.g. APP-2026-0042
-  campus: 'BOYS' | 'GIRLS';
+  applicationNumber: string; // e.g. GVS-0147
+  campus?: 'BOYS' | 'GIRLS';
   academicSessionYear: string;
   targetGrade: string;
   studentName: string;
   studentNameUrdu?: string;
   dateOfBirth: string;
   gender: 'MALE' | 'FEMALE';
-  bFormNumber: string;
+  bFormNumber?: string;
   fatherName: string;
-  fatherCnic: string;
+  fatherCnic?: string;
   fatherOccupation?: string;
   guardianPhone: string;
   homeAddress: string;
+  previousSchool?: string;
   cantonmentWard?: string;
-  quotaCategory: 'OPEN_MERIT' | 'CANTONMENT_RESIDENT' | 'ARMED_FORCES' | 'STAFF_CHILD' | 'SIBLING_CONCESSION';
+  quotaCategory?: 'OPEN_MERIT' | 'CANTONMENT_RESIDENT' | 'ARMED_FORCES' | 'STAFF_CHILD' | 'SIBLING_CONCESSION';
   siblingStudentId?: string;
   siblingName?: string;
   status: 'APPLIED' | 'DOCS_VERIFIED' | 'TEST_SCHEDULED' | 'TEST_COMPLETED' | 'MERIT_LISTED' | 'OFFERED' | 'ENROLLED' | 'REJECTED';
@@ -55,20 +56,14 @@ export default function AdmissionsPage() {
 
   // Form States
   const [newAppForm, setNewAppForm] = useState({
-    campus: 'BOYS',
     targetGrade: 'Grade 9 (Science)',
     studentName: '',
-    studentNameUrdu: '',
-    dateOfBirth: '2011-04-15',
+    dateOfBirth: '',
     gender: 'MALE',
-    bFormNumber: '00000-0000000-2',
     fatherName: '',
-    fatherCnic: '00000-0000000-1',
-    fatherOccupation: 'Civil Engineer, MES Cantt',
-    guardianPhone: '+923001234567',
-    homeAddress: 'House 42, Street 7, RA Bazar, Lahore Cantt',
-    cantonmentWard: 'Ward 3 (Saddar)',
-    quotaCategory: 'CANTONMENT_RESIDENT',
+    guardianPhone: '+92 ',
+    homeAddress: '',
+    previousSchool: '',
   });
 
   const [scheduleForm, setScheduleForm] = useState({
@@ -84,150 +79,48 @@ export default function AdmissionsPage() {
     interviewRemarks: 'Strong mental arithmetic, fluent comprehension, and confident demeanor.',
   });
 
-  // State: Applications
-  const [applications, setApplications] = useState<ApplicationItem[]>([
-    {
-      id: 'app-1',
-      applicationNumber: 'APP-2026-0001',
-      campus: 'BOYS',
-      academicSessionYear: '2026-2027',
-      targetGrade: 'Grade 9 (Science)',
-      studentName: 'Ali Ahmed',
-      studentNameUrdu: 'علی احمد',
-      dateOfBirth: '2011-05-10',
-      gender: 'MALE',
-      bFormNumber: '00000-1122334-1',
-      fatherName: 'Ahmed Bilal',
-      fatherCnic: '00000-1234567-9',
-      fatherOccupation: 'Executive Engineer, Cantonment Board',
-      guardianPhone: '+923009988776',
-      homeAddress: 'Askari 10, Sector C, Lahore Cantt',
-      cantonmentWard: 'Ward 5 (Askari)',
-      quotaCategory: 'CANTONMENT_RESIDENT',
-      status: 'OFFERED',
-      testRollNumber: 'ROLL-G9-0001',
-      testDate: '2026-11-15',
-      testRoom: 'Hall A',
-      testMarksUrdu: 24,
-      testMarksEnglish: 24,
-      testMarksMath: 25,
-      testMarksScience: 23,
-      totalScore: 96,
-      percentageScore: 96,
-      meritRank: 1,
-    },
-    {
-      id: 'app-2',
-      applicationNumber: 'APP-2026-0002',
-      campus: 'BOYS',
-      academicSessionYear: '2026-2027',
-      targetGrade: 'Grade 9 (Science)',
-      studentName: 'Hamza Farooq',
-      studentNameUrdu: 'حمزہ فاروق',
-      dateOfBirth: '2011-03-12',
-      gender: 'MALE',
-      bFormNumber: '00000-4455667-1',
-      fatherName: 'Farooq Azam',
-      fatherCnic: '00000-7654321-3',
-      fatherOccupation: 'Senior Auditor, Military Accounts',
-      guardianPhone: '+923214455667',
-      homeAddress: 'Street 14, Saddar Bazar, Lahore Cantt',
-      cantonmentWard: 'Ward 2 (Saddar)',
-      quotaCategory: 'ARMED_FORCES',
-      status: 'MERIT_LISTED',
-      testRollNumber: 'ROLL-G9-0002',
-      testDate: '2026-11-15',
-      testRoom: 'Hall A',
-      testMarksUrdu: 21,
-      testMarksEnglish: 22,
-      testMarksMath: 23,
-      testMarksScience: 22,
-      totalScore: 88,
-      percentageScore: 88,
-      meritRank: 2,
-    },
-    {
-      id: 'app-3',
-      applicationNumber: 'APP-2026-0003',
-      campus: 'BOYS',
-      academicSessionYear: '2026-2027',
-      targetGrade: 'Grade 9 (Science)',
-      studentName: 'Zain Ali',
-      studentNameUrdu: 'زین علی',
-      dateOfBirth: '2011-07-22',
-      gender: 'MALE',
-      bFormNumber: '00000-9988776-1',
-      fatherName: 'Tariq Mehmood',
-      fatherCnic: '00000-8899001-1',
-      fatherOccupation: 'Businessman, Cavalry Ground',
-      guardianPhone: '+923331234567',
-      homeAddress: 'Cavalry Ground, Commercial Zone, Lahore',
-      cantonmentWard: 'Ward 8 (Cavalry)',
-      quotaCategory: 'OPEN_MERIT',
-      status: 'TEST_SCHEDULED',
-      testRollNumber: 'ROLL-G9-0003',
-      testDate: '2026-12-05',
-      testRoom: 'Hall B',
-    },
-    {
-      id: 'app-4',
-      applicationNumber: 'APP-2026-0004',
-      campus: 'GIRLS',
-      academicSessionYear: '2026-2027',
-      targetGrade: 'Grade 9 (Science)',
-      studentName: 'Aiman Fatima',
-      studentNameUrdu: 'ایمن فاطمہ',
-      dateOfBirth: '2011-09-14',
-      gender: 'FEMALE',
-      bFormNumber: '00000-6677889-2',
-      fatherName: 'Dr. Sajid Malik',
-      fatherCnic: '00000-3344556-5',
-      fatherOccupation: 'Professor, CMH Medical College',
-      guardianPhone: '+923015566778',
-      homeAddress: 'Sarwar Road, Officers Colony, Lahore Cantt',
-      cantonmentWard: 'Ward 1 (Sarwar Road)',
-      quotaCategory: 'STAFF_CHILD',
-      status: 'OFFERED',
-      testRollNumber: 'ROLL-G9G-0001',
-      testDate: '2026-11-15',
-      testRoom: 'Girls Wing Hall',
-      testMarksUrdu: 23,
-      testMarksEnglish: 25,
-      testMarksMath: 24,
-      testMarksScience: 24,
-      totalScore: 96,
-      percentageScore: 96,
-      meritRank: 1,
-    },
-    {
-      id: 'app-5',
-      applicationNumber: 'APP-2026-0005',
-      campus: 'BOYS',
-      academicSessionYear: '2026-2027',
-      targetGrade: 'Grade 6',
-      studentName: 'Bilal Tariq',
-      studentNameUrdu: 'بلال طارق',
-      dateOfBirth: '2014-08-10',
-      gender: 'MALE',
-      bFormNumber: '00000-5544332-1',
-      fatherName: 'Tariq Mehmood',
-      fatherCnic: '00000-8899001-1',
-      fatherOccupation: 'Businessman, Cavalry Ground',
-      guardianPhone: '+923331234567',
-      homeAddress: 'Cavalry Ground, Commercial Zone, Lahore',
-      cantonmentWard: 'Ward 8',
-      quotaCategory: 'SIBLING_CONCESSION',
-      siblingStudentId: 'st-zain-1',
-      siblingName: 'Zain Ali (Older Brother)',
-      status: 'ENROLLED',
-      testRollNumber: 'ROLL-G6-0001',
-      totalScore: 82,
-      percentageScore: 82,
-      meritRank: 4,
-      enrolledAdmissionNo: 'DEMO-BC-2026-0098',
-      challanNumber: 'CHL-2026-00441',
-    },
-  ]);
+  // State: Applications, loaded live from GET /api/admission
+  const [applications, setApplications] = useState<ApplicationItem[]>([]);
+  const [loadingApps, setLoadingApps] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadApplications = useCallback(async () => {
+    setLoadingApps(true);
+    setLoadError(null);
+    try {
+      const res = await fetch('/api/admission', { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.success) {
+        setLoadError(data.error || 'Failed to load applications');
+        return;
+      }
+      const mapped: ApplicationItem[] = (data.data || []).map((a: any) => ({
+        id: a.id,
+        applicationNumber: a.applicationNumber,
+        campus: undefined,
+        academicSessionYear: '2026-2027',
+        targetGrade: a.classApplying,
+        studentName: a.studentName,
+        dateOfBirth: a.dateOfBirth,
+        gender: a.gender === 'Female' ? 'FEMALE' : 'MALE',
+        fatherName: a.parentName,
+        guardianPhone: a.parentWhatsapp,
+        homeAddress: a.address,
+        previousSchool: a.previousSchool || undefined,
+        status:
+          a.status === 'Approved' ? 'ENROLLED' : a.status === 'Rejected' ? 'REJECTED' : 'APPLIED',
+      }));
+      setApplications(mapped);
+    } catch (e: any) {
+      setLoadError(e?.message || 'Failed to load applications');
+    } finally {
+      setLoadingApps(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadApplications();
+  }, [loadApplications]);
 
   // Success Notification Banner
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
@@ -243,8 +136,8 @@ export default function AdmissionsPage() {
         a.studentName.toLowerCase().includes(q) ||
         a.applicationNumber.toLowerCase().includes(q) ||
         a.fatherName.toLowerCase().includes(q) ||
-        a.bFormNumber.toLowerCase().includes(q) ||
-        a.fatherCnic.toLowerCase().includes(q);
+        (a.bFormNumber || '').toLowerCase().includes(q) ||
+        (a.fatherCnic || '').toLowerCase().includes(q);
       if (!match) return false;
     }
     return true;
@@ -258,44 +151,38 @@ export default function AdmissionsPage() {
   const realizedRevenuePKR = enrolledCount * 31500; // Rs. 31,500 per enrolled student
 
   // Handlers
-  const handleCreateApplication = (e: React.FormEvent) => {
+  const handleCreateApplication = async (e: React.FormEvent) => {
     e.preventDefault();
-    const count = applications.length;
-    const appNum = `APP-2026-${String(count + 1).padStart(4, '0')}`;
-
-    // Sibling detection check
-    const existing = applications.find((a) => a.fatherCnic === newAppForm.fatherCnic);
-    const quota = existing ? 'SIBLING_CONCESSION' : newAppForm.quotaCategory;
-
-    const created: ApplicationItem = {
-      id: `app-${Date.now()}`,
-      applicationNumber: appNum,
-      campus: newAppForm.campus as any,
-      academicSessionYear: '2026-2027',
-      targetGrade: newAppForm.targetGrade,
-      studentName: newAppForm.studentName,
-      studentNameUrdu: newAppForm.studentNameUrdu || undefined,
-      dateOfBirth: newAppForm.dateOfBirth,
-      gender: newAppForm.gender as any,
-      bFormNumber: newAppForm.bFormNumber,
-      fatherName: newAppForm.fatherName,
-      fatherCnic: newAppForm.fatherCnic,
-      fatherOccupation: newAppForm.fatherOccupation,
-      guardianPhone: newAppForm.guardianPhone,
-      homeAddress: newAppForm.homeAddress,
-      cantonmentWard: newAppForm.cantonmentWard,
-      quotaCategory: quota as any,
-      siblingName: existing ? `${existing.studentName} (Sibling)` : undefined,
-      status: 'APPLIED',
-    };
-
-    setApplications([created, ...applications]);
-    setShowNewAppModal(false);
-    setNotificationMsg(
-      lang === 'en'
-        ? `Application Registered Successfully!\nApplication Number: ${appNum}\nStudent: ${newAppForm.studentName}\nQuota: ${quota}`
-        : `درخواست کامیابی سے جمع ہو گئی!\nدرخواست نمبر: ${appNum}\nطالب علم: ${newAppForm.studentName}`
-    );
+    try {
+      const res = await fetch('/api/admission', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentName: newAppForm.studentName,
+          dateOfBirth: newAppForm.dateOfBirth,
+          gender: newAppForm.gender === 'FEMALE' ? 'Female' : 'Male',
+          classApplying: newAppForm.targetGrade,
+          parentName: newAppForm.fatherName,
+          parentWhatsapp: newAppForm.guardianPhone,
+          address: newAppForm.homeAddress,
+          previousSchool: newAppForm.previousSchool || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setNotificationMsg(`Could not submit the application: ${data.error || 'unknown error'}`);
+        return;
+      }
+      setShowNewAppModal(false);
+      setNotificationMsg(
+        lang === 'en'
+          ? `Application Registered Successfully!\nApplication Number: ${data.data.applicationNumber}\nStudent: ${newAppForm.studentName}`
+          : `درخواست کامیابی سے جمع ہو گئی!\nدرخواست نمبر: ${data.data.applicationNumber}\nطالب علم: ${newAppForm.studentName}`
+      );
+      await loadApplications();
+    } catch (err: any) {
+      setNotificationMsg(`Could not submit the application: ${err?.message || 'network error'}`);
+    }
   };
 
   const handleScheduleTest = (e: React.FormEvent) => {
@@ -375,30 +262,29 @@ export default function AdmissionsPage() {
     );
   };
 
-  const handleEnrollCandidate = (app: ApplicationItem) => {
-    const campusPrefix = app.campus === 'GIRLS' ? 'GC' : 'BC';
-    const seq = String(enrolledCount + 105).padStart(4, '0');
-    const admissionNo = `DEMO-${campusPrefix}-2026-${seq}`;
-    const chlNumber = `CHL-2026-${String(enrolledCount + 442).padStart(5, '0')}`;
-
-    setApplications(
-      applications.map((a) =>
-        a.id === app.id
-          ? {
-              ...a,
-              status: 'ENROLLED',
-              enrolledAdmissionNo: admissionNo,
-              challanNumber: chlNumber,
-            }
-          : a
-      )
-    );
-
-    alert(
-      lang === 'en'
-        ? `Student Enrolled Successfully!\n• Admission ID: ${admissionNo}\n• 3-Part Challan: ${chlNumber}\n• Total Payable: Rs. 31,500\n\nGeneral Ledger Journal Entry Posted:\n- Debit 1010-CASH: Rs. 31,500\n- Credit 4020-ADMISSION-REV: Rs. 15,000\n- Credit 2030-SECURITY-DEPOSIT: Rs. 10,000 (Refundable)\n- Credit 4010-TUITION-REV: Rs. 6,500\n\nInvariant: Debits == Credits`
-        : `طالب علم کا داخلہ مکمل ہو گیا!\nداخلہ نمبر: ${admissionNo}\nچالان نمبر: ${chlNumber}`
-    );
+  const handleEnrollCandidate = async (app: ApplicationItem) => {
+    try {
+      const res = await fetch('/api/admission', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: app.id, status: 'Approved' }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(`Could not enroll: ${data.error || 'unknown error'}`);
+        return;
+      }
+      const admissionNo = data.enrolledStudent?.admissionNo || app.applicationNumber;
+      const rollNo = data.enrolledStudent?.rollNo || '';
+      alert(
+        lang === 'en'
+          ? `Student Enrolled Successfully!\n• Admission ID: ${admissionNo}\n• Roll Number: ${rollNo}\n• Admission confirmed by WhatsApp to the parent.`
+          : `طالب علم کا داخلہ مکمل ہو گیا!\nداخلہ نمبر: ${admissionNo}\nرول نمبر: ${rollNo}`
+      );
+      await loadApplications();
+    } catch (err: any) {
+      alert(`Could not enroll: ${err?.message || 'network error'}`);
+    }
   };
 
   return (
@@ -626,6 +512,25 @@ export default function AdmissionsPage() {
               </div>
             </div>
 
+            {loadingApps && (
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl text-sm text-slate-300 text-center">
+                Loading applications...
+              </div>
+            )}
+            {loadError && (
+              <div className="bg-red-950/60 border border-red-800 p-4 rounded-xl text-sm text-red-200 flex items-center justify-between">
+                <span>Could not load applications: {loadError}</span>
+                <button onClick={loadApplications} className="px-3 py-1 bg-red-800 hover:bg-red-700 rounded-lg text-xs font-semibold">
+                  Retry
+                </button>
+              </div>
+            )}
+            {!loadingApps && !loadError && applications.length === 0 && (
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl text-sm text-slate-400 text-center">
+                No applications yet. New applications from the public admission form will appear here.
+              </div>
+            )}
+
             {/* Applications Table */}
             <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow">
               <div className="overflow-x-auto">
@@ -646,7 +551,7 @@ export default function AdmissionsPage() {
                         <td className="px-4 py-3 font-mono font-semibold text-blue-400">
                           {app.applicationNumber}
                           <div className="text-xs font-sans text-slate-500">
-                            {app.campus === 'BOYS' ? 'Boys Campus' : 'Girls Campus'}
+                            {app.campus === 'BOYS' ? 'Boys Campus' : app.campus === 'GIRLS' ? 'Girls Campus' : 'Campus not assigned'}
                           </div>
                         </td>
                         <td className="px-4 py-3">
@@ -658,8 +563,8 @@ export default function AdmissionsPage() {
                         </td>
                         <td className="px-4 py-3 text-xs">
                           <div className="text-slate-300 font-medium">{app.fatherName}</div>
-                          <div className="text-slate-400 font-mono">B-Form: {app.bFormNumber}</div>
-                          <div className="text-slate-500">CNIC: {app.fatherCnic}</div>
+                          <div className="text-slate-400 font-mono">B-Form: {app.bFormNumber || 'Not provided'}</div>
+                          <div className="text-slate-500">CNIC: {app.fatherCnic || 'Not provided'}</div>
                         </td>
                         <td className="px-4 py-3">
                           <span
@@ -673,7 +578,7 @@ export default function AdmissionsPage() {
                                 : 'bg-slate-800 text-slate-300'
                             }`}
                           >
-                            {app.quotaCategory.replace('_', ' ')}
+                            {app.quotaCategory ? app.quotaCategory.replace('_', ' ') : 'Not assigned'}
                           </span>
                           {app.siblingName && (
                             <div className="text-[11px] text-purple-300 mt-1">🔗 {app.siblingName}</div>
@@ -780,7 +685,7 @@ export default function AdmissionsPage() {
 
                     <div>
                       <div className="text-sm font-bold text-white">{a.studentName}</div>
-                      <div className="text-xs text-slate-400">{a.targetGrade} • {a.campus} Campus</div>
+                      <div className="text-xs text-slate-400">{a.targetGrade}{a.campus ? ` • ${a.campus} Campus` : ''}</div>
                       <div className="text-xs text-slate-500 mt-1">Room: {a.testRoom || 'Auditorium Hall A'}</div>
                     </div>
 
@@ -980,7 +885,7 @@ export default function AdmissionsPage() {
                           </div>
                           <div className="text-base font-bold text-white mt-1">{a.studentName}</div>
                           <div className="text-xs text-slate-400">
-                            {a.targetGrade} • Father: {a.fatherName} • CNIC: {a.fatherCnic}
+                            {a.targetGrade} • Father: {a.fatherName}{a.fatherCnic ? ` • CNIC: ${a.fatherCnic}` : ''}
                           </div>
                         </div>
 
@@ -1012,63 +917,36 @@ export default function AdmissionsPage() {
             </div>
 
             <form onSubmit={handleCreateApplication} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Campus</label>
-                  <select
-                    value={newAppForm.campus}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, campus: e.target.value as any })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  >
-                    <option value="BOYS">Boys Campus</option>
-                    <option value="GIRLS">Girls Campus</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Target Grade</label>
+                <select
+                  value={newAppForm.targetGrade}
+                  onChange={(e) => setNewAppForm({ ...newAppForm, targetGrade: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
+                >
+                  <option value="Playgroup">Playgroup</option>
+                  <option value="Nursery">Nursery</option>
+                  <option value="Prep">Prep</option>
+                  <option value="Grade 1">Grade 1</option>
+                  <option value="Grade 6">Grade 6</option>
+                  <option value="Grade 9 (Science)">Grade 9 (Science)</option>
+                  <option value="Grade 9 (Computer)">Grade 9 (Computer)</option>
+                </select>
+              </div>
 
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Target Grade</label>
-                  <select
-                    value={newAppForm.targetGrade}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, targetGrade: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  >
-                    <option value="Playgroup">Playgroup</option>
-                    <option value="Nursery">Nursery</option>
-                    <option value="Prep">Prep</option>
-                    <option value="Grade 1">Grade 1</option>
-                    <option value="Grade 6">Grade 6</option>
-                    <option value="Grade 9 (Science)">Grade 9 (Science)</option>
-                    <option value="Grade 9 (Computer)">Grade 9 (Computer)</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Student Full Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Ahmed Raza"
+                  value={newAppForm.studentName}
+                  onChange={(e) => setNewAppForm({ ...newAppForm, studentName: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Student Full Name (English)</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Zain Ali"
-                    value={newAppForm.studentName}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, studentName: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Student Name (Urdu)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. زین علی"
-                    value={newAppForm.studentNameUrdu}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, studentNameUrdu: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Date of Birth</label>
                   <input
@@ -1091,44 +969,18 @@ export default function AdmissionsPage() {
                     <option value="FEMALE">Female</option>
                   </select>
                 </div>
-
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">NADRA B-Form No.</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="00000-XXXXXXX-X"
-                    value={newAppForm.bFormNumber}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, bFormNumber: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200 font-mono"
-                  />
-                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Father / Guardian Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Tariq Mehmood"
-                    value={newAppForm.fatherName}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, fatherName: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Father CNIC</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="00000-XXXXXXX-X"
-                    value={newAppForm.fatherCnic}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, fatherCnic: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200 font-mono"
-                  />
-                </div>
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Father / Guardian Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Tariq Mehmood"
+                  value={newAppForm.fatherName}
+                  onChange={(e) => setNewAppForm({ ...newAppForm, fatherName: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1144,17 +996,14 @@ export default function AdmissionsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Quota / Category</label>
-                  <select
-                    value={newAppForm.quotaCategory}
-                    onChange={(e) => setNewAppForm({ ...newAppForm, quotaCategory: e.target.value as any })}
+                  <label className="block text-slate-300 font-medium mb-1">Previous School (optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Previous school, if any"
+                    value={newAppForm.previousSchool}
+                    onChange={(e) => setNewAppForm({ ...newAppForm, previousSchool: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-slate-200"
-                  >
-                    <option value="CANTONMENT_RESIDENT">Cantonment Resident</option>
-                    <option value="OPEN_MERIT">Open Merit (Civilian)</option>
-                    <option value="ARMED_FORCES">Armed Forces Wards</option>
-                    <option value="STAFF_CHILD">Staff Child</option>
-                  </select>
+                  />
                 </div>
               </div>
 
@@ -1343,7 +1192,7 @@ export default function AdmissionsPage() {
             <div className="bg-white text-slate-900 p-5 rounded-xl shadow-lg border-2 border-slate-300 space-y-3 text-xs">
               <div className="text-center border-b border-slate-300 pb-2">
                 <div className="font-bold text-sm tracking-wider uppercase text-slate-900">
-                  DEMO SCHOOL
+                  Green Valley School
                 </div>
                 <div className="text-[10px] text-slate-600 font-medium">
                   Cantonment Board Admissions Directorate • Session 2026-2027
