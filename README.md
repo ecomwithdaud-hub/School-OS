@@ -18,8 +18,8 @@ School OS replaces manual school office work with an integrated platform backed 
   - Public mobile-friendly admission form.
   - Auto-generates Application Numbers (e.g., `GVS-0147`), saves as `Pending`, and dispatches an instant WhatsApp confirmation to the parent.
   - Admin approval automatically creates the `Student` record and sends an "Admission Confirmed" WhatsApp message with Roll Number.
-- **Fee Management, UPI & PDF Receipts (`/finance`, `/pay/[invoiceId]`)**:
-  - Generate student fee invoices with automatic `upi://pay?...` deep links.
+- **Fee Management, JazzCash / Easypaisa & PDF Receipts (`/finance`, `/pay/[invoiceId]`)**:
+  - Generate student fee invoices with a pay page link. Parents pay with JazzCash, Easypaisa or bank transfer and the school office verifies the payment.
   - Send WhatsApp fee reminders, accept payment, and auto-generate & download **PDF Fee Receipts** (`/api/fees/receipt`).
 - **Attendance & Auto Absent Alerts (`/attendance`)**:
   - Select class & date, mark `Present` / `Absent` / `Late` / `HalfDay` in one click.
@@ -32,7 +32,7 @@ School OS replaces manual school office work with an integrated platform backed 
 
 ### 3. Mobile App for Parents & Students (`apps/mobile`)
 - Synced with the web backend via `/api/mobile/portal`.
-- Features: Student Profile Card, Live Attendance Stats, Fee Challan & Online UPI Payment, Daily Diary, Exam Results, Leave Application submission, Notice Board, and **OTA Auto-Updates** (`expo-updates`) so parents don't need to reinstall APKs for UI/feature updates.
+- Features: Student Profile Card, Live Attendance Stats, Fee Challan & Online JazzCash / Easypaisa Payment, Daily Diary, Exam Results, Leave Application submission, Notice Board, and **OTA Auto-Updates** (`expo-updates`) so parents don't need to reinstall APKs for UI/feature updates.
 
 ---
 
@@ -94,9 +94,15 @@ WHATSAPP_TOKEN=""
 WHATSAPP_PHONE_NUMBER_ID=""
 WHATSAPP_VERIFY_TOKEN="green_valley_verify_secret"
 
-# UPI Fee Payment Config
-UPI_MERCHANT_VPA="greenvalleyschool@upi"
-UPI_MERCHANT_NAME="Green Valley School"
+# School Fee Payment Config (JazzCash / Easypaisa / bank transfer)
+JAZZCASH_ACCOUNT_NUMBER=""
+JAZZCASH_ACCOUNT_TITLE=""
+EASYPAISA_ACCOUNT_NUMBER=""
+EASYPAISA_ACCOUNT_TITLE=""
+BANK_NAME=""
+BANK_ACCOUNT_TITLE=""
+BANK_ACCOUNT_NUMBER=""
+BANK_IBAN=""
 ```
 
 #### 4. Initialize Database & Run
@@ -122,7 +128,7 @@ Open **[http://localhost:3000](http://localhost:3000)**. On the first request, `
 
 #### Deploying Web Portal to Netlify
 1. Connect this GitHub repository in Netlify (uses root `netlify.toml`: `pnpm --filter @school-os/web build`, publish `apps/web/.next`).
-2. Add environment variables (`DATABASE_URL`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `UPI_MERCHANT_VPA`, `UPI_MERCHANT_NAME`) in **Site Settings → Environment Variables**.
+2. Add environment variables (`DATABASE_URL`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `JAZZCASH_ACCOUNT_NUMBER`, `EASYPAISA_ACCOUNT_NUMBER`, `BANK_ACCOUNT_NUMBER`) in **Site Settings → Environment Variables**.
 3. Ensure Site Password Protection is disabled if parents/students need public access to `/admission` and `/results`.
 
 #### Mobile App (APK & OTA Auto-Updates)
