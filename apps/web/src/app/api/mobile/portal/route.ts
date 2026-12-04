@@ -17,8 +17,6 @@ export async function GET(req: NextRequest) {
     const student =
       (studentId && allStudents.find((s) => s.id === studentId)) ||
       (rollNo && allStudents.find((s) => s.rollNo === rollNo)) ||
-      allStudents.find((s) => s.studentName.toLowerCase().includes('kainat')) ||
-      allStudents[0] ||
       null;
 
     if (!student) {

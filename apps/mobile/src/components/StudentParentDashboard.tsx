@@ -240,15 +240,15 @@ export function StudentParentDashboard({
 
             {/* Student Particulars */}
             <View style={styles.studentDetailsCol}>
-              <Text style={styles.studentName}>{(student?.studentName || 'KAINAT FATIMA').toUpperCase()}</Text>
-              <Text style={styles.studentClass}>{student?.className || 'PREP - YELLOW'}</Text>
-              <Text style={styles.studentIdRow}>Adm. No. {student?.admissionNo || '1'}</Text>
-              <Text style={styles.studentIdRow}>Roll Number {student?.rollNo || '1'}</Text>
+              <Text style={styles.studentName}>{(student?.studentName || 'No student loaded').toUpperCase()}</Text>
+              <Text style={styles.studentClass}>{student?.className || 'Open the portal with a roll number to load a student'}</Text>
+              <Text style={styles.studentIdRow}>Adm. No. {student?.admissionNo || '—'}</Text>
+              <Text style={styles.studentIdRow}>Roll Number {student?.rollNo || '—'}</Text>
             </View>
 
             {/* Verified Badge */}
             <TouchableOpacity onPress={syncPortal} style={styles.activeStudentPill}>
-              <Text style={styles.activeStudentPillText}>{syncing ? 'Syncing...' : 'Synced ●'}</Text>
+              <Text style={styles.activeStudentPillText}>{syncing ? 'Syncing...' : student ? 'Synced ●' : 'Not synced'}</Text>
             </TouchableOpacity>
           </View>
         </View>
