@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, ensureSeeded } from '@/lib/prisma';
 import { FeesModule } from '@/modules/fees';
+import { isPaymentMethod } from '@/lib/payments';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,10 +38,14 @@ export async function POST(req: NextRequest) {
   try {
     await ensureSeeded();
     const body = await req.json();
-    const { invoiceId, paymentMode = 'UPI', transactionRef } = body;
+    const { invoiceId, paymentMode = 'CASH', transactionRef } = body;
 
     if (!invoiceId) {
       return NextResponse.json({ success: false, error: 'invoiceId is required' }, { status: 400 });
+    }
+
+    if (!isPaymentMethod(paymentMode)) {
+      return NextResponse.json({ success: false, error: 'paymentMode is not a known payment method' }, { status: 400 });
     }
 
     const invoice = await prisma.feeInvoice.findFirst({

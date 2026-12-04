@@ -4,32 +4,46 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   CreditCard,
-  QrCode,
-  CheckCircle2,
   AlertCircle,
   Download,
-  ArrowRight,
   ShieldCheck,
-  Building,
   Smartphone,
+  Landmark,
+  Copy,
+  Check,
   ExternalLink,
 } from 'lucide-react';
+import { formatPkr, type PaymentMethod, type PaymentOption } from '@/lib/payments';
 
-export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: string } }) {
+const METHOD_META: Record<PaymentMethod, { icon: typeof Smartphone; color: string; ring: string }> = {
+  JAZZCASH: { icon: Smartphone, color: 'text-rose-700 bg-rose-50 border-rose-200', ring: 'ring-rose-600 border-rose-600' },
+  EASYPAISA: { icon: Smartphone, color: 'text-emerald-700 bg-emerald-50 border-emerald-200', ring: 'ring-emerald-600 border-emerald-600' },
+  BANK_TRANSFER: { icon: Landmark, color: 'text-indigo-700 bg-indigo-50 border-indigo-200', ring: 'ring-indigo-600 border-indigo-600' },
+  CASH: { icon: CreditCard, color: 'text-slate-700 bg-slate-50 border-slate-200', ring: 'ring-slate-600 border-slate-600' },
+};
+
+export default function PublicFeePaymentPage({ params }: { params: { invoiceId: string } }) {
   const [invoice, setInvoice] = useState<any | null>(null);
+  const [methods, setMethods] = useState<PaymentOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('JAZZCASH');
+  const [transactionRef, setTransactionRef] = useState('');
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadInvoice() {
+    async function load() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/fees/pay?invoiceId=${encodeURIComponent(params.invoiceId)}`);
-        const json = await res.json();
-        if (!res.ok || !json.success) {
+        const [invRes, cfgRes] = await Promise.all([
+          fetch(`/api/fees/pay?invoiceId=${encodeURIComponent(params.invoiceId)}`),
+          fetch('/api/payments/config'),
+        ]);
+        const json = await invRes.json();
+        if (!invRes.ok || !json.success) {
           throw new Error(json.error || 'Invoice not found.');
         }
         setInvoice(json.data);
@@ -37,24 +51,34 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
           setPaymentSuccess(true);
           setReceiptUrl(`/api/fees/receipt?invoiceId=${json.data.id}`);
         }
+        const cfg = await cfgRes.json();
+        if (cfg?.success && Array.isArray(cfg.data?.methods)) {
+          setMethods(cfg.data.methods);
+        }
       } catch (err: any) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     }
-    loadInvoice();
+    load();
   }, [params.invoiceId]);
 
-  const handlePayViaUpi = () => {
-    if (!invoice) return;
-    const upiDeepLink = `upi://pay?pa=greenvalleyschool@upi&pn=Green%20Valley%20School&am=${invoice.amount}&cu=INR&tn=Fee_${invoice.invoiceNumber}`;
-    // Trigger deep link on mobile devices
-    window.location.href = upiDeepLink;
+  const selected = methods.find((m) => m.id === selectedMethod);
+  const canVerify = !!selected?.configured;
+
+  const copyText = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      // Clipboard unavailable; the details stay visible to copy by hand.
+    }
   };
 
   const handleVerifyPayment = async () => {
-    if (!invoice) return;
+    if (!invoice || !canVerify) return;
     setPaying(true);
     try {
       const res = await fetch('/api/fees/pay', {
@@ -62,8 +86,8 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           invoiceId: invoice.id,
-          transactionRef: `UPI/UTR/${Date.now().toString().slice(-8)}`,
-          paymentMethod: 'UPI',
+          paymentMode: selectedMethod,
+          transactionRef: transactionRef.trim() || undefined,
         }),
       });
 
@@ -111,8 +135,6 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
     );
   }
 
-  const upiDeepLink = `upi://pay?pa=greenvalleyschool@upi&pn=Green%20Valley%20School&am=${invoice.amount}&cu=INR&tn=Fee_${invoice.invoiceNumber}`;
-
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col justify-between font-sans">
       {/* Top Header */}
@@ -122,7 +144,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
             <span className="text-2xl">🏫</span>
             <div>
               <h1 className="text-sm font-bold tracking-tight">Green Valley School</h1>
-              <p className="text-[10px] text-emerald-300">Official UPI Payment Gateway</p>
+              <p className="text-[10px] text-emerald-300">Official Fee Payment</p>
             </div>
           </div>
           <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-800/80 border border-emerald-700 text-[10px] text-emerald-200">
@@ -140,7 +162,7 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
             <span className="text-xs uppercase tracking-wider text-emerald-300 font-bold block mb-1">
               Fee Invoice • {invoice.month}
             </span>
-            <div className="text-3xl font-black mt-1">₹{Number(invoice.amount).toLocaleString('en-IN')}.00</div>
+            <div className="text-3xl font-black mt-1">{formatPkr(invoice.amount)}</div>
             <div className="text-xs text-emerald-200 mt-1">{invoice.feeType}</div>
           </div>
 
@@ -183,38 +205,123 @@ export default function PublicUpiPaymentPage({ params }: { params: { invoiceId: 
 
             {!paymentSuccess ? (
               <div className="space-y-4">
-                {/* 1. Mobile Pay Button */}
-                <button
-                  onClick={handlePayViaUpi}
-                  className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-md transition active:scale-[0.99]"
-                >
-                  <Smartphone className="w-5 h-5" />
-                  <span>Pay ₹{Number(invoice.amount).toLocaleString('en-IN')} via UPI App</span>
-                </button>
-
-                {/* UPI App Icons Info */}
-                <div className="text-center text-[11px] text-slate-500">
-                  Supports Google Pay, PhonePe, Paytm, BHIM, and all UPI apps.
-                </div>
-
-                {/* UPI QR Display Placeholder */}
-                <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-center">
-                  <div className="w-32 h-32 mx-auto bg-white p-2 rounded-lg border border-slate-200 shadow-xs flex items-center justify-center">
-                    <QrCode className="w-24 h-24 text-slate-800" />
+                {/* 1. Choose a payment method */}
+                <div>
+                  <p className="text-xs font-bold text-slate-700 mb-2">Pay with JazzCash, Easypaisa or bank transfer</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {methods.map((m) => {
+                      const meta = METHOD_META[m.id];
+                      const Icon = meta.icon;
+                      const active = selectedMethod === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setSelectedMethod(m.id)}
+                          className={`py-3 px-1 rounded-xl border text-center transition ${
+                            active ? `${meta.ring} ring-2 bg-white` : 'border-slate-200 bg-white hover:bg-slate-50'
+                          }`}
+                        >
+                          <Icon className={`w-5 h-5 mx-auto ${active ? '' : 'text-slate-500'}`} />
+                          <span className="block text-[11px] font-bold text-slate-800 mt-1">{m.label}</span>
+                          <span className="block text-[9px] text-slate-400 mt-0.5">
+                            {m.configured ? 'Ready' : 'Not set up'}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-2 font-mono break-all">
-                    VPA: <strong>greenvalleyschool@upi</strong>
-                  </p>
                 </div>
 
-                {/* Manual Verify / Simulate Button */}
+                {/* 2. Account details for the chosen method */}
+                {selected && (
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                    <p className="font-bold text-slate-800">{selected.label}</p>
+                    <p className="text-slate-500">{selected.hint}</p>
+                    {selected.configured ? (
+                      <div className="space-y-2 pt-1">
+                        {selected.bankName && (
+                          <div className="flex justify-between">
+                            <span className="text-slate-500">Bank:</span>
+                            <span className="font-bold text-slate-800">{selected.bankName}</span>
+                          </div>
+                        )}
+                        {selected.accountTitle && (
+                          <div className="flex justify-between">
+                            <span className="text-slate-500">Account Title:</span>
+                            <span className="font-bold text-slate-800">{selected.accountTitle}</span>
+                          </div>
+                        )}
+                        {selected.accountNumber && (
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-slate-500">Account Number:</span>
+                            <span className="font-mono font-bold text-slate-800 break-all">{selected.accountNumber}</span>
+                            <button
+                              type="button"
+                              onClick={() => copyText(`${selected.id}-number`, selected.accountNumber)}
+                              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold text-[10px] hover:bg-slate-100"
+                            >
+                              {copied === `${selected.id}-number` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                              {copied === `${selected.id}-number` ? 'Copied' : 'Copy'}
+                            </button>
+                          </div>
+                        )}
+                        {selected.iban && (
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-slate-500">IBAN:</span>
+                            <span className="font-mono font-bold text-slate-800 break-all">{selected.iban}</span>
+                            <button
+                              type="button"
+                              onClick={() => copyText(`${selected.id}-iban`, selected.iban)}
+                              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold text-[10px] hover:bg-slate-100"
+                            >
+                              {copied === `${selected.id}-iban` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                              {copied === `${selected.id}-iban` ? 'Copied' : 'Copy'}
+                            </button>
+                          </div>
+                        )}
+                        <div className="flex justify-between pt-1 border-t border-slate-200">
+                          <span className="text-slate-500">Amount to send:</span>
+                          <span className="font-black text-slate-900">{formatPkr(invoice.amount)}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <p>
+                          {selected.label} payments are not configured yet. Please pay at the school office or contact
+                          the school for the account details.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 3. Transaction reference */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Transaction ID / Reference <span className="font-normal text-slate-400">(from your wallet or bank app, optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={transactionRef}
+                    onChange={(e) => setTransactionRef(e.target.value)}
+                    placeholder="e.g. 1234567890"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
+                  />
+                </div>
+
+                {/* 4. Confirm */}
                 <button
                   onClick={handleVerifyPayment}
-                  disabled={paying}
-                  className="w-full py-2.5 px-4 rounded-xl border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition"
+                  disabled={paying || !canVerify}
+                  className="w-full py-2.5 px-4 rounded-xl border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {paying ? 'Verifying with Bank...' : '✓ I Have Completed Payment (Verify & Generate Receipt)'}
+                  {paying ? 'Verifying...' : '✓ I Have Completed Payment (Verify & Generate Receipt)'}
                 </button>
+                <p className="text-center text-[11px] text-slate-500">
+                  The school office verifies every payment against its JazzCash, Easypaisa and bank records.
+                </p>
               </div>
             ) : (
               /* Success / Receipt Available View */
