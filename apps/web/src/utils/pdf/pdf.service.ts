@@ -51,12 +51,12 @@ export class PdfService {
 
     <div class="meta-grid">
       <div class="meta-item"><strong>Receipt No:</strong> ${invoice.receiptNumber || 'REC-GVS-PENDING'}</div>
-      <div class="meta-item"><strong>Date:</strong> ${invoice.paidAt ? new Date(invoice.paidAt).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')}</div>
+      <div class="meta-item"><strong>Date:</strong> ${invoice.paidAt ? new Date(invoice.paidAt).toLocaleDateString('en-PK') : new Date().toLocaleDateString('en-PK')}</div>
       <div class="meta-item"><strong>Student Name:</strong> ${invoice.studentName}</div>
       <div class="meta-item"><strong>Roll No:</strong> ${invoice.rollNo || '101'}</div>
       <div class="meta-item"><strong>Class:</strong> ${invoice.class}</div>
-      <div class="meta-item"><strong>Payment Mode:</strong> ${invoice.paymentMode || 'UPI'}</div>
-      <div class="meta-item"><strong>Transaction Ref:</strong> ${invoice.transactionRef || 'UPI/GVS/89201'}</div>
+      <div class="meta-item"><strong>Payment Mode:</strong> ${invoice.paymentMode || 'CASH'}</div>
+      <div class="meta-item"><strong>Transaction Ref:</strong> ${invoice.transactionRef || 'Not provided'}</div>
       <div class="meta-item"><strong>Parent Name:</strong> ${invoice.parentName}</div>
     </div>
 
@@ -65,18 +65,18 @@ export class PdfService {
         <tr>
           <th>Description</th>
           <th>Month</th>
-          <th style="text-align: right;">Amount (INR)</th>
+          <th style="text-align: right;">Amount (PKR)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>${invoice.feeType}</td>
           <td>${invoice.month}</td>
-          <td style="text-align: right; font-weight: 600;">₹${Number(invoice.amount).toLocaleString('en-IN')}.00</td>
+          <td style="text-align: right; font-weight: 600;">Rs. ${Number(invoice.amount).toLocaleString('en-PK')}.00</td>
         </tr>
         <tr class="total-row">
           <td colspan="2">TOTAL AMOUNT RECEIVED</td>
-          <td style="text-align: right;">₹${Number(invoice.amount).toLocaleString('en-IN')}.00</td>
+          <td style="text-align: right;">Rs. ${Number(invoice.amount).toLocaleString('en-PK')}.00</td>
         </tr>
       </tbody>
     </table>
@@ -105,8 +105,8 @@ export class PdfService {
       `Class: ${invoice.class} | Roll No: ${invoice.rollNo}`,
       `Parent: ${invoice.parentName}`,
       `Fee Type: ${invoice.feeType} (${invoice.month})`,
-      `Amount Paid: INR ${invoice.amount}`,
-      `Payment Mode: ${invoice.paymentMode || 'UPI'}`,
+      `Amount Paid: PKR ${invoice.amount}`,
+      `Payment Mode: ${invoice.paymentMode || 'CASH'}`,
       `Status: PAID (Verified)`,
       'Computer generated digital receipt - Green Valley School',
     ]);

@@ -304,10 +304,10 @@ export class WhatsAppService {
     className: string,
     amount: number,
     dueDate: string,
-    upiLink: string,
+    paymentLink: string,
     parentPhone: string
   ): Promise<SendWhatsAppResult> {
-    const text = `Hello ${parentName}, Fee of ₹${amount} for ${studentName} (${className}) is due on ${dueDate}. Pay here: ${upiLink} - Green Valley School`;
+    const text = `Hello ${parentName}, Fee of Rs. ${amount} for ${studentName} (${className}) is due on ${dueDate}. Pay via JazzCash, Easypaisa or bank transfer here: ${paymentLink} - Green Valley School`;
     return this.sendTemplate(
       parentPhone,
       'gvs_fee_reminder',
@@ -321,7 +321,7 @@ export class WhatsAppService {
             { type: 'text', text: studentName },
             { type: 'text', text: className },
             { type: 'text', text: dueDate },
-            { type: 'text', text: upiLink },
+            { type: 'text', text: paymentLink },
           ],
         },
       ],
@@ -340,7 +340,7 @@ export class WhatsAppService {
     parentPhone: string,
     pdfDownloadUrl?: string
   ): Promise<SendWhatsAppResult> {
-    const text = `Hello ${parentName}, Payment received! Fee of ₹${amount} for ${studentName} (${className}) is marked PAID. Receipt No: ${receiptNo}. Download Receipt: ${pdfDownloadUrl || 'Visit School Portal'} - Green Valley School`;
+    const text = `Hello ${parentName}, Payment received! Fee of Rs. ${amount} for ${studentName} (${className}) is marked PAID. Receipt No: ${receiptNo}. Download Receipt: ${pdfDownloadUrl || 'Visit School Portal'} - Green Valley School`;
     return this.sendText(parentPhone, text, parentName);
   }
 

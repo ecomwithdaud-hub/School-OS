@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, ensureSeeded } from '@/lib/prisma';
+import { type AnyPaymentMethod } from '@/lib/payments';
 import { pdfService } from '@/utils/pdf/pdf.service';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
       class: invoice.className,
       status: invoice.status as 'Pending' | 'Paid' | 'Overdue',
       paidAt: invoice.paidAt ?? undefined,
-      paymentMode: (invoice.paymentMode as 'UPI' | 'CASH' | 'NET_BANKING') ?? 'UPI',
+      paymentMode: (invoice.paymentMode as AnyPaymentMethod) ?? 'CASH',
       transactionRef: invoice.transactionRef ?? undefined,
       receiptNumber: invoice.receiptNumber ?? undefined,
       createdAt: invoice.createdAt.toISOString(),
